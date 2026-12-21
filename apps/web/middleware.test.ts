@@ -262,7 +262,7 @@ describe("middleware security headers", () => {
   });
 
   it("runs on dynamic public and API routes so headers are global", () => {
-    expect(config.matcher).toEqual(["/((?!_next).*)"]);
+    expect(config.matcher).toEqual(["/", "/((?!_next).*)"]);
   });
 
   it("also configures app-wide headers for static and framework assets", async () => {

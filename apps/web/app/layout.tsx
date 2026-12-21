@@ -3,6 +3,7 @@ import { Inter, DM_Sans } from "next/font/google";
 import { Providers } from "@/lib/providers";
 import "@/styles/globals.css";
 import { htmlLang, tx } from "@/lib/i18n";
+import { withBasePath } from "@/lib/base-path";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
   description:
     tx("The first modern, open-source, API-first practice management system built for the veterinary community. Beautiful, fast, and free."),
   icons: {
-    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    icon: [{ url: withBasePath("/favicon.svg"), type: "image/svg+xml" }],
   },
 };
 

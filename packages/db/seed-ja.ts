@@ -88,7 +88,7 @@ async function seed() {
   const [practice] = await db
     .insert(practices)
     .values({
-      name: "なごみ動物病院",
+      name: "みほん動物病院",
       address: "〒000-0000 愛知県名古屋市みなと区ひかり町1-2-3（架空）",
       phone: "052-000-0000",
       email: "hello@neighborhoodvet.example.com",

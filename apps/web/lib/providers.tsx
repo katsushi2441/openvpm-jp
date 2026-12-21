@@ -11,6 +11,9 @@ import { Analytics } from "@vercel/analytics/next";
 import { filterVercelAnalyticsEvent } from "./analytics-privacy";
 import { createAppQueryClient } from "./query-client";
 import { trpc } from "./trpc";
+import { BASE_PATH, installBasePathFetch } from "./base-path";
+
+installBasePathFetch();
 
 export const ACTIVE_THEME = "light";
 
@@ -27,12 +30,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
               "visitTreatmentPlans.quote",
             ].includes(operation.path),
           true: httpBatchLink({
-            url: "/api/trpc",
+            url: `${BASE_PATH}/api/trpc`,
             transformer: superjson,
             methodOverride: "POST",
           }),
           false: httpBatchLink({
-            url: "/api/trpc",
+            url: `${BASE_PATH}/api/trpc`,
             transformer: superjson,
           }),
         }),
@@ -43,7 +46,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <trpc.Provider client={trpcClient} queryClient={queryClient}>
       <QueryClientProvider client={queryClient}>
-        <SessionProvider>
+        <SessionProvider basePath={BASE_PATH ? `${BASE_PATH}/api/auth` : undefined}>
           <ThemeProvider
             attribute="class"
             defaultTheme={ACTIVE_THEME}

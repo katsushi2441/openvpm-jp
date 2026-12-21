@@ -26,6 +26,12 @@ ENV NEXT_TELEMETRY_DISABLED=1
 #   --build-arg NEXT_PUBLIC_OPENVPM_LANGUAGE=ja  for the Japanese UI.
 ARG NEXT_PUBLIC_OPENVPM_LANGUAGE=en
 ENV NEXT_PUBLIC_OPENVPM_LANGUAGE=$NEXT_PUBLIC_OPENVPM_LANGUAGE
+# Optional: serve from a sub-path (e.g. /openvpm) and show shared sample-clinic
+# logins on the sign-in page ("label|email|password;..."). Both empty by default.
+ARG NEXT_PUBLIC_BASE_PATH=
+ENV NEXT_PUBLIC_BASE_PATH=$NEXT_PUBLIC_BASE_PATH
+ARG NEXT_PUBLIC_SAMPLE_LOGINS=
+ENV NEXT_PUBLIC_SAMPLE_LOGINS=$NEXT_PUBLIC_SAMPLE_LOGINS
 RUN pnpm build --filter=@openpims/web
 
 # --- Runner ---

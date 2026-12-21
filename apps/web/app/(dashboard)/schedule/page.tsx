@@ -61,6 +61,7 @@ import {
   type OverlapPosition,
 } from "@/lib/scheduling/overlap-layout";
 import { tx, uiLocale, txv } from "@/lib/i18n";
+import { withBasePath } from "@/lib/base-path";
 
 // --- Constants ---
 
@@ -1902,7 +1903,7 @@ function BookingForm({
         action: {
           label: tx("Open visit"),
           onClick: () =>
-            window.location.assign(`/encounters/${appointment.id}`),
+            window.location.assign(withBasePath(`/encounters/${appointment.id}`)),
         },
       });
       void utils.appointments.list.invalidate();

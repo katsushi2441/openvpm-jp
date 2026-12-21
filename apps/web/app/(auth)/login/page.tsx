@@ -23,6 +23,14 @@ import { tx } from "@/lib/i18n";
 
 const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE?.trim() === "true";
 
+// Shared sample-clinic accounts for a self-hosted public demo, as
+// "label|email|password;label|email|password". Empty by default.
+const SAMPLE_LOGINS = (process.env.NEXT_PUBLIC_SAMPLE_LOGINS ?? "")
+  .split(";")
+  .map((entry) => entry.split("|").map((part) => part.trim()))
+  .filter((parts) => parts.length === 3 && parts.every(Boolean))
+  .map(([label, email, password]) => ({ label: label!, email: email!, password: password! }));
+
 export default function LoginPage() {
   return (
     <Suspense
@@ -149,6 +157,29 @@ function LoginPageInner() {
           <div className="mb-6 rounded-md border border-primary/20 bg-primary/5 p-4">
             <p className="mb-1 text-sm font-semibold text-foreground">{tx("Immediate access to the live demo")}</p>
             <p className="text-xs leading-5 text-muted-foreground">{tx("No call, sales form, or credit card. We use your email to protect this shared sandbox from automated abuse. We may send one brief email asking what you thought; unsubscribe anytime.")}</p>
+          </div>
+        )}
+
+        {!DEMO_MODE && SAMPLE_LOGINS.length > 0 && (
+          <div className="mb-6 rounded-md border border-primary/20 bg-primary/5 p-4">
+            <p className="mb-1 text-sm font-semibold text-foreground">{tx("Try the sample clinic")}</p>
+            <p className="mb-3 text-xs leading-5 text-muted-foreground">{tx("Everything here is fictional sample data and is reset to the original sample regularly. Emails and text messages are not sent.")}</p>
+            <div className="flex flex-col gap-2">
+              {SAMPLE_LOGINS.map((account) => (
+                <button
+                  key={account.email}
+                  type="button"
+                  disabled={loading}
+                  onClick={() => void signInWith(account.email, account.password)}
+                  className="min-h-11 w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+                >
+                  {account.label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-3 text-xs leading-5 text-muted-foreground">
+              {SAMPLE_LOGINS.map((account) => `${account.label}: ${account.email} / ${account.password}`).join("　")}
+            </p>
           </div>
         )}
 

@@ -97,6 +97,7 @@ import {
   isProcedureRequiredTextInputValid,
 } from "@/lib/records/procedure-policy";
 import { tx, uiLocale, txv } from "@/lib/i18n";
+import { withBasePath } from "@/lib/base-path";
 
 type Tab = "soap" | "vaccinations" | "prescriptions" | "problems" | "labResults" | "procedures";
 
@@ -2150,7 +2151,7 @@ function RecordsPageContent() {
                                 ? tx("Unable to verify stock. Refresh stock before saving.")
                                 : tx("Cannot save this quantity against the recorded stock. Review the stock balance and dispensing units before continuing.")}</p>
                             ) : null}
-                            <a className="mt-1 inline-block underline" href="/inventory" target="_blank" rel="noopener noreferrer">{tx("Review inventory in a new tab")}</a>
+                            <a className="mt-1 inline-block underline" href={withBasePath("/inventory")} target="_blank" rel="noopener noreferrer">{tx("Review inventory in a new tab")}</a>
                             <button type="button" className="ml-3 underline" disabled={linkedProductQuery.isFetching} onClick={() => void linkedProductQuery.refetch()}>
                               {linkedProductQuery.isFetching ? tx("Checking stock…") : tx("Refresh stock")}
                             </button>

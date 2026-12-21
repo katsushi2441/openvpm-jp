@@ -25,7 +25,7 @@ MODEL = os.environ.get('OLLAMA_MODEL', 'gemma4:12b-it-qat')
 YEN_PER_USD = 150
 
 PRACTICE = {
-    '"Neighborhood Veterinary"': '"なごみ動物病院"',
+    '"Neighborhood Veterinary"': '"みほん動物病院"',
     '"320 Elm Street, Suite 101, Maplewood, NJ 07040"': '"〒000-0000 愛知県名古屋市みなと区ひかり町1-2-3（架空）"',
     '"(555) 867-5309"': '"052-000-0000"',
     '"America/New_York"': '"Asia/Tokyo"',

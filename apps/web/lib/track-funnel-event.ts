@@ -3,6 +3,7 @@
 import { track } from "@vercel/analytics";
 import type { FunnelEventName } from "@/lib/funnel-analytics";
 import { getFunnelVisitorId } from "@/lib/funnel-visitor";
+import { withBasePath } from "./base-path";
 
 type FunnelProps = Record<string, string | number | boolean | null | undefined>;
 
@@ -39,7 +40,12 @@ export function trackFunnelEvent(
         : window.location.origin;
     const configuredOrigin =
       process.env.NEXT_PUBLIC_FUNNEL_ENDPOINT?.trim() || hostedFunnelOrigin;
-    const endpoint = new URL("/api/funnel-event", configuredOrigin).toString();
+    const endpoint = new URL(
+      process.env.NEXT_PUBLIC_FUNNEL_ENDPOINT?.trim()
+        ? "/api/funnel-event"
+        : withBasePath("/api/funnel-event"),
+      configuredOrigin,
+    ).toString();
     const path =
       typeof cleaned.path === "string"
         ? cleaned.path

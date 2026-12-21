@@ -63,7 +63,9 @@ function isVercelObservabilityPath(pathname: string): boolean {
 }
 
 export async function middleware(request: NextRequest) {
-  const requestUrl = new URL(request.url);
+  // nextUrl strips NEXT_PUBLIC_BASE_PATH, so the route checks below see "/login"
+  // whether the app is served from the root or from a sub-path.
+  const requestUrl = request.nextUrl ?? new URL(request.url);
   const pathname = requestUrl.pathname;
 
   if (isVercelObservabilityPath(pathname)) {
@@ -85,7 +87,11 @@ export async function middleware(request: NextRequest) {
   // demo access. (Previously the root path bounced to the marketing site,
   // which dead-ended anyone who came straight to demo.openvpm.com to try it.)
   if (!token) {
-    const loginUrl = new URL("/login", request.url);
+    const loginUrl = request.nextUrl
+      ? request.nextUrl.clone()
+      : new URL(request.url);
+    loginUrl.pathname = "/login";
+    loginUrl.search = "";
     const nextPath = `${pathname}${requestUrl.search}`;
     if (nextPath !== "/") {
       loginUrl.searchParams.set("next", nextPath);
@@ -98,5 +104,6 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next).*)"],
+  // "/" is listed on its own so the sub-path root (e.g. /openvpm) is covered too.
+  matcher: ["/", "/((?!_next).*)"],
 };

@@ -85,6 +85,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { EmptyState } from "@/components/common/empty-state";
 import type { AppRouter } from "@/server/routers/_app";
 import { tx, uiLocale, txv } from "@/lib/i18n";
+import { withBasePath } from "@/lib/base-path";
 
 const TreatmentPlanComposer = dynamic(
   () =>
@@ -483,7 +484,7 @@ export default function EncounterWorkspacePage() {
         }
         action={{
           label: tx("Back to schedule"),
-          onClick: () => window.location.assign("/schedule"),
+          onClick: () => window.location.assign(withBasePath("/schedule")),
           icon: ArrowLeft,
         }}
       />
