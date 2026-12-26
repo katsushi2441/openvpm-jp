@@ -1,5 +1,6 @@
 import jsPDF from "jspdf";
 import { soapSectionText } from "@/lib/records/soap-content";
+import { preparePdfFont } from "@/lib/pdf-font-ja";
 
 // ---------------------------------------------------------------------------
 // Shared constants
@@ -9,7 +10,8 @@ const COLOR_TEAL = "#0d9488";
 const COLOR_DARK = "#333333";
 const COLOR_GRAY = "#666666";
 const COLOR_LIGHT_GRAY = "#eeeeee";
-const FONT = "helvetica";
+// この部品は使うときに import() で読み込まれるので、ここで書体を待てる
+const FONT = await preparePdfFont("helvetica");
 const PAGE_MARGIN = 20; // mm
 const PAGE_WIDTH = 210; // A4 / letter approximate usable width
 const CONTENT_WIDTH = PAGE_WIDTH - PAGE_MARGIN * 2;

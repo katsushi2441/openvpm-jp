@@ -1,3 +1,4 @@
+import { personName } from "@/lib/i18n";
 import { and, eq, isNull } from "drizzle-orm";
 import { clients, invoices, patients, practices } from "@openpims/db";
 import { db as systemDb, type Database } from "@openpims/db/client";
@@ -76,9 +77,7 @@ export async function loadClientReceipt(
   return {
     practiceId: row.practiceId,
     to: row.clientEmail,
-    clientName: [row.clientFirstName, row.clientLastName]
-      .filter(Boolean)
-      .join(" "),
+    clientName: personName(row.clientFirstName, row.clientLastName),
     patientName: row.patientName ?? undefined,
     practiceName: row.practiceName,
     practicePhone: row.practicePhone ?? undefined,

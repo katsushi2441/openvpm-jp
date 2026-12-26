@@ -748,9 +748,7 @@ export default function PatientDetailPage() {
         dob: patientData.dob ?? undefined,
         color: patientData.color ?? undefined,
         microchip: patientData.microchipNumber ?? undefined,
-        clientName: [patientData.clientFirstName, patientData.clientLastName]
-          .filter(Boolean)
-          .join(" "),
+        clientName: personName(patientData.clientFirstName, patientData.clientLastName),
         allergies: (patientData.allergies ?? []).map((a) => ({
           allergen: a.allergen,
           severity: a.severity ?? "unknown",

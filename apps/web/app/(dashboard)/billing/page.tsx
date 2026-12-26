@@ -1091,9 +1091,7 @@ function InvoiceRow({
                         onClick={async (e) => {
                           e.stopPropagation();
                           const d = detail.data!;
-                          const clientName = [d.clientFirstName, d.clientLastName]
-                            .filter(Boolean)
-                            .join(" ");
+                          const clientName = personName(d.clientFirstName, d.clientLastName);
                           const { generateInvoicePdf } = await import("@/lib/pdf");
                           generateInvoicePdf({
                             practiceName,
@@ -1250,9 +1248,7 @@ function InvoiceRow({
                         onClick={async (e) => {
                           e.stopPropagation();
                           const d = detail.data!;
-                          const clientName = [d.clientFirstName, d.clientLastName]
-                            .filter(Boolean)
-                            .join(" ");
+                          const clientName = personName(d.clientFirstName, d.clientLastName);
                           const { generateInvoicePdf } = await import("@/lib/pdf");
                           generateInvoicePdf({
                             practiceName,

@@ -96,7 +96,7 @@ import {
   isProcedureOptionalTextInputValid,
   isProcedureRequiredTextInputValid,
 } from "@/lib/records/procedure-policy";
-import { tx, uiLocale, txv } from "@/lib/i18n";
+import { tx, uiLocale, txv, personName } from "@/lib/i18n";
 import { withBasePath } from "@/lib/base-path";
 
 type Tab = "soap" | "vaccinations" | "prescriptions" | "problems" | "labResults" | "procedures";
@@ -2354,12 +2354,10 @@ function RecordsPageContent() {
                                   }
                                   disabled={rx.effectiveStatus !== "active"}
                                   onClick={async () => {
-                                  const clientName = [
+                                  const clientName = personName(
                                     selectedPatient?.clientFirstName,
                                     selectedPatient?.clientLastName,
-                                  ]
-                                    .filter(Boolean)
-                                    .join(" ");
+                                  );
                                   const { generatePrescriptionLabelPdf } =
                                     await import("@/lib/pdf");
                                   generatePrescriptionLabelPdf({

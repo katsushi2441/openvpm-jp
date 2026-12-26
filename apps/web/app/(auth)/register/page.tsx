@@ -60,6 +60,7 @@ import {
   type FirstGoal,
 } from "@/lib/onboarding/clinic-profile";
 import { tx, txv, UI_LANGUAGE } from "@/lib/i18n";
+import { SourceNoticeJa } from "@/components/source-notice-ja";
 
 type RegistrationCountry = ClinicRegionCode | "OTHER" | "";
 type RegistrationStage = "profile" | "workflow" | "preview" | "account";
@@ -403,6 +404,7 @@ function RegisterPageInner() {
             >{tx("Show my workflows")}<ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </footer>
+          <SourceNoticeJa />
         </div>
       </main>
     );
@@ -512,6 +514,7 @@ function RegisterPageInner() {
             >{tx("See my first day")}<ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </footer>
+          <SourceNoticeJa />
         </div>
       </main>
     );
@@ -566,6 +569,7 @@ function RegisterPageInner() {
               </Button>
             </div>
           </footer>
+          <SourceNoticeJa />
         </div>
       </main>
     );
@@ -661,7 +665,7 @@ function RegisterPageInner() {
                   className="font-medium text-primary underline underline-offset-2"
                 >{tx("explore the immediate demo")}</a>{" "}{tx("or review the")}{" "}
                 <a
-                  href="https://github.com/evangauer/openvpm"
+                  href={UI_LANGUAGE === "ja" ? "https://github.com/katsushi2441/openvpm-jp" : "https://github.com/evangauer/openvpm"}
                   className="font-medium text-primary underline underline-offset-2"
                 >{tx("self-hosted project")}</a>
                 .
@@ -731,6 +735,7 @@ function RegisterPageInner() {
               className="font-medium text-primary hover:underline"
             >{tx("Sign in")}</Link>
           </p>
+          <SourceNoticeJa />
         </div>
       </div>
 

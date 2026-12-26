@@ -37,7 +37,7 @@ const PUBLIC_PATH_PREFIXES = [
 ];
 
 const PUBLIC_FILE_PATTERN =
-  /\.(?:avif|css|gif|ico|jpg|jpeg|js|json|map|png|svg|txt|webp|xml)$/i;
+  /\.(?:avif|css|gif|ico|jpg|jpeg|js|json|map|png|svg|ttf|txt|webp|xml)$/i;
 
 function isPublicPath(pathname: string): boolean {
   return (

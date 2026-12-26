@@ -19,6 +19,7 @@ import {
 import { trackFunnelEvent } from "@/lib/track-funnel-event";
 import { getFunnelVisitorId, useFunnelVisitorId } from "@/lib/funnel-visitor";
 import { safeAuthNextPath } from "@/lib/auth-redirect";
+import { SourceNoticeJa } from "@/components/source-notice-ja";
 import { tx } from "@/lib/i18n";
 
 const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE?.trim() === "true";
@@ -279,6 +280,7 @@ function LoginPageInner() {
             >{tx("Register your practice")}</Link>
           )}
         </p>
+        <SourceNoticeJa />
       </div>
     </div>
   );

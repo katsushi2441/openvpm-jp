@@ -84,7 +84,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { EmptyState } from "@/components/common/empty-state";
 import type { AppRouter } from "@/server/routers/_app";
-import { tx, uiLocale, txv } from "@/lib/i18n";
+import { tx, uiLocale, txv, personName } from "@/lib/i18n";
 import { withBasePath } from "@/lib/base-path";
 
 const TreatmentPlanComposer = dynamic(
@@ -353,9 +353,7 @@ function PatientAssignmentPanel({
                     </span>
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {[patient.clientFirstName, patient.clientLastName]
-                      .filter(Boolean)
-                      .join(" ") || tx("No active client")}
+                    {personName(patient.clientFirstName, patient.clientLastName) || tx("No active client")}
                   </span>
                 </button>
               ))}
@@ -499,9 +497,7 @@ export default function EncounterWorkspacePage() {
   const ambulatorySettingsReady =
     appointment.origin !== "field" ||
     (Boolean(ambulatoryProfile) && !recordsSettingsQuery.error);
-  const clientName = [appointment.clientFirstName, appointment.clientLastName]
-    .filter(Boolean)
-    .join(" ");
+  const clientName = personName(appointment.clientFirstName, appointment.clientLastName);
   const nextAction = nextVisitAction(appointment.status);
   const visitClinicalStateReady =
     Boolean(closeoutQuery.data) &&
@@ -1629,9 +1625,7 @@ function VisitCloseout({
       );
     }
   }
-  const clientName = [appointment.clientFirstName, appointment.clientLastName]
-    .filter(Boolean)
-    .join(" ");
+  const clientName = personName(appointment.clientFirstName, appointment.clientLastName);
 
   async function downloadDischarge() {
     if (!data || !signedClinical) return;
