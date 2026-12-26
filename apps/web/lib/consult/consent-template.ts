@@ -1,3 +1,5 @@
+import { UI_LANGUAGE } from "@/lib/i18n";
+
 /**
  * Default consent copy for the e-sign dispatch modal. Staff can edit the
  * title and body before sending; whatever is sent gets snapshotted onto the
@@ -15,6 +17,28 @@ export const CONSENT_SIGNER_AUTHORITY_ATTESTATION =
 export const CONSENT_ELECTRONIC_SIGNATURE_INTENT =
   "By selecting Agree and sign, I intend to sign this record electronically.";
 
+/**
+ * Japanese wording of the same owner-authority-v1 statements. It is rendered
+ * into consent-pdf-v3-ja documents, so treat it as frozen with that renderer:
+ * changing it changes the bytes of an in-flight signing.
+ */
+export const CONSENT_SIGNER_AUTHORITY_ATTESTATION_JA =
+  "私はこのペットの飼い主、または飼い主から診療の判断と署名を任された代理人です。";
+
+export const CONSENT_ELECTRONIC_SIGNATURE_INTENT_JA =
+  "「同意して署名する」を押すことで、この書面に電子的に署名します。";
+
+/** The statements shown to the signer, in the UI language. */
+export const SIGNER_AUTHORITY_ATTESTATION_TEXT =
+  UI_LANGUAGE === "ja"
+    ? CONSENT_SIGNER_AUTHORITY_ATTESTATION_JA
+    : CONSENT_SIGNER_AUTHORITY_ATTESTATION;
+
+export const ELECTRONIC_SIGNATURE_INTENT_TEXT =
+  UI_LANGUAGE === "ja"
+    ? CONSENT_ELECTRONIC_SIGNATURE_INTENT_JA
+    : CONSENT_ELECTRONIC_SIGNATURE_INTENT;
+
 export const CONSENT_SIGNER_ATTESTATION_VERSION = "owner-authority-v1";
 
 /**
@@ -28,6 +52,8 @@ const HIGH_RISK_PLACEHOLDER_PATTERNS = [
   /\$\{[^}\n]+\}/,
   /\[(?:insert|enter|fill in|choose|select)[^\]\n]*\]/i,
   /\bstaff\s*:\s*(?:fill|circle|choose|select|complete)\b/i,
+  /スタッフ\s*[:：]\s*送る前に/,
+  /＿{2,}/,
 ] as const;
 
 export function hasUnresolvedConsentPlaceholders(value: string): boolean {

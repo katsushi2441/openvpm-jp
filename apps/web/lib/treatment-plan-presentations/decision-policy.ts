@@ -6,7 +6,10 @@ import {
 import {
   CONSENT_ELECTRONIC_SIGNATURE_INTENT,
   CONSENT_SIGNER_AUTHORITY_ATTESTATION,
+  ELECTRONIC_SIGNATURE_INTENT_TEXT,
+  SIGNER_AUTHORITY_ATTESTATION_TEXT,
 } from "@/lib/consult/consent-template";
+import { UI_LANGUAGE } from "@/lib/i18n";
 
 export type OfferedTreatmentPlanLine = {
   id: string;
@@ -142,6 +145,35 @@ export function buildTreatmentPlanConsentBody(
   const decisionByLine = new Map(
     decisions.map((decision) => [decision.revisionLineId, decision]),
   );
+  if (UI_LANGUAGE === "ja") {
+    return [
+      `${context.patientName} の治療計画`,
+      `第 ${context.revisionNumber} 版`,
+      "",
+      ...lines.flatMap((line) => {
+        const decision = decisionByLine.get(line.id)!;
+        const choice =
+          decision.decision === "accepted"
+            ? `受ける（数量 ${decision.acceptedQuantity}）`
+            : `受けない${decision.declineReason ? `（理由：${decision.declineReason}）` : ""}`;
+        return [
+          line.description,
+          `提案：${line.offeredQuantity} × ${context.currency} ${line.unitPrice} ＝ ${context.currency} ${line.lineTotal}`,
+          `選択：${choice}`,
+          "",
+        ];
+      }),
+      `小計：${context.currency} ${context.subtotal}`,
+      `消費税：${context.currency} ${context.tax}`,
+      `提案の合計：${context.currency} ${context.total}`,
+      "",
+      SIGNER_AUTHORITY_ATTESTATION_TEXT,
+      ELECTRONIC_SIGNATURE_INTENT_TEXT,
+      "上の選択のとおりであることを確認し、署名したこの書面を患者の記録に残すことに同意します。この署名だけで、費用の請求や診療の予約が行われることはありません。",
+      "",
+      `治療計画への回答の SHA-256：${responseSha256}`,
+    ].join("\n");
+  }
   return [
     `Treatment plan for ${context.patientName}`,
     `Revision ${context.revisionNumber}`,

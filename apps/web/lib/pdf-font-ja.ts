@@ -32,10 +32,14 @@ export function registerPdfFont(base64: string) {
     "addFonts",
     function (this: jsPDF) {
       this.addFileToVFS("ipaexg.ttf", base64);
-      // 太字と斜体の書体は無いので、同じ書体を当てる
-      for (const style of ["normal", "bold", "italic", "bolditalic"]) {
-        this.addFont("ipaexg.ttf", PDF_FONT_JA, style);
-      }
+      this.addFont("ipaexg.ttf", PDF_FONT_JA, "normal");
+      // 太字と斜体の書体は無い。書体ごとに登録すると同じ書体が何度も埋め込まれて
+      // ファイルが4倍になるので、太字・斜体の指定も標準の書体で書く
+      const setFont = this.setFont.bind(this);
+      this.setFont = (name, style, weight) =>
+        name === PDF_FONT_JA
+          ? setFont(name, "normal")
+          : setFont(name, style, weight);
     },
   ]);
 }

@@ -9,8 +9,8 @@ import {
   Loader2,
 } from "lucide-react";
 import {
-  CONSENT_ELECTRONIC_SIGNATURE_INTENT,
-  CONSENT_SIGNER_AUTHORITY_ATTESTATION,
+  ELECTRONIC_SIGNATURE_INTENT_TEXT,
+  SIGNER_AUTHORITY_ATTESTATION_TEXT,
 } from "@/lib/consult/consent-template";
 import { tx, txv } from "@/lib/i18n";
 
@@ -332,7 +332,7 @@ export function SignClient({ token }: { token: string }) {
     return (
       <div className="flex flex-col items-center gap-3 py-16 text-center">
         <AlertCircle className="h-8 w-8 text-amber-500" />
-        <p className="text-sm text-gray-600">{EXPIRED_MESSAGE}</p>
+        <p className="text-sm text-gray-600">{tx(EXPIRED_MESSAGE)}</p>
       </div>
     );
   }
@@ -341,7 +341,7 @@ export function SignClient({ token }: { token: string }) {
     return (
       <div className="flex flex-col items-center gap-3 py-16 text-center">
         <AlertCircle className="h-8 w-8 text-amber-500" />
-        <p className="text-sm text-gray-600">{state.message}</p>
+        <p className="text-sm text-gray-600">{tx(state.message)}</p>
       </div>
     );
   }
@@ -372,7 +372,7 @@ export function SignClient({ token }: { token: string }) {
         )}
         {downloadError && (
           <p role="alert" className="text-sm text-red-600">
-            {downloadError}
+            {tx(downloadError)}
           </p>
         )}
       </div>
@@ -398,7 +398,7 @@ export function SignClient({ token }: { token: string }) {
         {submitError && (
           <p className="flex items-center gap-2 text-sm text-red-600">
             <AlertCircle className="h-4 w-4 shrink-0" />
-            {submitError}
+            {tx(submitError)}
           </p>
         )}
         <label className="flex max-w-sm items-start gap-3 rounded-lg border border-gray-200 p-3 text-left text-sm leading-5 text-gray-700">
@@ -410,7 +410,7 @@ export function SignClient({ token }: { token: string }) {
             }
             className="mt-0.5 h-4 w-4 rounded border-gray-300 text-teal-600 focus:ring-teal-500"
           />
-          <span>{CONSENT_SIGNER_AUTHORITY_ATTESTATION}</span>
+          <span>{SIGNER_AUTHORITY_ATTESTATION_TEXT}</span>
         </label>
         <button
           type="button"
@@ -512,13 +512,13 @@ export function SignClient({ token }: { token: string }) {
           onChange={(event) => setSignerAuthorityAccepted(event.target.checked)}
           className="mt-0.5 h-4 w-4 rounded border-gray-300 text-teal-600 focus:ring-teal-500"
         />
-        <span>{CONSENT_SIGNER_AUTHORITY_ATTESTATION}</span>
+        <span>{SIGNER_AUTHORITY_ATTESTATION_TEXT}</span>
       </label>
 
       {submitError && (
         <p className="flex items-center gap-2 text-sm text-red-600">
           <AlertCircle className="h-4 w-4 shrink-0" />
-          {submitError}
+          {tx(submitError)}
         </p>
       )}
 
@@ -537,7 +537,7 @@ export function SignClient({ token }: { token: string }) {
       </button>
 
       <p className="text-center text-xs text-gray-400">
-        {CONSENT_ELECTRONIC_SIGNATURE_INTENT}
+        {ELECTRONIC_SIGNATURE_INTENT_TEXT}
       </p>
     </div>
   );

@@ -22,18 +22,23 @@ import {
   isCaptureTokenShape,
 } from "@/lib/consult/tokens";
 import {
-  CONSENT_ELECTRONIC_SIGNATURE_INTENT,
   CONSENT_SIGNER_ATTESTATION_VERSION,
-  CONSENT_SIGNER_AUTHORITY_ATTESTATION,
   CONSENT_SIGNER_NAME_MAX_LENGTH,
 } from "@/lib/consult/consent-template";
 import {
-  buildConsentPdfForVersion,
   CONSENT_PDF_RENDERER_V1,
   CONSENT_PDF_RENDERER_V2,
   consentSignaturePngDecodes,
-  type ConsentPdfRendererVersion,
 } from "@/lib/consult/consent-pdf";
+import {
+  buildConsentPdfForVersion,
+  CONSENT_PDF_RENDERER_V3_JA,
+  CURRENT_CONSENT_PDF_RENDERER,
+  isConsentPdfRendererVersion,
+  loadConsentPdfFont,
+  signerAttestationForVersion,
+  type ConsentPdfRendererVersion,
+} from "@/lib/consult/consent-pdf-ja";
 import { uploadBytesMatchMimeType } from "@/lib/upload-security";
 import { readRequestBytesWithLimit } from "@/lib/request-body";
 import { billingEnforced, hasHostedFullAccess } from "@/lib/billing/plans";
@@ -283,8 +288,7 @@ type SigningSession = ConsentLookup & {
 function persistedRendererVersion(
   session: ConsentLookup,
 ): ConsentPdfRendererVersion | null {
-  return session.documentRenderVersion === CONSENT_PDF_RENDERER_V1 ||
-    session.documentRenderVersion === CONSENT_PDF_RENDERER_V2
+  return isConsentPdfRendererVersion(session.documentRenderVersion)
     ? session.documentRenderVersion
     : null;
 }
@@ -417,7 +421,7 @@ async function claimSigning(
           signatureSha256,
           signatureMethod,
           signerAttestationVersion: CONSENT_SIGNER_ATTESTATION_VERSION,
-          documentRenderVersion: CONSENT_PDF_RENDERER_V2,
+          documentRenderVersion: CURRENT_CONSENT_PDF_RENDERER,
         })
         .where(
           and(
@@ -450,7 +454,7 @@ async function claimSigning(
       (claimed.signatureMethod !== "drawn" &&
         claimed.signatureMethod !== "typed") ||
       claimed.signerAttestationVersion !== CONSENT_SIGNER_ATTESTATION_VERSION ||
-      claimed.documentRenderVersion !== CONSENT_PDF_RENDERER_V2
+      claimed.documentRenderVersion !== CURRENT_CONSENT_PDF_RENDERER
     ) {
       return null;
     }
@@ -463,7 +467,7 @@ async function claimSigning(
       signatureSha256: claimed.signatureSha256,
       signatureMethod: claimed.signatureMethod,
       signerAttestationVersion: claimed.signerAttestationVersion,
-      documentRenderVersion: claimed.documentRenderVersion,
+      documentRenderVersion: CURRENT_CONSENT_PDF_RENDERER,
     };
   }
 
@@ -838,6 +842,14 @@ async function handlePost(
         ? rendererSession
         : await recordSignerAttestation(rendererSession);
     if (!attestedSession) return notFound();
+    // Fail before the claim when the Japanese typeface is missing: a signature
+    // must never be bound to a document that cannot be rendered.
+    if (
+      (attestedSession.documentRenderVersion ??
+        CURRENT_CONSENT_PDF_RENDERER) === CONSENT_PDF_RENDERER_V3_JA
+    ) {
+      loadConsentPdfFont();
+    }
     const signing = resume
       ? signingFromPersistedEvidence(attestedSession)
       : await claimSigning(
@@ -859,7 +871,9 @@ async function handlePost(
       title: signing.title,
       bodyText: signing.bodyText,
       signerName: signing.signerName,
-      signerAttestation: `${CONSENT_SIGNER_AUTHORITY_ATTESTATION} ${CONSENT_ELECTRONIC_SIGNATURE_INTENT}`,
+      signerAttestation: signerAttestationForVersion(
+        signing.documentRenderVersion,
+      ),
       signedAtIso: signing.signedAt.toISOString(),
       signaturePngDataUrl: persistedSignatureDataUrl,
     });

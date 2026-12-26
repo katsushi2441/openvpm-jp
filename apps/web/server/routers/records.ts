@@ -111,7 +111,10 @@ import {
   CONSENT_TITLE_MAX_LENGTH,
   hasUnresolvedConsentPlaceholders,
 } from "@/lib/consult/consent-template";
-import { CONSENT_FORM_LIBRARY } from "@/lib/consult/consent-form-library";
+import {
+  STARTER_CONSENT_FORMS,
+  untouchedEnglishStarterReplacement,
+} from "@/lib/consult/consent-form-library";
 import {
   CONSENT_FILE_CATEGORY,
   PATIENT_PHOTO_CATEGORY,
@@ -4694,12 +4697,34 @@ export const recordsRouter = createRouter({
         .limit(100);
 
     const existing = await listForms();
-    if (existing.length > 0) return existing;
+    if (existing.length > 0) {
+      // Starter forms seeded in English and never edited follow the UI
+      // language. Sent requests keep their own snapshot of the text.
+      const replacements = existing.flatMap((form) => {
+        const seed = untouchedEnglishStarterReplacement(form);
+        return seed ? [{ form, seed }] : [];
+      });
+      if (replacements.length === 0) return existing;
+      for (const { form, seed } of replacements) {
+        await ctx.db
+          .update(consentForms)
+          .set({ title: seed.title, body: seed.body })
+          .where(
+            and(
+              eq(consentForms.id, form.id),
+              eq(consentForms.practiceId, ctx.practiceId),
+              eq(consentForms.title, form.title),
+              eq(consentForms.body, form.body),
+            ),
+          );
+      }
+      return listForms();
+    }
 
     await ctx.db
       .insert(consentForms)
       .values(
-        CONSENT_FORM_LIBRARY.map((form) => ({
+        STARTER_CONSENT_FORMS.map((form) => ({
           practiceId: ctx.practiceId,
           slug: form.slug,
           title: form.title,

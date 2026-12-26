@@ -42,6 +42,7 @@ import { rateLimit, rateLimitResponseHeaders } from "@/lib/rate-limit";
 import { clientIpFromRequest } from "@/lib/request-ip";
 import { readRequestBytesWithLimit } from "@/lib/request-body";
 import { withSystem, withTenant } from "@/lib/tenant-db";
+import { UI_LANGUAGE } from "@/lib/i18n";
 import { sanitizedExceptionTelemetry } from "@/lib/sanitized-exception-telemetry";
 
 export const dynamic = "force-dynamic";
@@ -539,7 +540,10 @@ async function handlePost(
             token: null,
             tokenHash: consentTokenHash,
             expiresAt: consentExpiresAt,
-            title: `${found.session.title.slice(0, 190)} decisions`,
+            title:
+              UI_LANGUAGE === "ja"
+                ? `${found.session.title.slice(0, 180)}：治療計画への回答`
+                : `${found.session.title.slice(0, 190)} decisions`,
             bodyText: buildTreatmentPlanConsentBody(
               found.session,
               found.lines,

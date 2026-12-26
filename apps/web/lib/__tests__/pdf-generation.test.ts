@@ -12,11 +12,11 @@ describe("medical summary header", () => {
   it("stacks logo, clinic name, then the title so long names cannot collide", () => {
     const headerSection = source.slice(
       source.indexOf("export function generateMedicalSummaryPdf"),
-      source.indexOf('sectionHeading("Patient Information")'),
+      source.indexOf('sectionHeading(pt("Patient Information"))'),
     );
     const logoAt = headerSection.indexOf("drawPawMark");
-    const nameAt = headerSection.indexOf("splitTextToSize(data.practiceName");
-    const titleAt = headerSection.indexOf('"MEDICAL RECORD SUMMARY"');
+    const nameAt = headerSection.indexOf("wrapText(doc, data.practiceName");
+    const titleAt = headerSection.indexOf('pt("MEDICAL RECORD SUMMARY")');
     expect(logoAt).toBeGreaterThan(-1);
     expect(nameAt).toBeGreaterThan(logoAt);
     expect(titleAt).toBeGreaterThan(nameAt);
@@ -99,12 +99,14 @@ describe("pdf generation date labels", () => {
     expect(source).toContain("generatedDate?: string;");
     expect(source).toContain("function formatGeneratedDateUtc()");
     expect(source).toContain(
-      'return new Date().toLocaleDateString("en-US", { timeZone: "UTC" })',
+      'new Date().toLocaleDateString("en-US", { timeZone: "UTC" })',
     );
     expect(source).toContain(
       "const generatedDate = data.generatedDate ?? formatGeneratedDateUtc()",
     );
-    expect(source).toContain("`Generated on ${generatedDate}");
+    expect(source).toContain(
+      'pt("Generated on {date}", { date: generatedDate })',
+    );
     expect(source).not.toContain(
       "const today = new Date().toLocaleDateString()",
     );
@@ -134,9 +136,11 @@ describe("pdf generation date labels", () => {
     );
     expect(source).toContain("data.columns.forEach((column, index) =>");
     expect(source).toContain(
-      'doc.text(data.emptyMessage ?? "No report data available.", margin, y)',
+      'data.emptyMessage ?? pt("No report data available.")',
     );
-    expect(source).toContain("doc.text(`Page ${i} of ${pageCount}`");
+    expect(source).toContain(
+      'pt("Page {n} of {total}", { n: i, total: pageCount })',
+    );
   });
 });
 
@@ -211,6 +215,8 @@ describe("staff vaccination certificate PDFs", () => {
     expect(source).toContain(
       "Routine vaccination record — not a travel health certificate",
     );
-    expect(source).toContain("Certificate ID: ${data.certificateId}");
+    expect(source).toContain(
+      'pt("Certificate ID: {id}", { id: data.certificateId })',
+    );
   });
 });

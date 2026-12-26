@@ -1,4 +1,9 @@
-import { DEFAULT_CONSENT_BODY, DEFAULT_CONSENT_TITLE } from "./consent-template";
+import { UI_LANGUAGE } from "@/lib/i18n";
+import { CONSENT_FORM_LIBRARY_JA } from "./consent-form-library-ja";
+import {
+  DEFAULT_CONSENT_BODY,
+  DEFAULT_CONSENT_TITLE,
+} from "./consent-template";
 
 /**
  * Starter consent form library, seeded per practice the first time the
@@ -179,3 +184,31 @@ export const CONSENT_FORM_LIBRARY: ConsentFormSeed[] = [
     ].join("\n"),
   },
 ];
+
+/** Starter forms in the UI language of this deployment. */
+export const STARTER_CONSENT_FORMS: ConsentFormSeed[] =
+  UI_LANGUAGE === "ja" ? CONSENT_FORM_LIBRARY_JA : CONSENT_FORM_LIBRARY;
+
+/**
+ * Forms that were seeded in English before the Japanese starter set existed
+ * and were never edited. Returns the Japanese replacement, or null when the
+ * practice changed the text (or the UI is not Japanese).
+ */
+export function untouchedEnglishStarterReplacement(form: {
+  slug: string;
+  title: string;
+  body: string;
+}): ConsentFormSeed | null {
+  if (UI_LANGUAGE !== "ja") return null;
+  const original = CONSENT_FORM_LIBRARY.find((seed) => seed.slug === form.slug);
+  if (
+    !original ||
+    original.title !== form.title ||
+    original.body !== form.body
+  ) {
+    return null;
+  }
+  return (
+    CONSENT_FORM_LIBRARY_JA.find((seed) => seed.slug === form.slug) ?? null
+  );
+}

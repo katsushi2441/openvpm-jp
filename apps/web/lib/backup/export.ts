@@ -1160,7 +1160,8 @@ export function validatePracticeExportRestore(data: unknown): {
       }
       if (
         row.documentRenderVersion !== "consent-pdf-v1" &&
-        row.documentRenderVersion !== "consent-pdf-v2"
+        row.documentRenderVersion !== "consent-pdf-v2" &&
+        row.documentRenderVersion !== "consent-pdf-v3-ja"
       ) {
         pushError(`${label}.documentRenderVersion is unsupported.`);
       }

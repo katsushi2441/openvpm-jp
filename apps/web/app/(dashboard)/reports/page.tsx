@@ -31,6 +31,7 @@ import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/common/empty-state";
 import { useCurrencyFormatter } from "@/lib/locale/useCurrency";
 import { tx, txv } from "@/lib/i18n";
+import { pt } from "@/lib/pdf-text";
 
 function ReportChartChunkLoading() {
   return (
@@ -366,11 +367,16 @@ function RevenueTab({ dateRange }: { dateRange: DateRange }) {
     void downloadReportPdf({
       filename: reportFilename("revenue", data.range, "pdf"),
       title: tx("Revenue Report"),
-      subtitle: `${data.range.startDate} to ${data.range.endDate}`,
+      subtitle: pt("{from} to {to}", {
+        from: data.range.startDate,
+        to: data.range.endDate,
+      }),
       columns: ["Metric", "Period", "Amount"],
       rows: revenueRows.map(([metric, period, amount]) => [
-        metric,
-        period,
+        pt(String(metric)),
+        String(period).replace(/^(\S+) to (\S+)$/, (_whole, from, to) =>
+          pt("{from} to {to}", { from, to }),
+        ),
         formatCurrency(Number(amount)),
       ]),
       emptyMessage: tx("No revenue data for this period."),
@@ -457,7 +463,10 @@ function AppointmentsTab({ dateRange }: { dateRange: DateRange }) {
     void downloadReportPdf({
       filename: reportFilename("appointments", data.range, "pdf"),
       title: tx("Appointments Report"),
-      subtitle: `${data.range.startDate} to ${data.range.endDate}`,
+      subtitle: pt("{from} to {to}", {
+        from: data.range.startDate,
+        to: data.range.endDate,
+      }),
       columns: [
         "Section",
         "Doctor",
@@ -468,7 +477,7 @@ function AppointmentsTab({ dateRange }: { dateRange: DateRange }) {
         "Fill Rate",
       ],
       rows: appointmentRows.map((row) => [
-        row[0],
+        pt(String(row[0])),
         row[1],
         row[2],
         row[3],
@@ -582,7 +591,10 @@ function ServicesTab({ dateRange }: { dateRange: DateRange }) {
     void downloadReportPdf({
       filename: reportFilename("services", data.range, "pdf"),
       title: tx("Services Report"),
-      subtitle: `${data.range.startDate} to ${data.range.endDate}`,
+      subtitle: pt("{from} to {to}", {
+        from: data.range.startDate,
+        to: data.range.endDate,
+      }),
       columns: ["Service", "Count", "Revenue"],
       rows: serviceRows.map(([name, count, revenue]) => [
         name,
@@ -705,7 +717,10 @@ function InventoryTab() {
         "Reorder Point",
         "Expiration",
       ],
-      rows: inventoryRows,
+      rows: inventoryRows.map(([section, ...rest]) => [
+        pt(String(section)),
+        ...rest,
+      ]),
       emptyMessage: tx("No low stock, expired, or expiring products detected."),
     });
 

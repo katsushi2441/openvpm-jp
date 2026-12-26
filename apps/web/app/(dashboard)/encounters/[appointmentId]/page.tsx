@@ -85,6 +85,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { EmptyState } from "@/components/common/empty-state";
 import type { AppRouter } from "@/server/routers/_app";
 import { tx, uiLocale, txv, personName } from "@/lib/i18n";
+import { pt } from "@/lib/pdf-text";
 import { withBasePath } from "@/lib/base-path";
 
 const TreatmentPlanComposer = dynamic(
@@ -1639,21 +1640,25 @@ function VisitCloseout({
             timeZone: data.practice.timezone ?? undefined,
           })
         : closeout?.followUpDisposition === "needed" && closeout.followUpDueDate
-          ? `Needed by ${formatClinicDate(closeout.followUpDueDate)}`
+          ? pt("Needed by {date}", {
+              date: formatClinicDate(closeout.followUpDueDate),
+            })
           : undefined;
       const instructions = closeout?.dischargeInstructions
         ? splitOwnerInstructions(closeout.dischargeInstructions)
         : closeout?.noInstructionsReason
           ? [
-              `No additional home-care instructions: ${closeout.noInstructionsReason}`,
+              pt("No additional home-care instructions: {reason}", {
+                reason: closeout.noInstructionsReason,
+              }),
             ]
           : [];
       generateDischargeInstructions({
         practiceName: data.practice.name,
         practicePhone: data.practice.phone ?? undefined,
-        patientName: appointment.patientName ?? "Patient",
+        patientName: appointment.patientName ?? pt("Patient"),
         species: appointment.patientSpecies ?? "",
-        clientName: clientName || "Owner",
+        clientName: clientName || pt("Owner"),
         visitDate: formatAppointmentTime(
           appointment.startTime,
           data.practice.timezone,
@@ -1696,21 +1701,25 @@ function VisitCloseout({
           })
         : amendment.followUpDisposition === "needed" &&
             amendment.followUpDueDate
-          ? `Needed by ${formatClinicDate(amendment.followUpDueDate)}`
+          ? pt("Needed by {date}", {
+              date: formatClinicDate(amendment.followUpDueDate),
+            })
           : undefined;
       const instructions = amendment.dischargeInstructions
         ? splitOwnerInstructions(amendment.dischargeInstructions)
         : amendment.noInstructionsReason
           ? [
-              `No additional home-care instructions: ${amendment.noInstructionsReason}`,
+              pt("No additional home-care instructions: {reason}", {
+                reason: amendment.noInstructionsReason,
+              }),
             ]
           : [];
       generateDischargeInstructions({
         practiceName: data.practice.name,
         practicePhone: data.practice.phone ?? undefined,
-        patientName: appointment.patientName ?? "Patient",
+        patientName: appointment.patientName ?? pt("Patient"),
         species: appointment.patientSpecies ?? "",
-        clientName: clientName || "Owner",
+        clientName: clientName || pt("Owner"),
         visitDate: formatAppointmentTime(
           appointment.startTime,
           data.practice.timezone,

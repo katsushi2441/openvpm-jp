@@ -211,7 +211,7 @@ export const consentRequests = pgTable(
     ),
     documentRenderVersionCheck: check(
       "consent_requests_document_render_version_check",
-      sql`${table.documentRenderVersion} is null or ${table.documentRenderVersion} in ('consent-pdf-v1', 'consent-pdf-v2')`,
+      sql`${table.documentRenderVersion} is null or ${table.documentRenderVersion} in ('consent-pdf-v1', 'consent-pdf-v2', 'consent-pdf-v3-ja')`,
     ),
     storageLeasePairCheck: check(
       "consent_requests_storage_lease_pair_check",

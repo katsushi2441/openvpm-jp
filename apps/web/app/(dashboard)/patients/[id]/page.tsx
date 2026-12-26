@@ -116,6 +116,7 @@ import {
   type MeasurementSystem,
 } from "@/lib/ambulatory-workspace";
 import { tx, txv, personName } from "@/lib/i18n";
+import { pt } from "@/lib/pdf-text";
 
 function PatientChartChunkLoading() {
   return (
@@ -742,7 +743,7 @@ export default function PatientDetailPage() {
         practiceName: recordsPracticeName,
         practicePhone: recordsPracticePhone ?? undefined,
         patientName: patientData.name,
-        species: patientData.species ?? "Unknown",
+        species: patientData.species ?? pt("Unknown"),
         breed: patientData.breed ?? undefined,
         sex: patientData.sex ?? undefined,
         dob: patientData.dob ?? undefined,
@@ -764,8 +765,8 @@ export default function PatientDetailPage() {
           .map((v) => ({
             name: v.vaccineName,
             date: v.administeredAt
-              ? formatClinicalDate(v.administeredAt, recordsTimeZone, "Unknown")
-              : "Unknown",
+              ? formatClinicalDate(v.administeredAt, recordsTimeZone, pt("Unknown"))
+              : pt("Unknown"),
             nextDue: v.nextDueDate
               ? formatClinicalDate(v.nextDueDate, recordsTimeZone)
               : undefined,
@@ -775,8 +776,8 @@ export default function PatientDetailPage() {
           .slice(0, 5)
           .map((n) => ({
             date: n.createdAt
-              ? formatClinicalDate(n.createdAt, recordsTimeZone, "Unknown")
-              : "Unknown",
+              ? formatClinicalDate(n.createdAt, recordsTimeZone, pt("Unknown"))
+              : pt("Unknown"),
             subjective: n.subjective ?? undefined,
             objective: n.objective ?? undefined,
             assessment: n.assessment ?? undefined,
@@ -788,12 +789,15 @@ export default function PatientDetailPage() {
               ? formatClinicalDateTime(n.finalizedAt, recordsTimeZone)
               : undefined,
             replacementForLabel: n.replacesSoapNoteId
-              ? `SOAP note dated ${formatClinicalDate(
-                  soapNotes.find((source) => source.id === n.replacesSoapNoteId)
-                    ?.createdAt,
-                  recordsTimeZone,
-                  "unknown date",
-                )}`
+              ? pt("SOAP note dated {date}", {
+                  date: formatClinicalDate(
+                    soapNotes.find(
+                      (source) => source.id === n.replacesSoapNoteId,
+                    )?.createdAt,
+                    recordsTimeZone,
+                    pt("unknown date"),
+                  ),
+                })
               : undefined,
             addenda: n.addenda.map((addendum) => ({
               content: soapSectionText(addendum.content),
@@ -813,16 +817,19 @@ export default function PatientDetailPage() {
                 Boolean(allergy.correctedAt),
             )
             .map((allergy) => ({
-              recordLabel: `Allergy “${allergy.allergen}” recorded ${formatClinicalDate(
-                allergy.notedAt,
-                recordsTimeZone,
-                "Unknown date",
-              )}`,
-              reason: allergy.correctionReason ?? "Reason unavailable",
-              correctedByName: allergy.correctedByName ?? "Unknown clinician",
+              recordLabel: pt("Allergy “{name}” recorded {date}", {
+                name: allergy.allergen,
+                date: formatClinicalDate(
+                  allergy.notedAt,
+                  recordsTimeZone,
+                  pt("Unknown date"),
+                ),
+              }),
+              reason: allergy.correctionReason ?? pt("Reason unavailable"),
+              correctedByName: allergy.correctedByName ?? pt("Unknown clinician"),
               correctedAt: allergy.correctedAt
                 ? formatClinicalDateTime(allergy.correctedAt, recordsTimeZone)
-                : "Unknown time",
+                : pt("Unknown time"),
             })),
           ...soapNotes
             .filter(
@@ -830,16 +837,18 @@ export default function PatientDetailPage() {
                 note.status === "finalized" && Boolean(note.correctionId),
             )
             .map((note) => ({
-              recordLabel: `SOAP note dated ${formatClinicalDate(
-                note.createdAt,
-                recordsTimeZone,
-                "Unknown date",
-              )}`,
-              reason: note.correctionReason ?? "Reason unavailable",
-              correctedByName: note.correctedByName ?? "Unknown clinician",
+              recordLabel: pt("SOAP note dated {date}", {
+                date: formatClinicalDate(
+                  note.createdAt,
+                  recordsTimeZone,
+                  pt("Unknown date"),
+                ),
+              }),
+              reason: note.correctionReason ?? pt("Reason unavailable"),
+              correctedByName: note.correctedByName ?? pt("Unknown clinician"),
               correctedAt: note.correctedAt
                 ? formatClinicalDateTime(note.correctedAt, recordsTimeZone)
-                : "Unknown time",
+                : pt("Unknown time"),
               replacementLabel: note.replacementSoapNoteId
                 ? (() => {
                     const replacement = soapNotes.find(
@@ -847,12 +856,19 @@ export default function PatientDetailPage() {
                         candidate.id === note.replacementSoapNoteId,
                     );
                     return replacement
-                      ? `SOAP note dated ${formatClinicalDate(
-                          replacement.createdAt,
-                          recordsTimeZone,
-                          "unknown date",
-                        )}, finalized by ${replacement.finalizerName ?? "Unknown clinician"}`
-                      : "Replacement SOAP retained in chart";
+                      ? pt("{label}, finalized by {name}", {
+                          label: pt("SOAP note dated {date}", {
+                            date: formatClinicalDate(
+                              replacement.createdAt,
+                              recordsTimeZone,
+                              pt("unknown date"),
+                            ),
+                          }),
+                          name:
+                            replacement.finalizerName ??
+                            pt("Unknown clinician"),
+                        })
+                      : pt("Replacement SOAP retained in chart");
                   })()
                 : undefined,
             })),
@@ -2105,7 +2121,7 @@ function VaccinationsTab({
       const generatedDate = formatClinicalDate(
         certificate.generatedAt,
         certificate.practice.timezone,
-        "Unknown date",
+        pt("Unknown date"),
       );
       const baseData = {
         certificateId: certificate.certificateId,
@@ -2114,7 +2130,7 @@ function VaccinationsTab({
         owner: certificate.owner,
         patient: {
           ...certificate.patient,
-          sex: formatSex(certificate.patient.sex),
+          sex: pt(formatSex(certificate.patient.sex)),
           dob: formatClinicalDate(
             certificate.patient.dob,
             certificate.practice.timezone,
@@ -2135,7 +2151,7 @@ function VaccinationsTab({
               administeredAt: formatClinicalDate(
                 vaccination.administeredAt,
                 certificate.practice.timezone,
-                "Unknown",
+                pt("Unknown"),
               ),
               nextDueDate: formatClinicalDate(
                 vaccination.nextDueDate,
@@ -2158,19 +2174,19 @@ function VaccinationsTab({
               productExpirationDate: formatClinicalDate(
                 rabies.productExpirationDate,
                 certificate.practice.timezone,
-                "Unknown",
+                pt("Unknown"),
               ),
               doseType: rabies.doseType!,
               licensedDurationMonths: rabies.licensedDurationMonths!,
               administeredAt: formatClinicalDate(
                 rabies.administeredAt,
                 certificate.practice.timezone,
-                "Unknown",
+                pt("Unknown"),
               ),
               nextDueDate: formatClinicalDate(
                 rabies.nextDueDate,
                 certificate.practice.timezone,
-                "Unknown",
+                pt("Unknown"),
               ),
               veterinarianName: rabies.veterinarianName!,
               veterinarianLicenseNumber: rabies.veterinarianLicenseNumber!,

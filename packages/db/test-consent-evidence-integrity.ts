@@ -13,6 +13,9 @@ function requiredEnv(name: string): string {
   return value;
 }
 
+// Run once per renderer generation: consent-pdf-v2 (default) and consent-pdf-v3-ja.
+const renderer = process.env.CONSENT_RENDER_VERSION ?? "consent-pdf-v2";
+
 const ownerUrl = requiredEnv("DATABASE_URL");
 const appUrl = requiredEnv("OPENPIMS_APP_DATABASE_URL");
 if (ownerUrl === appUrl) {
@@ -159,7 +162,7 @@ try {
       signed_at = clock_timestamp(), signature_png_bytes = ${signature},
       signature_sha256 = ${signatureHash}, signature_method = 'drawn',
       signer_attestation_version = 'owner-authority-v1',
-      document_render_version = 'consent-pdf-v2'
+      document_render_version = ${renderer}
       where id = ${ids.consent} and practice_id = ${ids.practiceA}`;
 
     await tx`insert into files
@@ -352,7 +355,7 @@ try {
       signer_name = 'Client A', signed_at = clock_timestamp(),
       signature_png_bytes = ${signature}, signature_sha256 = ${signatureHash},
       signature_method = 'typed', signer_attestation_version = 'owner-authority-v1',
-      document_render_version = 'consent-pdf-v2'
+      document_render_version = ${renderer}
       where id = ${ids.deferredConsent} and practice_id = ${ids.practiceA}`;
     await tx`insert into files
       (id, practice_id, uploaded_by, file_name, file_key, file_url,
@@ -413,7 +416,7 @@ try {
     signatureSha256: portableSignatureHash,
     signatureMethod: "typed",
     signerAttestationVersion: "owner-authority-v1",
-    documentRenderVersion: "consent-pdf-v2",
+    documentRenderVersion: renderer,
     fileId: ids.restoreFile,
     signedFileKey: restoreFileKey,
     signedFileChecksumSha256: pdfHash,
