@@ -64,13 +64,13 @@ pnpm dev
   言語は環境変数 `NEXT_PUBLIC_OPENVPM_LANGUAGE`（`ja` / 既定 `en`）で切り替えます。
 - `apps/web/lib/i18n/messages/ja.json` … 日本語の訳。
 - `apps/web/lib/i18n/messages/pdf-ja.json` … PDF（請求書・薬のラベル・証明書など）に印字する文言の訳。
+- `apps/web/lib/i18n/messages/client-messages-ja.json` … 飼い主へのメール・SMS と、スタッフへの招待・パスワード再設定のメールの文面。病院の言い回しに変えるときは、ここを直して作り直します。
 - 署名済みの同意書は `apps/web/lib/consult/consent-pdf-ja.ts`、同意書のひな形は `consent-form-library-ja.ts`。ひな形は法律の助言ではありません。病院の決まりに合わせて直してください。
 - `jp/scripts/wrap-strings.mjs` … 画面の直書きの文言を `tx()` で包む変換（本家の更新を取り込むたびに再実行します）。
 - `jp/scripts/translate.py` … 未訳の文言を訳す（ローカルの LLM を使用）。
 
 ## まだ英語のままのもの
 
-- 飼い主へのメール・SMS の文面
 - AI エージェントの応答
 - 数字や名前の前後に入る文の一部は、語順が不自然な所があります
 

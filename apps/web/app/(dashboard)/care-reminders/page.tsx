@@ -25,6 +25,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/common/empty-state";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { careReminderMessage } from "@/lib/client-message";
 import { tx, uiLocale, txv } from "@/lib/i18n";
 
 type ReminderStatusFilter = "open" | "completed" | "dismissed";
@@ -186,12 +187,14 @@ export default function CareRemindersPage() {
           outreachTarget?.clientPhone && outreachTarget.clientSmsConsent,
         )) &&
     !sendOutreach.isPending;
-  const outreachSubject = outreachTarget
-    ? `Care Reminder for ${outreachTarget.patientName}`
-    : "";
-  const outreachContent = outreachTarget
-    ? `Hello ${outreachTarget.clientName},\n\nThis is a reminder from our veterinary team about ${outreachTarget.patientName}: ${outreachTarget.title}. The reminder date is ${displayDate(outreachTarget.dueDate)}. Please contact us if you have questions or would like to schedule.`
-    : "";
+  const { subject: outreachSubject, content: outreachContent } = outreachTarget
+    ? careReminderMessage({
+        clientName: outreachTarget.clientName,
+        patientName: outreachTarget.patientName,
+        title: outreachTarget.title,
+        dueDate: displayDate(outreachTarget.dueDate),
+      })
+    : { subject: "", content: "" };
 
   function openOutreach(item: (typeof items)[number]) {
     const channel: OutreachChannel = item.clientEmail

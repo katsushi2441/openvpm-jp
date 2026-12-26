@@ -1,4 +1,4 @@
-import { tx, UI_LANGUAGE } from "@/lib/i18n";
+import { txFrom, UI_LANGUAGE } from "@/lib/i18n";
 import pdfJa from "@/lib/i18n/messages/pdf-ja.json";
 
 /**
@@ -13,17 +13,7 @@ export function pt(
   message: string,
   vars?: Record<string, string | number>,
 ): string {
-  const own = Object.prototype.hasOwnProperty.call(PDF_CATALOG, message)
-    ? PDF_CATALOG[message]!
-    : null;
-  if (own === null) return tx(message, vars);
-  return vars
-    ? own.replace(/\{(\w+)\}/g, (whole, key: string) =>
-        Object.prototype.hasOwnProperty.call(vars, key)
-          ? String(vars[key])
-          : whole,
-      )
-    : own;
+  return txFrom(PDF_CATALOG, message, vars);
 }
 
 /** Translate a stored value such as a status or species; unknown values stay as entered. */

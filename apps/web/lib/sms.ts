@@ -1,3 +1,4 @@
+import { mt, petInMessage } from "@/lib/client-message";
 import { sendSms, type SmsDispatchResult } from "@/lib/sms-dispatch";
 
 export {
@@ -42,11 +43,20 @@ export async function sendAppointmentReminderSms(data: {
   sourceId?: string;
   idempotencyKey?: string;
 }): Promise<SmsDispatchResult> {
-  const phoneInfo = data.practicePhone
-    ? `Call ${data.practicePhone} to reschedule.`
-    : "Contact us to reschedule.";
-
-  const body = `Reminder: ${data.patientName} has an appointment on ${data.appointmentDate} at ${data.appointmentTime}. ${phoneInfo}`;
+  const vars = {
+    patient: petInMessage(data.patientName),
+    date: data.appointmentDate,
+    time: data.appointmentTime,
+  };
+  const body = data.practicePhone
+    ? mt(
+        "Reminder: {patient} has an appointment on {date} at {time}. Call {phone} to reschedule.",
+        { ...vars, phone: data.practicePhone },
+      )
+    : mt(
+        "Reminder: {patient} has an appointment on {date} at {time}. Contact us to reschedule.",
+        vars,
+      );
 
   const result = await sendSms({
     to: data.to,
@@ -79,11 +89,19 @@ export async function sendVaccinationReminderSms(data: {
   sourceId?: string;
   idempotencyKey?: string;
 }): Promise<SmsDispatchResult> {
-  const phoneInfo = data.practicePhone
-    ? `Call ${data.practicePhone} to schedule.`
-    : "Contact us to schedule.";
-
-  const body = `${data.patientName} is due for their ${data.vaccineName} vaccination. ${phoneInfo}`;
+  const vars = {
+    patient: petInMessage(data.patientName),
+    vaccine: data.vaccineName,
+  };
+  const body = data.practicePhone
+    ? mt(
+        "{patient} is due for their {vaccine} vaccination. Call {phone} to schedule.",
+        { ...vars, phone: data.practicePhone },
+      )
+    : mt(
+        "{patient} is due for their {vaccine} vaccination. Contact us to schedule.",
+        vars,
+      );
 
   const result = await sendSms({
     to: data.to,
@@ -117,12 +135,22 @@ export async function sendCareReminderSms(data: {
   sourceId: string;
   idempotencyKey: string;
 }): Promise<SmsDispatchResult> {
-  const contact = data.practicePhone
-    ? `Call ${data.practicePhone} with questions.`
-    : "Contact us with questions.";
+  const vars = {
+    patient: petInMessage(data.patientName),
+    title: data.reminderTitle,
+    date: data.dueDate,
+  };
   return sendSms({
     to: data.to,
-    body: `Reminder for ${data.patientName}: ${data.reminderTitle}. Reminder date: ${data.dueDate}. ${contact}`,
+    body: data.practicePhone
+      ? mt(
+          "Reminder for {patient}: {title}. Reminder date: {date}. Call {phone} with questions.",
+          { ...vars, phone: data.practicePhone },
+        )
+      : mt(
+          "Reminder for {patient}: {title}. Reminder date: {date}. Contact us with questions.",
+          vars,
+        ),
     practiceId: data.practiceId,
     locationId: data.locationId,
     clientId: data.clientId,

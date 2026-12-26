@@ -8,6 +8,7 @@ import {
   practices,
 } from "@openpims/db";
 import { and, eq, gte, isNull, lte, sql } from "drizzle-orm";
+import { mt } from "@/lib/client-message";
 import { recoverStaleUnreservedSmsCommunication } from "@/lib/messaging/durable-sms-communication";
 
 export function appointmentReminderDedupeKey(appointment: {
@@ -202,8 +203,11 @@ export async function claimAppointmentReminderCommunication(
       clientId: options.clientId,
       channel: options.channel,
       direction: "outbound",
-      subject: "Appointment Reminder",
-      content: `Appointment reminder pending for ${options.patientName ?? "Unknown"} on ${options.startTime.toISOString()}`,
+      subject: mt("Appointment Reminder"),
+      content: mt("Appointment reminder pending for {patient} on {date}", {
+        patient: options.patientName ?? mt("Unknown"),
+        date: options.startTime.toISOString(),
+      }),
       status: "pending",
       dedupeKey,
     })

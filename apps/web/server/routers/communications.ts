@@ -1,3 +1,5 @@
+import { mt } from "@/lib/client-message";
+import { htmlLang } from "@/lib/i18n";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { eq, and, desc, sql, isNull, or, ne, isNotNull } from "drizzle-orm";
@@ -65,11 +67,11 @@ function renderComposedEmail(opts: {
     : null;
   const body = escapeHtml(opts.content).replace(/\n/g, "<br />");
   const replyNotice = safeReplyToEmail
-    ? `Replies go to ${safeReplyToEmail}. Email replies are not imported into OpenVPM yet.`
-    : `Email replies are not imported into OpenVPM yet. Please contact ${safePracticeName} directly if you need to respond.`;
+    ? mt("Replies go to {email}. Email replies are not imported into OpenVPM yet.", { email: safeReplyToEmail })
+    : mt("Email replies are not imported into OpenVPM yet. Please contact {practice} directly if you need to respond.", { practice: safePracticeName });
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${htmlLang()}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -92,7 +94,7 @@ function renderComposedEmail(opts: {
           </tr>
           <tr>
             <td style="padding:20px 28px;background:#f9fafb;border-top:1px solid #e5e7eb;">
-              <p style="margin:0;color:#6b7280;font-size:13px;line-height:1.5;">This email was sent by ${safePracticeName}.</p>
+              <p style="margin:0;color:#6b7280;font-size:13px;line-height:1.5;">${mt("This email was sent by {practice}.", { practice: safePracticeName })}</p>
               <p style="margin:8px 0 0;color:#6b7280;font-size:13px;line-height:1.5;">${replyNotice}</p>
             </td>
           </tr>

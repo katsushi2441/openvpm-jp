@@ -19,6 +19,8 @@ import {
   clinicalDateInput,
   clinicalTextInput,
 } from "@/lib/records/clinical-inputs";
+import { careReminderMessage, ownerInMessage } from "@/lib/client-message";
+import { UI_LANGUAGE } from "@/lib/i18n";
 import { formatClinicalDate } from "@/lib/records/clinical-dates";
 import { sendCareReminder } from "@/lib/email";
 import { sendCareReminderSms } from "@/lib/sms";
@@ -181,7 +183,10 @@ export const careRemindersRouter = createRouter({
           patientName: patients.name,
           patientStatus: patients.status,
           clientId: clients.id,
-          clientName: sql<string>`${clients.firstName} || ' ' || ${clients.lastName}`,
+          clientName:
+            UI_LANGUAGE === "ja"
+              ? sql<string>`${clients.lastName} || ' ' || ${clients.firstName}`
+              : sql<string>`${clients.firstName} || ' ' || ${clients.lastName}`,
           clientEmail: clients.email,
           clientPhone: clients.phone,
           clientSmsConsent: clients.smsConsent,
@@ -370,17 +375,21 @@ export const careRemindersRouter = createRouter({
           });
         }
 
-        const clientName =
-          [reminder.clientFirstName, reminder.clientLastName]
-            .filter(Boolean)
-            .join(" ") || "Client";
+        const clientName = ownerInMessage(
+          reminder.clientFirstName,
+          reminder.clientLastName,
+        );
         const dueDate = formatClinicalDate(
           reminder.dueDate,
           reminder.practiceTimezone,
           reminder.dueDate,
         );
-        const subject = `Care Reminder for ${reminder.patientName}`;
-        const content = `Hello ${clientName},\n\nThis is a reminder from our veterinary team about ${reminder.patientName}: ${reminder.title}. The reminder date is ${dueDate}. Please contact us if you have questions or would like to schedule.`;
+        const { subject, content } = careReminderMessage({
+          clientName,
+          patientName: reminder.patientName,
+          title: reminder.title,
+          dueDate,
+        });
         const dedupeKey = careReminderOutreachDedupeKey(
           ctx.practiceId,
           input.channel,

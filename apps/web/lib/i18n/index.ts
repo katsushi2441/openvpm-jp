@@ -38,16 +38,24 @@ export function uiLocale(): string {
  * Falls back to the English message when no translation exists.
  */
 export function tx(message: string, vars?: Record<string, string | number>): string {
-  const catalog = CATALOGS[UI_LANGUAGE];
+  return txFrom({}, message, vars);
+}
+
+/** Like `tx`, but looks in a smaller, purpose-specific catalog first. */
+export function txFrom(
+  own: Catalog,
+  message: string,
+  vars?: Record<string, string | number>,
+): string {
   // An explicitly empty translation is allowed (e.g. the English plural suffix "s" has no Japanese equivalent).
-  const translated = catalog && Object.prototype.hasOwnProperty.call(catalog, message) ? catalog[message] : undefined;
-  let out = translated !== undefined ? translated : message;
-  if (vars) {
-    out = out.replace(/\{(\w+)\}/g, (whole, key: string) =>
-      Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : whole,
-    );
-  }
-  return out;
+  const catalog = [own, CATALOGS[UI_LANGUAGE]].find(
+    (c) => c && Object.prototype.hasOwnProperty.call(c, message),
+  );
+  const out = catalog ? catalog[message]! : message;
+  if (!vars) return out;
+  return out.replace(/\{(\w+)\}/g, (whole, key: string) =>
+    Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : whole,
+  );
 }
 
 /**

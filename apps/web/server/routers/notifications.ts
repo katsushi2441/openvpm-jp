@@ -30,6 +30,7 @@ import {
 import { isQuietHours, pickReminderChannel } from "@/lib/messaging/reminders";
 import { formatCurrency } from "@/lib/locale/format";
 import { formatDateInputForTimeZone } from "@/lib/date-input";
+import { mt, visitDate, visitTime } from "@/lib/client-message";
 import { formatClinicalDate } from "@/lib/records/clinical-dates";
 import {
   emailSuppressionSendBlockMessage,
@@ -124,31 +125,19 @@ function latestValidVaccinationRecordPredicate(practiceId: string) {
 
 function formatDate(d: Date | string, timeZone?: string | null): string {
   const date = new Date(d);
-  const options: Intl.DateTimeFormatOptions = {
-    timeZone: timeZone?.trim() || "UTC",
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  };
   try {
-    return date.toLocaleDateString("en-US", options);
+    return visitDate(date, timeZone?.trim() || "UTC");
   } catch {
-    return date.toLocaleDateString("en-US", { ...options, timeZone: "UTC" });
+    return visitDate(date, "UTC");
   }
 }
 
 function formatTime(d: Date | string, timeZone?: string | null): string {
   const date = new Date(d);
-  const options: Intl.DateTimeFormatOptions = {
-    timeZone: timeZone?.trim() || "UTC",
-    hour: "numeric",
-    minute: "2-digit",
-  };
   try {
-    return date.toLocaleTimeString("en-US", options);
+    return visitTime(date, timeZone?.trim() || "UTC");
   } catch {
-    return date.toLocaleTimeString("en-US", { ...options, timeZone: "UTC" });
+    return visitTime(date, "UTC");
   }
 }
 
@@ -395,10 +384,15 @@ export const notificationsRouter = createRouter({
             .update(communications)
             .set({
               channel,
-              content: `Appointment reminder ${status === "sent" ? "sent" : "failed"} for ${appt.patientName} on ${formatDate(
-                appt.startTime,
-                appt.practiceTimezone,
-              )}`,
+              content: mt(
+                status === "sent"
+                  ? "Appointment reminder sent for {patient} on {date}"
+                  : "Appointment reminder failed for {patient} on {date}",
+                {
+                  patient: appt.patientName ?? mt("Unknown"),
+                  date: formatDate(appt.startTime, appt.practiceTimezone),
+                },
+              ),
               status,
               providerMessageId,
             })
@@ -740,8 +734,10 @@ export const notificationsRouter = createRouter({
         clientId: invoice.clientId,
         channel: "email",
         direction: "outbound",
-        subject: "Invoice",
-        content: `Invoice sent — amount due: ${totalFormatted}`,
+        subject: mt("Invoice"),
+        content: mt("Invoice sent — amount due: {total}", {
+          total: totalFormatted,
+        }),
         status: "sent",
         providerMessageId: emailResult.id,
       });
@@ -944,7 +940,15 @@ export const notificationsRouter = createRouter({
               .update(communications)
               .set({
                 channel,
-                content: `Reminder ${status === "sent" ? "sent" : "failed"} for ${appt.patientName} on ${appointmentDate}`,
+                content: mt(
+                  status === "sent"
+                    ? "Reminder sent for {patient} on {date}"
+                    : "Reminder failed for {patient} on {date}",
+                  {
+                    patient: appt.patientName ?? mt("Unknown"),
+                    date: appointmentDate,
+                  },
+                ),
                 status,
                 providerMessageId,
               })

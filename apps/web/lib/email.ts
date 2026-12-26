@@ -19,6 +19,8 @@ import {
   emailEnv,
   nonBlankEmailValue,
 } from "@/lib/email-env";
+import { mt, petInMessage } from "@/lib/client-message";
+import { htmlLang } from "@/lib/i18n";
 
 // ---------------------------------------------------------------------------
 // Resend client – initialised lazily so the module can be imported even when
@@ -76,7 +78,7 @@ function emailLayout(
   footer?: string,
 ): string {
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${htmlLang()}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -102,7 +104,7 @@ function emailLayout(
           <!-- Footer -->
           <tr>
             <td style="padding:24px 32px;background-color:#f9fafb;border-top:1px solid #e5e7eb;">
-              ${footer || `<p style="margin:0;color:#6b7280;font-size:13px;line-height:1.5;">This email was sent by ${practiceName}. If you received this in error, please disregard it.</p>`}
+              ${footer || `<p style="margin:0;color:#6b7280;font-size:13px;line-height:1.5;">${mt("This email was sent by {practice}. If you received this in error, please disregard it.", { practice: practiceName })}</p>`}
             </td>
           </tr>
         </table>
@@ -311,21 +313,31 @@ export async function sendAppointmentReminder(data: {
   practicePhone?: string;
   practiceAddress?: string;
 }): Promise<{ success: boolean; id?: string; error?: string }> {
+  const patient = petInMessage(data.patientName);
   const body = `
-    <p style="margin:0 0 16px;color:#111827;font-size:15px;line-height:1.6;">Hi ${data.clientName},</p>
-    <p style="margin:0 0 24px;color:#111827;font-size:15px;line-height:1.6;">This is a friendly reminder about an upcoming appointment for <strong>${data.patientName}</strong>.</p>
+    <p style="margin:0 0 16px;color:#111827;font-size:15px;line-height:1.6;">${mt("Hi {name},", { name: data.clientName })}</p>
+    <p style="margin:0 0 24px;color:#111827;font-size:15px;line-height:1.6;">${mt("This is a friendly reminder about an upcoming appointment for <strong>{patient}</strong>.", { patient })}</p>
     <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background-color:#f0fdfa;border:1px solid #ccfbf1;border-radius:8px;margin-bottom:24px;">
       <tr>
         <td style="padding:20px 24px;">
-          <p style="margin:0 0 4px;color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Date</p>
+          <p style="margin:0 0 4px;color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">${mt("Date", undefined, "message")}</p>
           <p style="margin:0 0 16px;color:#0f172a;font-size:18px;font-weight:600;">${data.appointmentDate}</p>
-          <p style="margin:0 0 4px;color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Time</p>
+          <p style="margin:0 0 4px;color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">${mt("Time", undefined, "message")}</p>
           <p style="margin:0;color:#0f172a;font-size:18px;font-weight:600;">${data.appointmentTime}</p>
         </td>
       </tr>
     </table>
-    <p style="margin:0 0 8px;color:#111827;font-size:15px;line-height:1.6;">If you need to cancel or reschedule, please call us${data.practicePhone ? ` at <strong>${data.practicePhone}</strong>` : ""} as soon as possible.</p>
-    <p style="margin:24px 0 0;color:#111827;font-size:15px;line-height:1.6;">We look forward to seeing you and ${data.patientName}!</p>
+    <p style="margin:0 0 8px;color:#111827;font-size:15px;line-height:1.6;">${
+      data.practicePhone
+        ? mt(
+            "If you need to cancel or reschedule, please call us at <strong>{phone}</strong> as soon as possible.",
+            { phone: data.practicePhone },
+          )
+        : mt(
+            "If you need to cancel or reschedule, please call us as soon as possible.",
+          )
+    }</p>
+    <p style="margin:24px 0 0;color:#111827;font-size:15px;line-height:1.6;">${mt("We look forward to seeing you and {patient}!", { patient })}</p>
   `;
 
   const footer = practiceFooter({
@@ -338,7 +350,11 @@ export async function sendAppointmentReminder(data: {
 
   const result = await sendEmail({
     to: data.to,
-    subject: `Appointment Reminder for ${data.patientName} – ${data.appointmentDate}`,
+    subject: mt("Appointment Reminder for {patient} – {date}", {
+      patient,
+      date: data.appointmentDate,
+      practice: data.practiceName,
+    }),
     html,
   });
 
@@ -358,22 +374,32 @@ export async function sendVaccinationReminder(data: {
   practiceName: string;
   practicePhone?: string;
 }): Promise<{ success: boolean; id?: string; error?: string }> {
+  const patient = petInMessage(data.patientName);
   const body = `
-    <p style="margin:0 0 16px;color:#111827;font-size:15px;line-height:1.6;">Hi ${data.clientName},</p>
-    <p style="margin:0 0 24px;color:#111827;font-size:15px;line-height:1.6;">It's time to schedule <strong>${data.patientName}</strong>'s <strong>${data.vaccineName}</strong> vaccination.</p>
+    <p style="margin:0 0 16px;color:#111827;font-size:15px;line-height:1.6;">${mt("Hi {name},", { name: data.clientName })}</p>
+    <p style="margin:0 0 24px;color:#111827;font-size:15px;line-height:1.6;">${mt("It's time to schedule <strong>{patient}</strong>'s <strong>{vaccine}</strong> vaccination.", { patient, vaccine: data.vaccineName })}</p>
     <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background-color:#fffbeb;border:1px solid #fef3c7;border-radius:8px;margin-bottom:24px;">
       <tr>
         <td style="padding:20px 24px;">
-          <p style="margin:0 0 4px;color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Vaccine</p>
+          <p style="margin:0 0 4px;color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">${mt("Vaccine", undefined, "message")}</p>
           <p style="margin:0 0 16px;color:#0f172a;font-size:18px;font-weight:600;">${data.vaccineName}</p>
-          <p style="margin:0 0 4px;color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Due Date</p>
+          <p style="margin:0 0 4px;color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">${mt("Due Date", undefined, "vaccination")}</p>
           <p style="margin:0;color:#0f172a;font-size:18px;font-weight:600;">${data.dueDate}</p>
         </td>
       </tr>
     </table>
-    <p style="margin:0 0 16px;color:#111827;font-size:15px;line-height:1.6;">Please contact us${data.practicePhone ? ` at <strong>${data.practicePhone}</strong>` : ""} to schedule an appointment for ${data.patientName}.</p>
-    ${ctaButton("Schedule Your Pet's Appointment", `tel:${data.practicePhone || ""}`)}
-    <p style="margin:0;color:#6b7280;font-size:13px;line-height:1.5;">Keeping vaccinations up to date is important for your pet's health and safety.</p>
+    <p style="margin:0 0 16px;color:#111827;font-size:15px;line-height:1.6;">${
+      data.practicePhone
+        ? mt(
+            "Please contact us at <strong>{phone}</strong> to schedule an appointment for {patient}.",
+            { phone: data.practicePhone, patient },
+          )
+        : mt("Please contact us to schedule an appointment for {patient}.", {
+            patient,
+          })
+    }</p>
+    ${data.practicePhone ? ctaButton(mt("Schedule Your Pet's Appointment"), `tel:${data.practicePhone}`) : ""}
+    <p style="margin:0;color:#6b7280;font-size:13px;line-height:1.5;">${mt("Keeping vaccinations up to date is important for your pet's health and safety.")}</p>
   `;
 
   const footer = practiceFooter({
@@ -385,7 +411,11 @@ export async function sendVaccinationReminder(data: {
 
   const result = await sendEmail({
     to: data.to,
-    subject: `Vaccination Reminder: ${data.vaccineName} for ${data.patientName}`,
+    subject: mt("Vaccination Reminder: {vaccine} for {patient}", {
+      patient,
+      vaccine: data.vaccineName,
+      practice: data.practiceName,
+    }),
     html,
   });
 
@@ -407,20 +437,30 @@ export async function sendCareReminder(data: {
   practiceAddress?: string;
   idempotencyKey: string;
 }): Promise<{ success: boolean; id?: string; error?: string }> {
+  const patient = petInMessage(data.patientName);
   const body = `
-    <p style="margin:0 0 16px;color:#111827;font-size:15px;line-height:1.6;">Hi ${data.clientName},</p>
-    <p style="margin:0 0 24px;color:#111827;font-size:15px;line-height:1.6;">This is a reminder from our veterinary team about <strong>${data.patientName}</strong>.</p>
+    <p style="margin:0 0 16px;color:#111827;font-size:15px;line-height:1.6;">${mt("Hi {name},", { name: data.clientName })}</p>
+    <p style="margin:0 0 24px;color:#111827;font-size:15px;line-height:1.6;">${mt("This is a reminder from our veterinary team about <strong>{patient}</strong>.", { patient })}</p>
     <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background-color:#f0fdfa;border:1px solid #ccfbf1;border-radius:8px;margin-bottom:24px;">
       <tr>
         <td style="padding:20px 24px;">
-          <p style="margin:0 0 4px;color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Reminder</p>
+          <p style="margin:0 0 4px;color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">${mt("Reminder", undefined, "message")}</p>
           <p style="margin:0 0 16px;color:#0f172a;font-size:18px;font-weight:600;">${data.reminderTitle}</p>
-          <p style="margin:0 0 4px;color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Reminder Date</p>
+          <p style="margin:0 0 4px;color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">${mt("Reminder Date", undefined, "message")}</p>
           <p style="margin:0;color:#0f172a;font-size:18px;font-weight:600;">${data.dueDate}</p>
         </td>
       </tr>
     </table>
-    <p style="margin:0;color:#111827;font-size:15px;line-height:1.6;">Please contact us${data.practicePhone ? ` at <strong>${data.practicePhone}</strong>` : ""} if you have questions or would like to schedule.</p>
+    <p style="margin:0;color:#111827;font-size:15px;line-height:1.6;">${
+      data.practicePhone
+        ? mt(
+            "Please contact us at <strong>{phone}</strong> if you have questions or would like to schedule.",
+            { phone: data.practicePhone },
+          )
+        : mt(
+            "Please contact us if you have questions or would like to schedule.",
+          )
+    }</p>
   `;
 
   const html = emailLayout(
@@ -434,7 +474,10 @@ export async function sendCareReminder(data: {
   );
   const result = await sendEmail({
     to: data.to,
-    subject: `Care Reminder for ${data.patientName}`,
+    subject: mt("Care Reminder for {patient}", {
+      patient,
+      practice: data.practiceName,
+    }),
     html,
     idempotencyKey: data.idempotencyKey,
   });
@@ -455,29 +498,43 @@ export async function sendInvoiceEmail(data: {
   practiceName: string;
   practicePhone?: string;
 }): Promise<{ success: boolean; id?: string; error?: string }> {
-  const patientLine = data.patientName
-    ? ` for <strong>${data.patientName}</strong>`
-    : "";
+  const patient = data.patientName ? petInMessage(data.patientName) : null;
 
   const dueDateBlock = data.dueDate
-    ? `<p style="margin:0 0 4px;color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Due Date</p>
+    ? `<p style="margin:0 0 4px;color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">${mt("Due Date", undefined, "invoice")}</p>
        <p style="margin:0;color:#0f172a;font-size:16px;font-weight:600;">${data.dueDate}</p>`
     : "";
 
   const body = `
-    <p style="margin:0 0 16px;color:#111827;font-size:15px;line-height:1.6;">Hi ${data.clientName},</p>
-    <p style="margin:0 0 24px;color:#111827;font-size:15px;line-height:1.6;">Here is your invoice${patientLine} from ${data.practiceName}.</p>
+    <p style="margin:0 0 16px;color:#111827;font-size:15px;line-height:1.6;">${mt("Hi {name},", { name: data.clientName })}</p>
+    <p style="margin:0 0 24px;color:#111827;font-size:15px;line-height:1.6;">${
+      patient
+        ? mt(
+            "Here is your invoice for <strong>{patient}</strong> from {practice}.",
+            { patient, practice: data.practiceName },
+          )
+        : mt("Here is your invoice from {practice}.", {
+            practice: data.practiceName,
+          })
+    }</p>
     <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background-color:#f0fdf4;border:1px solid #dcfce7;border-radius:8px;margin-bottom:24px;">
       <tr>
         <td style="padding:20px 24px;">
-          <p style="margin:0 0 4px;color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Amount Due</p>
+          <p style="margin:0 0 4px;color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">${mt("Amount Due", undefined, "message")}</p>
           <p style="margin:0${data.dueDate ? " 0 16px" : ""};color:#0f172a;font-size:28px;font-weight:700;">${data.invoiceTotal}</p>
           ${dueDateBlock}
         </td>
       </tr>
     </table>
-    ${data.portalUrl ? ctaButton("View in Portal", data.portalUrl) : ""}
-    <p style="margin:0;color:#111827;font-size:15px;line-height:1.6;">If you have any questions about this invoice, please contact us${data.practicePhone ? ` at <strong>${data.practicePhone}</strong>` : ""}.</p>
+    ${data.portalUrl ? ctaButton(mt("View in Portal"), data.portalUrl) : ""}
+    <p style="margin:0;color:#111827;font-size:15px;line-height:1.6;">${
+      data.practicePhone
+        ? mt(
+            "If you have any questions about this invoice, please contact us at <strong>{phone}</strong>.",
+            { phone: data.practicePhone },
+          )
+        : mt("If you have any questions about this invoice, please contact us.")
+    }</p>
   `;
 
   const footer = practiceFooter({
@@ -489,7 +546,10 @@ export async function sendInvoiceEmail(data: {
 
   const result = await sendEmail({
     to: data.to,
-    subject: `Invoice from ${data.practiceName} – ${data.invoiceTotal}`,
+    subject: mt("Invoice from {practice} – {total}", {
+      practice: data.practiceName,
+      total: data.invoiceTotal,
+    }),
     html,
   });
 
@@ -510,27 +570,40 @@ export async function sendClientPaymentReceiptEmail(data: {
   practiceName: string;
   practicePhone?: string;
 }): Promise<{ success: boolean; id?: string; error?: string }> {
-  const patientLine = data.patientName
-    ? ` for <strong>${data.patientName}</strong>`
-    : "";
+  const patient = data.patientName ? petInMessage(data.patientName) : null;
   const balanceBlock = data.fullyPaid
-    ? `<p style="margin:0;color:#0f172a;font-size:14px;font-weight:600;">This invoice is paid in full.</p>`
-    : `<p style="margin:0 0 4px;color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Remaining Balance</p>
+    ? `<p style="margin:0;color:#0f172a;font-size:14px;font-weight:600;">${mt("This invoice is paid in full.")}</p>`
+    : `<p style="margin:0 0 4px;color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">${mt("Remaining Balance", undefined, "message")}</p>
        <p style="margin:0;color:#0f172a;font-size:16px;font-weight:600;">${data.balanceRemaining}</p>`;
 
   const body = `
-    <p style="margin:0 0 16px;color:#111827;font-size:15px;line-height:1.6;">Hi ${data.clientName},</p>
-    <p style="margin:0 0 24px;color:#111827;font-size:15px;line-height:1.6;">We got your payment${patientLine}. Thank you!</p>
+    <p style="margin:0 0 16px;color:#111827;font-size:15px;line-height:1.6;">${mt("Hi {name},", { name: data.clientName })}</p>
+    <p style="margin:0 0 24px;color:#111827;font-size:15px;line-height:1.6;">${
+      patient
+        ? mt("We got your payment for <strong>{patient}</strong>. Thank you!", {
+            patient,
+          })
+        : mt("We got your payment. Thank you!")
+    }</p>
     <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background-color:#f0fdf4;border:1px solid #dcfce7;border-radius:8px;margin-bottom:24px;">
       <tr>
         <td style="padding:20px 24px;">
-          <p style="margin:0 0 4px;color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Amount Paid</p>
+          <p style="margin:0 0 4px;color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">${mt("Amount Paid", undefined, "message")}</p>
           <p style="margin:0 0 16px;color:#0f172a;font-size:28px;font-weight:700;">${data.amountPaid}</p>
           ${balanceBlock}
         </td>
       </tr>
     </table>
-    <p style="margin:0;color:#111827;font-size:15px;line-height:1.6;">Keep this email for your records. If anything looks wrong, please contact us${data.practicePhone ? ` at <strong>${data.practicePhone}</strong>` : ""}.</p>
+    <p style="margin:0;color:#111827;font-size:15px;line-height:1.6;">${
+      data.practicePhone
+        ? mt(
+            "Keep this email for your records. If anything looks wrong, please contact us at <strong>{phone}</strong>.",
+            { phone: data.practicePhone },
+          )
+        : mt(
+            "Keep this email for your records. If anything looks wrong, please contact us.",
+          )
+    }</p>
   `;
 
   const footer = practiceFooter({
@@ -542,7 +615,9 @@ export async function sendClientPaymentReceiptEmail(data: {
 
   const result = await sendEmail({
     to: data.to,
-    subject: `Payment received – ${data.practiceName}`,
+    subject: mt("Payment received – {practice}", {
+      practice: data.practiceName,
+    }),
     html,
   });
 
@@ -561,13 +636,13 @@ interface VerificationEmailData {
 
 function verificationEmailContent(data: VerificationEmailData) {
   const body = `
-    <p style="margin:0 0 16px;color:#111827;font-size:15px;line-height:1.6;">Hi ${data.name},</p>
-    <p style="margin:0 0 8px;color:#111827;font-size:15px;line-height:1.6;">Welcome to OpenVPM! Your trial is already active. Please confirm your email address to secure your workspace and keep important account messages deliverable.</p>
-    ${ctaButton("Confirm email", data.verifyUrl)}
-    <p style="margin:0;color:#6b7280;font-size:13px;line-height:1.5;">This link expires in 24 hours. If you didn't create an OpenVPM account, you can ignore this email.</p>
+    <p style="margin:0 0 16px;color:#111827;font-size:15px;line-height:1.6;">${mt("Hi {name},", { name: data.name })}</p>
+    <p style="margin:0 0 8px;color:#111827;font-size:15px;line-height:1.6;">${mt("Welcome to OpenVPM! Your trial is already active. Please confirm your email address to secure your workspace and keep important account messages deliverable.")}</p>
+    ${ctaButton(mt("Confirm email"), data.verifyUrl)}
+    <p style="margin:0;color:#6b7280;font-size:13px;line-height:1.5;">${mt("This link expires in 24 hours. If you didn't create an OpenVPM account, you can ignore this email.")}</p>
   `;
   const html = emailLayout("OpenVPM", body);
-  return { subject: "Verify your OpenVPM email", html };
+  return { subject: mt("Verify your OpenVPM email"), html };
 }
 
 export async function sendVerificationEmail(
@@ -606,15 +681,15 @@ export async function sendPasswordResetEmail(data: {
   resetUrl: string;
 }): Promise<{ success: boolean }> {
   const body = `
-    <p style="margin:0 0 16px;color:#111827;font-size:15px;line-height:1.6;">Hi ${data.name},</p>
-    <p style="margin:0 0 8px;color:#111827;font-size:15px;line-height:1.6;">We received a request to reset your OpenVPM password. Click below to choose a new one.</p>
-    ${ctaButton("Reset my password", data.resetUrl)}
-    <p style="margin:0;color:#6b7280;font-size:13px;line-height:1.5;">This link expires in 1 hour. If you didn't request a password reset, you can safely ignore this email — your password won't change.</p>
+    <p style="margin:0 0 16px;color:#111827;font-size:15px;line-height:1.6;">${mt("Hi {name},", { name: data.name })}</p>
+    <p style="margin:0 0 8px;color:#111827;font-size:15px;line-height:1.6;">${mt("We received a request to reset your OpenVPM password. Click below to choose a new one.")}</p>
+    ${ctaButton(mt("Reset my password"), data.resetUrl)}
+    <p style="margin:0;color:#6b7280;font-size:13px;line-height:1.5;">${mt("This link expires in 1 hour. If you didn't request a password reset, you can safely ignore this email — your password won't change.")}</p>
   `;
   const html = emailLayout("OpenVPM", body);
   const result = await sendEmail({
     to: data.to,
-    subject: "Reset your OpenVPM password",
+    subject: mt("Reset your OpenVPM password"),
     html,
   });
   return { success: result.success };
@@ -628,15 +703,17 @@ export async function sendStaffInviteEmail(data: {
   idempotencyKey?: string;
 }): Promise<{ success: boolean }> {
   const body = `
-    <p style="margin:0 0 8px;color:#111827;font-size:15px;line-height:1.6;"><strong>${data.inviterName}</strong> has invited you to join <strong>${data.practiceName}</strong> on OpenVPM.</p>
-    <p style="margin:0 0 8px;color:#111827;font-size:15px;line-height:1.6;">Accept the invite below to set your password and activate your account.</p>
-    ${ctaButton("Accept invite", data.inviteUrl)}
-    <p style="margin:0;color:#6b7280;font-size:13px;line-height:1.5;">This link expires in 72 hours. If you weren't expecting this invitation, you can safely ignore this email.</p>
+    <p style="margin:0 0 8px;color:#111827;font-size:15px;line-height:1.6;">${mt("<strong>{inviter}</strong> has invited you to join <strong>{practice}</strong> on OpenVPM.", { inviter: data.inviterName, practice: data.practiceName })}</p>
+    <p style="margin:0 0 8px;color:#111827;font-size:15px;line-height:1.6;">${mt("Accept the invite below to set your password and activate your account.")}</p>
+    ${ctaButton(mt("Accept invite"), data.inviteUrl)}
+    <p style="margin:0;color:#6b7280;font-size:13px;line-height:1.5;">${mt("This link expires in 72 hours. If you weren't expecting this invitation, you can safely ignore this email.")}</p>
   `;
   const html = emailLayout(data.practiceName, body);
   const result = await sendEmail({
     to: data.to,
-    subject: `You're invited to join ${data.practiceName} on OpenVPM`,
+    subject: mt("You're invited to join {practice} on OpenVPM", {
+      practice: data.practiceName,
+    }),
     html,
     idempotencyKey: data.idempotencyKey,
   });

@@ -865,8 +865,8 @@ describe("appointment reminder cron query scoping", () => {
 
   it("formats reminder appointment times in the practice timezone", () => {
     expect(source).toContain("function formatAppointmentReminderDateTime");
-    expect(source).toContain("const normalizedTimeZone = timeZone?.trim()");
-    expect(source).toContain("timeZone: normalizedTimeZone");
+    expect(source).toContain("return format(timeZone?.trim() || undefined)");
+    expect(source).toContain("visitTime(startTime, zone)");
     expect(source).toContain(
       "formatAppointmentReminderDateTime(startDate, appt.practiceTimezone)",
     );

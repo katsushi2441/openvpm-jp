@@ -45,6 +45,7 @@ import {
   hostedMessagingLaunchDecision,
 } from "@/lib/messaging/launch-gate";
 import { withSystem } from "@/lib/tenant-db";
+import { mt } from "@/lib/client-message";
 import { envValue } from "@/lib/messaging/env";
 import { alertOps } from "@/lib/alerts";
 import {
@@ -59,7 +60,10 @@ import {
 import { isQuietHours } from "@/lib/messaging/reminders";
 import { hasBlockingSmsProviderEventForDispatchInTransaction } from "@/lib/messaging/sms-provider-event-operations";
 
-export const SMS_COMPLIANCE_FOOTER = "Reply STOP to opt out or HELP for help.";
+// STOP and HELP stay in Latin letters: carriers act on those exact words.
+export const SMS_COMPLIANCE_FOOTER = mt(
+  "Reply STOP to opt out or HELP for help.",
+);
 export const SMS_MAX_BODY_LENGTH = 1600;
 export const SMS_AMBIGUITY_LOOKBACK_MS = 30 * 24 * 60 * 60 * 1000;
 export const SMS_RECONCILIATION_STALE_MS = 15 * 60 * 1000;
@@ -73,7 +77,7 @@ class ProviderAttestedNoProjectionConflictError extends Error {
 }
 
 const EMBEDDED_COMPLIANCE_COPY =
-  /\breply\s+(?:stop|help)\b|\bstop\s+to\s+opt\s*out\b|\bhelp\s+for\s+help\b/i;
+  /\breply\s+(?:stop|help)\b|\bstop\s+to\s+opt\s*out\b|\bhelp\s+for\s+help\b|\b(?:stop|help)\s*[」』]?\s*と(?:ご)?返信/i;
 
 export type SmsDispatchOutcome =
   | "accepted"

@@ -33,7 +33,8 @@ import {
   type VaccinationRecallRecipient,
 } from "@/lib/vaccination-recalls";
 
-import { personName } from "@/lib/i18n";
+import { personName, UI_LANGUAGE } from "@/lib/i18n";
+import { mt } from "@/lib/client-message";
 const DEFAULT_PRACTICE_NAME = "your clinic";
 
 function activePracticePredicate(practiceId: string) {
@@ -172,7 +173,8 @@ function groupRows(rows: VaccinationRecallRow[]): VaccinationRecallCandidate[] {
       patientId: row.patientId,
       patientName: row.patientName,
       clientId: row.clientId,
-      clientName: `${personName(row.clientFirstName, row.clientLastName)}`.trim(),
+      clientName:
+        `${personName(row.clientFirstName, row.clientLastName)}`.trim(),
       clientEmail: row.clientEmail,
       clientPhone: row.clientPhone,
       preferredContactMethod: row.preferredContactMethod,
@@ -406,7 +408,7 @@ export async function sendVaccinationRecallReminders(
     const reminderChannel = recipient.channel;
     const vaccineNames = recipient.vaccines
       .map((vaccine) => vaccine.vaccineName)
-      .join(", ");
+      .join(UI_LANGUAGE === "ja" ? "、" : ", ");
     const dueDate = recipient.vaccines[0]?.nextDueDate;
     const durableSmsCommunication =
       reminderChannel === "sms" && Boolean(smsSender);
@@ -420,8 +422,11 @@ export async function sendVaccinationRecallReminders(
           clientId: recipient.clientId,
           channel: reminderChannel,
           direction: "outbound",
-          subject: "Vaccination Reminder",
-          content: `Vaccination reminder for ${recipient.patientName}: ${vaccineNames}`,
+          subject: mt("Vaccination Reminder"),
+          content: mt("Vaccination reminder for {patient}: {vaccines}", {
+            patient: recipient.patientName,
+            vaccines: vaccineNames,
+          }),
           status: "pending",
           dedupeKey: recipient.dedupeKey,
         })
@@ -456,7 +461,11 @@ export async function sendVaccinationRecallReminders(
           clientName: recipient.clientName,
           patientName: recipient.patientName,
           vaccineName: vaccineNames,
-          dueDate: formatClinicalDate(dueDate, practice.timezone, "overdue"),
+          dueDate: formatClinicalDate(
+            dueDate,
+            practice.timezone,
+            mt("overdue"),
+          ),
           practiceName: practice.name,
           practicePhone: practice.phone ?? undefined,
         });
@@ -518,7 +527,10 @@ export async function sendVaccinationRecallReminders(
           .update(communications)
           .set({
             channel: deliveredChannel,
-            content: `Vaccination reminder sent for ${recipient.patientName}: ${vaccineNames}`,
+            content: mt("Vaccination reminder sent for {patient}: {vaccines}", {
+              patient: recipient.patientName,
+              vaccines: vaccineNames,
+            }),
             status: "sent",
             providerMessageId,
           })
@@ -562,7 +574,10 @@ export async function sendVaccinationRecallReminders(
       tx
         .update(communications)
         .set({
-          content: `Vaccination reminder failed for ${recipient.patientName}: ${vaccineNames}`,
+          content: mt("Vaccination reminder failed for {patient}: {vaccines}", {
+            patient: recipient.patientName,
+            vaccines: vaccineNames,
+          }),
           status: "failed",
           dedupeKey: null,
         })

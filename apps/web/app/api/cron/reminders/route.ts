@@ -35,45 +35,40 @@ import {
 } from "@/lib/messaging/appointment-reminder";
 import { lockPracticeForExternalSideEffects } from "@/lib/recovery-hold";
 
-import { personName } from "@/lib/i18n";
+import { personName, UI_LANGUAGE } from "@/lib/i18n";
+import { mt, visitDate, visitTime } from "@/lib/client-message";
 type ReminderChannel = "sms" | "email";
 
 function formatAppointmentReminderDateTime(
   startTime: Date,
   timeZone?: string | null,
 ): { appointmentDate: string; appointmentTime: string } {
-  const normalizedTimeZone = timeZone?.trim();
-  const dateOptions: Intl.DateTimeFormatOptions = {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  };
-  const timeOptions: Intl.DateTimeFormatOptions = {
-    hour: "numeric",
-    minute: "2-digit",
-  };
-
-  if (normalizedTimeZone) {
-    try {
-      return {
-        appointmentDate: startTime.toLocaleDateString("en-US", {
-          ...dateOptions,
-          timeZone: normalizedTimeZone,
-        }),
-        appointmentTime: startTime.toLocaleTimeString("en-US", {
-          ...timeOptions,
-          timeZone: normalizedTimeZone,
-        }),
-      };
-    } catch {
-      // Fall back to the runtime locale if a saved timezone is invalid.
-    }
+  const format = (zone?: string) => ({
+    appointmentDate: visitDate(startTime, zone),
+    appointmentTime: visitTime(startTime, zone),
+  });
+  try {
+    return format(timeZone?.trim() || undefined);
+  } catch {
+    // Fall back to the runtime timezone if a saved timezone is invalid.
+    return format();
   }
+}
 
+function reminderLogVars(appt: {
+  patientName: string | null;
+  startTime: Date | string;
+  practiceTimezone?: string | null;
+}): { patient: string; date: string } {
+  const startTime = new Date(appt.startTime);
+  const { appointmentDate, appointmentTime } =
+    formatAppointmentReminderDateTime(startTime, appt.practiceTimezone);
   return {
-    appointmentDate: startTime.toLocaleDateString("en-US", dateOptions),
-    appointmentTime: startTime.toLocaleTimeString("en-US", timeOptions),
+    patient: appt.patientName ?? mt("Unknown"),
+    date:
+      UI_LANGUAGE === "ja"
+        ? `${appointmentDate} ${appointmentTime}`
+        : startTime.toISOString(),
   };
 }
 
@@ -377,7 +372,9 @@ export async function GET(request: Request) {
             practiceId: appt.practiceId,
             communicationId,
             channel: "email",
-            content: `Automated appointment reminder blocked because the appointment or current client email is no longer eligible`,
+            content: mt(
+              "Automated appointment reminder blocked because the appointment or current client email is no longer eligible",
+            ),
             status: "failed",
           });
           return false;
@@ -387,7 +384,7 @@ export async function GET(request: Request) {
             practiceId: appt.practiceId,
             communicationId,
             channel: "email",
-            content: `Automated appointment reminder blocked for ${appt.patientName} on ${appt.startTime.toISOString()}: ${emailSuppressionSendBlockMessage(
+            content: `${mt("Automated appointment reminder blocked for {patient} on {date}", reminderLogVars(appt))}: ${emailSuppressionSendBlockMessage(
               currentRecipient.suppressionReason,
             )}`,
             status: "failed",
@@ -402,10 +399,7 @@ export async function GET(request: Request) {
             // Restore's hold update therefore drains an already-started email,
             // while a committed hold prevents any later provider request.
             if (
-              !(await lockPracticeForExternalSideEffects(
-                tx,
-                appt.practiceId,
-              ))
+              !(await lockPracticeForExternalSideEffects(tx, appt.practiceId))
             ) {
               return { held: true as const, success: false as const };
             }
@@ -438,8 +432,9 @@ export async function GET(request: Request) {
             practiceId: appt.practiceId,
             communicationId,
             channel: "email",
-            content:
+            content: mt(
               "Automated appointment reminder paused because practice recovery is in progress",
+            ),
             status: "failed",
           });
           return false;
@@ -449,7 +444,10 @@ export async function GET(request: Request) {
             practiceId: appt.practiceId,
             communicationId,
             channel: "email",
-            content: `Automated appointment reminder sent for ${appt.patientName} on ${appt.startTime.toISOString()}`,
+            content: mt(
+              "Automated appointment reminder sent for {patient} on {date}",
+              reminderLogVars(appt),
+            ),
             status: "sent",
             providerMessageId,
           });
@@ -460,7 +458,10 @@ export async function GET(request: Request) {
           practiceId: appt.practiceId,
           communicationId,
           channel: "email",
-          content: `Automated appointment reminder failed for ${appt.patientName} on ${appt.startTime.toISOString()}`,
+          content: mt(
+            "Automated appointment reminder failed for {patient} on {date}",
+            reminderLogVars(appt),
+          ),
           status: "failed",
         });
         return false;
@@ -573,7 +574,10 @@ export async function GET(request: Request) {
               practiceId: appt.practiceId,
               communicationId,
               channel: "sms",
-              content: `Automated SMS appointment reminder sent for ${appt.patientName} on ${appt.startTime.toISOString()}`,
+              content: mt(
+                "Automated SMS appointment reminder sent for {patient} on {date}",
+                reminderLogVars(appt),
+              ),
               status: "sent",
               providerMessageId: result.sid,
             });
@@ -593,7 +597,7 @@ export async function GET(request: Request) {
                 practiceId: appt.practiceId,
                 communicationId,
                 channel: "sms",
-                content: `Automated SMS appointment reminder failed for ${appt.patientName} on ${appt.startTime.toISOString()}: ${result.error ?? "unknown error"}`,
+                content: `${mt("Automated SMS appointment reminder failed for {patient} on {date}", reminderLogVars(appt))}: ${result.error ?? "unknown error"}`,
                 status: "failed",
               });
               failed++;
@@ -619,7 +623,7 @@ export async function GET(request: Request) {
             practiceId: appt.practiceId,
             communicationId: claimedCommunicationId,
             channel: claimedChannel,
-            content: `Automated appointment reminder failed for ${appt.patientName} on ${appt.startTime.toISOString()}: ${
+            content: `${mt("Automated appointment reminder failed for {patient} on {date}", reminderLogVars(appt))}: ${
               error instanceof Error ? error.message : "unknown error"
             }`,
             status: "failed",
