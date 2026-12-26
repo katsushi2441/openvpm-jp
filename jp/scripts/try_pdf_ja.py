@@ -124,7 +124,16 @@ with sync_playwright() as p:
             break
     save("invoice", lambda: g.get_by_role("button", name=re.compile("PDF")).last.click(), ["請求先", "小計", "消費税", "合計"])
 
-    g.goto(f"{B}/records", wait_until="networkidle")
+    rx = next(((x["id"], r) for x in pets for r in q("records.listPrescriptions", {"patientId": x["id"]}) if r.get("effectiveStatus") == "active"), None)
+    ok("有効な処方のある患者がいる", rx)
+    if rx:
+        g.goto(f"{B}/records?patientId={rx[0]}", wait_until="networkidle")
+        g.wait_for_timeout(2000)
+        g.get_by_role("button", name=re.compile("^処方")).or_(g.get_by_role("tab", name=re.compile("^処方"))).first.click()
+        g.wait_for_timeout(2000)
+        save("label", lambda: g.locator("button:enabled", has_text="ラベルを印刷").first.click(), ["患者：", "飼い主：", "処方した獣医師：", "日付："])
+        i = subprocess.run(["pdfinfo", str(OUT / "label.pdf")], capture_output=True, text=True).stdout
+        ok("薬のラベルが 4×2 インチの1枚", re.search(r"Pages: +1\n", i) and re.search(r"Page size: +288 x 144 pts", i), re.findall(r"Page size:.*", i))
     b.close()
 print("NG", ng, "件")
 sys.exit(1 if ng else 0)

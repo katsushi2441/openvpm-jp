@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   generateMedicalSummaryPdf,
+  generatePrescriptionLabelPdf,
   generateRabiesVaccinationCertificatePdf,
   generateVaccinationHistoryCertificatePdf,
 } from "../pdf";
@@ -218,5 +219,28 @@ describe("staff vaccination certificate PDFs", () => {
     expect(source).toContain(
       'pt("Certificate ID: {id}", { id: data.certificateId })',
     );
+  });
+});
+
+describe("prescription label", () => {
+  it("is one 4 x 2 inch label for an ordinary prescription", () => {
+    const doc = generatePrescriptionLabelPdf({
+      practiceName: "Neighborhood Veterinary Clinic",
+      practicePhone: "(555) 010-0000",
+      patientName: "Biscuit",
+      clientName: "Jordan Lee",
+      species: "canine",
+      medicationName: "Amoxicillin 250 mg",
+      dosage: "1 tablet",
+      frequency: "twice daily",
+      instructions: "Give with food. Finish the full course.",
+      prescribedBy: "Dr. Morgan",
+      startDate: "12/27/2026",
+      quantity: "14",
+      refillsRemaining: 0,
+    });
+    expect(doc.internal.pageSize.getWidth()).toBeCloseTo(101.6, 1);
+    expect(doc.internal.pageSize.getHeight()).toBeCloseTo(50.8, 1);
+    expect(doc.getNumberOfPages()).toBe(1);
   });
 });

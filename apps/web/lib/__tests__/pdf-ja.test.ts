@@ -140,6 +140,36 @@ describe("PDFs of the Japanese build", () => {
     expectNoEnglish(text);
   });
 
+  it("keeps the whole label on 4 x 2 inch stock, however long the directions are", () => {
+    const instructions =
+      "食後に与えてください。症状がよくなっても、処方された分は最後まで飲ませてください。吐いたときは病院へ連絡してください。".repeat(
+        5,
+      ) + "ここまで読めること。";
+    const doc = pdf.generatePrescriptionLabelPdf({
+      practiceName: "みほん動物病院・みほん動物医療センター名古屋中央分院・夜間救急窓口",
+      practicePhone: practice.phone,
+      patientName: "ジョセフィーヌ・ド・ラ・ポンパドゥール三世",
+      clientName: "勅使河原 小百合",
+      species: "canine",
+      medicationName:
+        "アモキシシリン・クラブラン酸カリウム配合錠 250mg（動物用・犬猫用チュアブル）",
+      dosage: "1錠",
+      frequency: "1日2回",
+      instructions,
+      prescribedBy: "鈴木 一郎",
+      startDate: "2026/12/27",
+      quantity: "14",
+      refillsRemaining: 1,
+    });
+    expect(doc.internal.pageSize.getWidth()).toBeCloseTo(101.6, 1);
+    expect(doc.internal.pageSize.getHeight()).toBeCloseTo(50.8, 1);
+    expect(doc.getNumberOfPages()).toBeGreaterThan(1);
+    const text = finish("label-long", doc);
+    expect(text.replace(/\n/g, "")).toContain("ここまで読めること。");
+    // Every sheet says whose medication it is.
+    expect(text.match(/ジョセフィーヌ/g)?.length).toBe(doc.getNumberOfPages());
+  });
+
   it("medical summary", () => {
     const text = finish(
       "summary",

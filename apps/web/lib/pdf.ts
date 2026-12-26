@@ -346,98 +346,193 @@ export interface PrescriptionLabelData {
   refillsRemaining?: number;
 }
 
+// 4" x 2" label stock, in mm (the unit jsPDF uses by default).
+const LABEL_W = 101.6;
+const LABEL_H = 50.8;
+const LABEL_MARGIN = 4;
+
+interface LabelRow {
+  left: string;
+  /** Drawn on the same line when both fit, otherwise on its own line. */
+  right?: string;
+  size: number;
+  bold?: boolean;
+  color?: string;
+  center?: boolean;
+  /** Distance to the next row, in mm. */
+  gap: number;
+  /** Draw a divider below this row. */
+  rule?: boolean;
+}
+
+/** Wrap every row to the label width so nothing runs off the side. */
+function layoutLabelRows(
+  doc: jsPDF,
+  rows: LabelRow[],
+  scale: number,
+): LabelRow[] {
+  const width = LABEL_W - LABEL_MARGIN * 2;
+  return rows.flatMap((row): LabelRow[] => {
+    const size = row.size * scale;
+    doc.setFont(FONT, row.bold ? "bold" : "normal");
+    doc.setFontSize(size);
+    const lineGap = size * 0.43;
+    const line = { ...row, size, gap: lineGap, rule: false, right: undefined };
+    const last = { gap: row.gap * scale, rule: row.rule };
+    if (
+      row.right &&
+      doc.getTextWidth(row.left) + doc.getTextWidth(row.right) + 3 <= width
+    ) {
+      return [{ ...line, ...last, right: row.right }];
+    }
+    const texts = [row.left, ...(row.right ? [row.right] : [])].flatMap(
+      (text) => wrapText(doc, text, width),
+    );
+    return texts.map((left, i) => ({
+      ...line,
+      left,
+      ...(i === texts.length - 1 ? last : {}),
+    }));
+  });
+}
+
 export function generatePrescriptionLabelPdf(
   data: PrescriptionLabelData,
 ): jsPDF {
-  // 4" x 2" landscape at 72 DPI  ➜  288 x 144 points
-  const doc = new jsPDF({ format: [144, 288], orientation: "landscape" });
+  const doc = new jsPDF({
+    unit: "mm",
+    format: [LABEL_H, LABEL_W],
+    orientation: "landscape",
+  });
+  const M = LABEL_MARGIN;
+  const top = M + 3;
+  const bottom = LABEL_H - 4;
 
-  // Convert points to mm for internal use (1 pt = 0.3528 mm)
-  const W = 288 * 0.3528; // ~101.6 mm
-  const H = 144 * 0.3528; // ~50.8 mm
-  const M = 4; // margin in mm
-  let y = M + 3;
-
-  // Practice info
-  doc.setFont(FONT, "bold");
-  doc.setFontSize(9);
-  setColor(doc, COLOR_TEAL);
-  doc.text(data.practiceName, W / 2, y, { align: "center" });
-  y += 3.5;
-
-  if (data.practicePhone) {
-    doc.setFont(FONT, "normal");
-    doc.setFontSize(7);
-    setColor(doc, COLOR_GRAY);
-    doc.text(data.practicePhone, W / 2, y, { align: "center" });
-    y += 3;
-  }
-
-  // Divider
-  const [lr, lg, lb] = hexToRgb(COLOR_LIGHT_GRAY);
-  doc.setDrawColor(lr, lg, lb);
-  doc.setLineWidth(0.3);
-  doc.line(M, y, W - M, y);
-  y += 3;
-
-  // Patient / Client
-  doc.setFont(FONT, "normal");
-  doc.setFontSize(7);
-  setColor(doc, COLOR_DARK);
-  doc.text(
-    pt("Patient: {name} ({species})", {
+  const patient: LabelRow = {
+    left: pt("Patient: {name} ({species})", {
       name: data.patientName,
       species: ptv(data.species),
     }),
-    M,
-    y,
-  );
-  doc.text(pt("Owner: {name}", { name: data.clientName }), W - M, y, {
-    align: "right",
-  });
-  y += 4;
-
-  // Medication (bold, larger)
-  doc.setFont(FONT, "bold");
-  doc.setFontSize(10);
-  setColor(doc, COLOR_DARK);
-  doc.text(data.medicationName, M, y);
-  y += 4;
-
-  // Dosage & frequency
-  doc.setFontSize(8);
-  doc.text(`${data.dosage}  —  ${data.frequency}`, M, y);
-  y += 4;
-
-  // Instructions
-  if (data.instructions) {
-    doc.setFont(FONT, "normal");
-    doc.setFontSize(7);
-    setColor(doc, COLOR_DARK);
-    const lines = wrapText(doc, data.instructions, W - M * 2);
-    doc.text(lines, M, y);
-    y += lines.length * 3;
-  }
-
-  y += 1;
-
-  // Prescriber & date
-  doc.setFont(FONT, "normal");
-  doc.setFontSize(6.5);
-  setColor(doc, COLOR_GRAY);
-  doc.text(pt("Prescribed by: {name}", { name: data.prescribedBy }), M, y);
-  doc.text(pt("Date: {date}", { date: data.startDate }), W - M, y, {
-    align: "right",
-  });
-  y += 3;
-
-  // Quantity & refills
+    right: pt("Owner: {name}", { name: data.clientName }),
+    size: 7,
+    gap: 4,
+  };
+  const medication: LabelRow = {
+    left: data.medicationName,
+    size: 10,
+    bold: true,
+    gap: 4,
+  };
   const extras: string[] = [];
   if (data.quantity) extras.push(pt("Qty: {n}", { n: data.quantity }));
   if (data.refillsRemaining !== undefined)
     extras.push(pt("Refills: {n}", { n: data.refillsRemaining }));
-  if (extras.length > 0) {
-    doc.text(extras.join("   |   "), M, y);
+
+  const rows: LabelRow[] = [
+    {
+      left: data.practiceName,
+      size: 9,
+      bold: true,
+      color: COLOR_TEAL,
+      center: true,
+      gap: 3.5,
+      rule: !data.practicePhone,
+    },
+    ...(data.practicePhone
+      ? [
+          {
+            left: data.practicePhone,
+            size: 7,
+            color: COLOR_GRAY,
+            center: true,
+            gap: 3,
+            rule: true,
+          },
+        ]
+      : []),
+    patient,
+    medication,
+    {
+      left: `${data.dosage}  —  ${data.frequency}`,
+      size: 8,
+      bold: true,
+      gap: 4,
+    },
+    ...(data.instructions
+      ? [{ left: data.instructions, size: 7, gap: 4 }]
+      : []),
+    {
+      left: pt("Prescribed by: {name}", { name: data.prescribedBy }),
+      right: pt("Date: {date}", { date: data.startDate }),
+      size: 6.5,
+      color: COLOR_GRAY,
+      gap: 3,
+    },
+    ...(extras.length > 0
+      ? [
+          {
+            left: extras.join("   |   "),
+            size: 6.5,
+            color: COLOR_GRAY,
+            gap: 3,
+          },
+        ]
+      : []),
+  ];
+
+  // Dosing instructions must never be cut off: tighten the type a little first,
+  // and if that is not enough, continue on another label.
+  const advance = (line: LabelRow) => line.gap + (line.rule ? 3 : 0);
+  const fits = (lines: LabelRow[]) =>
+    top + lines.slice(0, -1).reduce((sum, line) => sum + advance(line), 0) <=
+    bottom;
+  let scale = 1;
+  let lines = layoutLabelRows(doc, rows, scale);
+  for (const next of [0.95, 0.9]) {
+    if (fits(lines)) break;
+    scale = next;
+    lines = layoutLabelRows(doc, rows, scale);
+  }
+
+  let y = top;
+  const draw = (line: LabelRow) => {
+    doc.setFont(FONT, line.bold ? "bold" : "normal");
+    doc.setFontSize(line.size);
+    setColor(doc, line.color ?? COLOR_DARK);
+    if (line.center) {
+      doc.text(line.left, LABEL_W / 2, y, { align: "center" });
+    } else {
+      doc.text(line.left, M, y);
+    }
+    if (line.right) doc.text(line.right, LABEL_W - M, y, { align: "right" });
+    y += line.gap;
+    if (line.rule) {
+      const [r, g, b] = hexToRgb(COLOR_LIGHT_GRAY);
+      doc.setDrawColor(r, g, b);
+      doc.setLineWidth(0.3);
+      doc.line(M, y - 1, LABEL_W - M, y - 1);
+      y += 3;
+    }
+  };
+  for (const line of lines) {
+    if (y > bottom) {
+      doc.addPage([LABEL_H, LABEL_W], "landscape");
+      y = top;
+      // Repeat whose medication this is, so a separated label is never ambiguous.
+      layoutLabelRows(doc, [patient, medication], scale).forEach(draw);
+    }
+    draw(line);
+  }
+
+  const pages = doc.getNumberOfPages();
+  for (let page = 1; pages > 1 && page <= pages; page++) {
+    doc.setPage(page);
+    doc.setFont(FONT, "normal");
+    doc.setFontSize(6);
+    setColor(doc, COLOR_GRAY);
+    doc.text(`${page} / ${pages}`, LABEL_W - M, LABEL_H - 1, {
+      align: "right",
+    });
   }
 
   return doc;
