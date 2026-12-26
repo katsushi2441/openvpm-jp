@@ -1,6 +1,7 @@
+import { tx } from "@/lib/i18n";
 export const PRACTICE_BACKUP_JSON_MAX_BYTES = 50_000_000;
 export const PRACTICE_BACKUP_JSON_SIZE_MESSAGE =
-  "Backup JSON restores must be 50 MB or less.";
+  tx("Backup JSON restores must be 50 MB or less.");
 
 export function practiceBackupJsonByteLength(value: string): number {
   return new TextEncoder().encode(value).length;

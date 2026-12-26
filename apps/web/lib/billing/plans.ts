@@ -20,6 +20,7 @@ import {
   type BillingCadence,
 } from "@/lib/billing/catalog";
 import { trialEndOfCalendarDay } from "@/lib/billing/trial-days";
+import { tx } from "@/lib/i18n";
 
 export type PlanTier = "free" | "cloud" | "enterprise";
 
@@ -119,11 +120,11 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
     // NOT via this feature list. On hosted, `free` is also the lapsed/unpaid
     // fallback tier — so its entitlements MUST be empty to gate non-payers.
     tier: "free",
-    name: "Free (self-host)",
+    name: tx("Free (self-host)"),
     locationUnitPriceMonthlyUsd: 0,
     seatUnitPriceMonthlyUsd: 0,
     blurb:
-      "Self-host OpenVPM on your own infrastructure. Free forever, no lock-in.",
+      tx("Self-host OpenVPM on your own infrastructure. Free forever, no lock-in."),
     seatLimit: null,
     locationLimit: null,
     features: [],
@@ -135,11 +136,11 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
   },
   cloud: {
     tier: "cloud",
-    name: "Cloud",
+    name: tx("Cloud"),
     locationUnitPriceMonthlyUsd: CLOUD_LOCATION_UNIT_PRICE_MONTHLY_USD,
     seatUnitPriceMonthlyUsd: CLOUD_SEAT_UNIT_PRICE_MONTHLY_USD,
     blurb:
-      "We host the managed PIMS: agent access, SMS-ready shared inbox, reporting, scoped API/webhooks, multi-location tools, and supported integration hooks. $79/mo or $790/yr per location, unlimited staff.",
+      tx("We host the managed PIMS: agent access, SMS-ready shared inbox, reporting, scoped API/webhooks, multi-location tools, and supported integration hooks. $79/mo or $790/yr per location, unlimited staff."),
     seatLimit: null, // unlimited staff under the flat model
     locationLimit: null, // billed by location quantity, not capped
     features: [...ALL_FEATURES],
@@ -153,11 +154,11 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
   },
   enterprise: {
     tier: "enterprise",
-    name: "Enterprise",
+    name: tx("Enterprise"),
     locationUnitPriceMonthlyUsd: null,
     seatUnitPriceMonthlyUsd: null,
     blurb:
-      "Dedicated or in-region instance, SSO, BAA/DPA compliance, white-glove migration, and priority support.",
+      tx("Dedicated or in-region instance, SSO, BAA/DPA compliance, white-glove migration, and priority support."),
     seatLimit: null,
     locationLimit: null,
     features: [...ALL_FEATURES],

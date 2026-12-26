@@ -1,3 +1,4 @@
+import { UI_LANGUAGE, tx } from "@/lib/i18n";
 import { eq, and, isNull, gte, lt, sql, inArray } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { createRouter, protectedProcedure } from "../trpc";
@@ -289,7 +290,10 @@ export const dashboardRouter = createRouter({
         entry.cancelled += Number(row.count);
       }
     }
-    const appointmentsByDay = Array.from(dayMap.values());
+    const appointmentsByDay = Array.from(dayMap.values(), (day) => ({
+      ...day,
+      date: tx(day.date),
+    }));
 
     // --- Revenue by day (last 30 days) ---
     const thirtyDaysAgoDate = addDateInputDays(today.date, -29);
@@ -322,7 +326,10 @@ export const dashboardRouter = createRouter({
       .orderBy(sql`min(${invoices.createdAt})`);
 
     const revenueByDay = revenueByDayRows.map((r) => ({
-      date: r.day,
+      date:
+        UI_LANGUAGE === "ja"
+          ? r.dayOrder.slice(5).split("-").map(Number).join("/")
+          : r.day,
       revenue: parseFloat(String(r.revenue)),
     }));
 

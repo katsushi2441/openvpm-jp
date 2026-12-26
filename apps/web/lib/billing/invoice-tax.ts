@@ -1,5 +1,6 @@
 import { BILLING_MAX_MONEY_CENTS } from "./policy";
 import { isValidSettingsTaxRate } from "@/lib/settings-policy";
+import { tx } from "@/lib/i18n";
 
 export type TaxableInvoiceLine = {
   lineTotalCents: number;
@@ -37,7 +38,7 @@ export function taxRateToBasisPoints(taxRatePercent: string): number {
   if (!match || !isValidSettingsTaxRate(normalized)) {
     throw new InvoiceTaxCalculationError(
       "invalid_tax_rate",
-      "Set the practice tax rate to a value between 0 and 100 percent with at most two decimals.",
+      tx("Set the practice tax rate to a value between 0 and 100 percent with at most two decimals."),
     );
   }
 
@@ -47,7 +48,7 @@ export function taxRateToBasisPoints(taxRatePercent: string): number {
   if (!Number.isSafeInteger(basisPoints) || basisPoints > 10_000) {
     throw new InvoiceTaxCalculationError(
       "invalid_tax_rate",
-      "Set the practice tax rate to a value between 0 and 100 percent with at most two decimals.",
+      tx("Set the practice tax rate to a value between 0 and 100 percent with at most two decimals."),
     );
   }
   return basisPoints;
@@ -57,7 +58,7 @@ function checkedCents(value: number, label: string): number {
   if (!Number.isSafeInteger(value) || value < 0) {
     throw new InvoiceTaxCalculationError(
       "unsupported_total",
-      `${label} must be a supported nonnegative currency amount.`,
+      tx("{label} must be a supported nonnegative currency amount.", { label: tx(label) }),
     );
   }
   return value;
@@ -73,7 +74,7 @@ export function assertInvoiceTaxTotalsStorable(
   ) {
     throw new InvoiceTaxCalculationError(
       "unsupported_total",
-      "Invoice subtotal, tax, and total must fit the supported currency range.",
+      tx("Invoice subtotal, tax, and total must fit the supported currency range."),
     );
   }
 }
@@ -91,12 +92,12 @@ export function calculateInvoiceTaxTotals(
   let subtotalCents = 0;
   let taxableSubtotalCents = 0;
   for (const line of lines) {
-    const lineTotalCents = checkedCents(line.lineTotalCents, "Line total");
-    subtotalCents = checkedCents(subtotalCents + lineTotalCents, "Subtotal");
+    const lineTotalCents = checkedCents(line.lineTotalCents, tx("Line total"));
+    subtotalCents = checkedCents(subtotalCents + lineTotalCents, tx("Subtotal"));
     if (line.taxable) {
       taxableSubtotalCents = checkedCents(
         taxableSubtotalCents + lineTotalCents,
-        "Taxable subtotal",
+        tx("Taxable subtotal"),
       );
     }
   }
@@ -106,7 +107,7 @@ export function calculateInvoiceTaxTotals(
   const taxCents = Number(
     (numerator + TAX_RATE_DENOMINATOR / 2n) / TAX_RATE_DENOMINATOR,
   );
-  const totalCents = checkedCents(subtotalCents + taxCents, "Invoice total");
+  const totalCents = checkedCents(subtotalCents + taxCents, tx("Invoice total"));
 
   assertInvoiceTaxTotalsStorable({ subtotalCents, taxCents, totalCents });
 

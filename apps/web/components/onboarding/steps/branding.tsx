@@ -103,7 +103,7 @@ export function BrandingStep({
           kind: "response",
           status: res.status,
         });
-        throw new Error(json.error ?? "Upload failed");
+        throw new Error(json.error ?? tx("Upload failed"));
       }
       uploadAttemptRef.current = settleManagedUploadAttempt(attempt, {
         kind: "success",
@@ -120,7 +120,7 @@ export function BrandingStep({
           kind: "ambiguous",
         });
       }
-      const message = err instanceof Error ? err.message : "Upload failed";
+      const message = err instanceof Error ? err.message : tx("Upload failed");
       setUploadError(message);
       toast.error(message);
     } finally {

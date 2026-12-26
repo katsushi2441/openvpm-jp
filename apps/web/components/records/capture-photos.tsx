@@ -165,7 +165,7 @@ export function CapturePhotos({
                       ? tx("No photos yet")
                       : addedCount === 1
                         ? tx("1 photo added")
-                        : `${addedCount} photos added`}
+                        : tx("{addedCount} photos added", { addedCount: addedCount })}
                   </p>
                   <p className="text-xs text-muted-foreground">{tx("New photos show up here.")}</p>
                 </div>

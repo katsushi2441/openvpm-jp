@@ -5,6 +5,7 @@ import {
   hasReservedFixturePhone,
 } from "@/lib/automated-reminder-policy";
 import { normalizeE164 } from "@/lib/messaging/phone";
+import { tx } from "@/lib/i18n";
 
 export const VACCINATION_RECALL_DEDUPE_PREFIX = "vaccination-recall:v1";
 
@@ -130,7 +131,7 @@ export function evaluateVaccinationRecallRecipient(input: {
       candidate,
       dedupeKey,
       "test_practice",
-      "Recall sending is disabled for practices marked as demo or test data."
+      tx("Recall sending is disabled for practices marked as demo or test data.")
     );
   }
 
@@ -146,7 +147,7 @@ export function evaluateVaccinationRecallRecipient(input: {
       candidate,
       dedupeKey,
       "seeded_demo_data",
-      "Seeded sample records can be reviewed but never contacted."
+      tx("Seeded sample records can be reviewed but never contacted.")
     );
   }
   if (fixtureSuppression === "reserved_email_domain") {
@@ -154,7 +155,7 @@ export function evaluateVaccinationRecallRecipient(input: {
       candidate,
       dedupeKey,
       "reserved_contact",
-      "This client uses a reserved test email domain and cannot be contacted."
+      tx("This client uses a reserved test email domain and cannot be contacted.")
     );
   }
   if (hasReservedFixturePhone(candidate.clientPhone)) {
@@ -162,7 +163,7 @@ export function evaluateVaccinationRecallRecipient(input: {
       candidate,
       dedupeKey,
       "reserved_contact",
-      "This client uses a reserved fictional phone number and cannot be contacted."
+      tx("This client uses a reserved fictional phone number and cannot be contacted.")
     );
   }
 
@@ -172,7 +173,7 @@ export function evaluateVaccinationRecallRecipient(input: {
       status: "already_sent",
       channel: null,
       blockReason: null,
-      blockMessage: "This exact overdue-vaccine set has already been reminded.",
+      blockMessage: tx("This exact overdue-vaccine set has already been reminded."),
       dedupeKey,
       lastSentAt: input.existingSend.createdAt,
     };
@@ -218,7 +219,7 @@ export function evaluateVaccinationRecallRecipient(input: {
       blockReason: null,
       blockMessage:
         smsConfigured && !smsAvailable
-          ? "Texting is unavailable right now; this reminder will use email."
+          ? tx("Texting is unavailable right now; this reminder will use email.")
           : null,
       dedupeKey,
       lastSentAt: null,
@@ -230,7 +231,7 @@ export function evaluateVaccinationRecallRecipient(input: {
       candidate,
       dedupeKey,
       "email_suppressed",
-      "The client's email is suppressed and no safe fallback is available."
+      tx("The client's email is suppressed and no safe fallback is available.")
     );
   }
   if (smsSuppressed) {
@@ -238,7 +239,7 @@ export function evaluateVaccinationRecallRecipient(input: {
       candidate,
       dedupeKey,
       "sms_suppressed",
-      "The client has opted out of text messages and has no deliverable email."
+      tx("The client has opted out of text messages and has no deliverable email.")
     );
   }
   if (smsConfigured && input.quietHours) {
@@ -246,7 +247,7 @@ export function evaluateVaccinationRecallRecipient(input: {
       candidate,
       dedupeKey,
       "quiet_hours",
-      "Texting is in quiet hours and this client has no email fallback."
+      tx("Texting is in quiet hours and this client has no email fallback.")
     );
   }
   if (smsConfigured && !input.smsSenderAvailable) {
@@ -254,7 +255,7 @@ export function evaluateVaccinationRecallRecipient(input: {
       candidate,
       dedupeKey,
       "texting_unavailable",
-      "No active clinic texting number is available and this client has no email fallback."
+      tx("No active clinic texting number is available and this client has no email fallback.")
     );
   }
 
@@ -262,6 +263,6 @@ export function evaluateVaccinationRecallRecipient(input: {
     candidate,
     dedupeKey,
     "no_deliverable_channel",
-    "Add a deliverable email or an opted-in mobile number before sending."
+    tx("Add a deliverable email or an opted-in mobile number before sending.")
   );
 }

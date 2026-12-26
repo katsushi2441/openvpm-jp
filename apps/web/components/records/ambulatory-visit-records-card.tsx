@@ -140,7 +140,7 @@ export function AmbulatoryVisitRecordsCard({
     prescription.instructions.trim().length > 0;
   useUnsavedChangesGuard(
     anyUnsaved,
-    "Visit records have not been saved on the server. Leave and lose these values?",
+    tx("Visit records have not been saved on the server. Leave and lose these values?"),
   );
 
   async function refreshVisitRecords() {
@@ -351,7 +351,7 @@ export function AmbulatoryVisitRecordsCard({
                   <p className="font-medium">{record.vaccineName}</p>
                   <p className="text-xs text-muted-foreground">
                     {record.nextDueDate
-                      ? `Due ${record.nextDueDate}`
+                      ? tx("Due {nextDueDate}", { nextDueDate: record.nextDueDate })
                       : tx("No due date")}
                   </p>
                 </div>

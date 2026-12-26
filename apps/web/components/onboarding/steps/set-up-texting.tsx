@@ -81,16 +81,16 @@ export function SetUpTextingStep({
   const statusDetail = (() => {
     if (!messaging) return null;
     if (isFailed) {
-      return "Number setup did not finish. Reconcile the saved provider setup in Messaging settings; the system will not buy another number automatically.";
+      return tx("Number setup did not finish. Reconcile the saved provider setup in Messaging settings; the system will not buy another number automatically.");
     }
     if (messaging.registrationStatus === "not_started" && hasSender) {
-      return "Number order accepted. Carrier registration has not been submitted; complete the clinic details in Messaging settings.";
+      return tx("Number order accepted. Carrier registration has not been submitted; complete the clinic details in Messaging settings.");
     }
     if (messaging.registrationStatus === "pending") {
-      return "Carrier registration is under review. Sending remains off until approval.";
+      return tx("Carrier registration is under review. Sending remains off until approval.");
     }
     if (messaging.registrationStatus === "active" && !messaging.enabled) {
-      return "Carrier registration is approved. An admin still needs to enable sending in Messaging settings.";
+      return tx("Carrier registration is approved. An admin still needs to enable sending in Messaging settings.");
     }
     if (
       messaging.registrationStatus === "active" &&
@@ -98,19 +98,19 @@ export function SetUpTextingStep({
       messaging.launchEligible === false
     ) {
       return hosted
-        ? "Carrier registration is approved, but outbound texting remains off until OpenVPM approves this clinic location for the controlled pilot."
-        : "Carrier registration is approved, but outbound texting remains off until your administrator enables this clinic location.";
+        ? tx("Carrier registration is approved, but outbound texting remains off until OpenVPM approves this clinic location for the controlled pilot.")
+        : tx("Carrier registration is approved, but outbound texting remains off until your administrator enables this clinic location.");
     }
-    if (isActive) return "Texting is active.";
+    if (isActive) return tx("Texting is active.");
     if (messaging.registrationStatus === "action_required") {
-      return "Carrier registration needs more clinic information. Review the request in Messaging settings.";
+      return tx("Carrier registration needs more clinic information. Review the request in Messaging settings.");
     }
     if (messaging.registrationStatus === "suspended") {
       return hosted
-        ? "Texting is suspended. Review Messaging settings and contact OpenVPM support."
-        : "Texting is suspended. Review Messaging settings and contact your administrator.";
+        ? tx("Texting is suspended. Review Messaging settings and contact OpenVPM support.")
+        : tx("Texting is suspended. Review Messaging settings and contact your administrator.");
     }
-    return "Texting is not ready yet. Review Messaging settings before sending.";
+    return tx("Texting is not ready yet. Review Messaging settings before sending.");
   })();
 
   return (

@@ -69,7 +69,7 @@ import {
 } from "@/lib/scheduling/location";
 import { normalizePortalBrandColor } from "@/lib/portal/branding";
 
-import { personName } from "@/lib/i18n";
+import { personName, tx } from "@/lib/i18n";
 const portalBookingDateInput = clinicalDateInput("Booking date");
 const portalBookingTimeInput = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
   message: "Booking time must be in 24-hour HH:MM format.",
@@ -93,7 +93,7 @@ const portalMessageContentInput = z
   .min(1, "Message content is required")
   .max(
     COMMUNICATION_CONTENT_MAX_LENGTH,
-    `Message content must be at most ${COMMUNICATION_CONTENT_MAX_LENGTH} characters.`,
+    tx("Message content must be at most {COMMUNICATION_CONTENT_MAX_LENGTH} characters.", { COMMUNICATION_CONTENT_MAX_LENGTH: COMMUNICATION_CONTENT_MAX_LENGTH }),
   );
 const PORTAL_READ_RATE_LIMIT = {
   limit: 120,

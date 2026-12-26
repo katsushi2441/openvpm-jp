@@ -24,7 +24,7 @@ import {
   DEFAULT_ONBOARDING_INTENT,
   getOnboardingIntentOption,
 } from "@/lib/onboarding/intent";
-import { tx, txv } from "@/lib/i18n";
+import { tx, txv, txc } from "@/lib/i18n";
 
 type Milestone = {
   key: string;
@@ -34,15 +34,15 @@ type Milestone = {
 } & ({ href: string; onClick?: never } | { onClick: () => void; href?: never });
 
 const JOURNEY_STEP_LABELS: Record<string, string> = {
-  intent: "your starting path",
-  basics: "clinic basics",
-  branding: "branding",
-  team: "your team",
-  data: "data import",
-  agent: "the AI helper",
-  phone: "texting",
-  billing: "billing",
-  allSet: "the final review",
+  intent: tx("your starting path"),
+  basics: tx("clinic basics"),
+  branding: tx("branding"),
+  team: tx("your team"),
+  data: tx("data import"),
+  agent: tx("the AI helper"),
+  phone: tx("texting"),
+  billing: txc("billing", "step"),
+  allSet: tx("the final review"),
 };
 
 /**
@@ -137,7 +137,7 @@ export function ActivationChecklist() {
   ) {
     return (
       <ActivationChecklistError
-        message="Setup checklist data was unavailable. Try loading it again."
+        message={tx("Setup checklist data was unavailable. Try loading it again.")}
         onRetry={() => {
           void Promise.all([
             state.refetch(),
@@ -168,7 +168,7 @@ export function ActivationChecklist() {
     checklistState.tourStatus === "skipped";
   const brandColor = (practiceData.settings as { brandColor?: string } | null)
     ?.brandColor;
-  const practiceName = practiceData.name ?? "your practice";
+  const practiceName = practiceData.name ?? tx("your practice");
   const pathway = getOnboardingIntentOption(
     checklistState.onboardingIntent ?? DEFAULT_ONBOARDING_INTENT,
   );
@@ -179,28 +179,28 @@ export function ActivationChecklist() {
     {
       key: "tour",
       label: tx("Take the 60-second tour"),
-      hint: "See the schedule, records, billing, and AI in a minute.",
+      hint: tx("See the schedule, records, billing, and AI in a minute."),
       done: tourDone,
       onClick: () => start(),
     },
     {
       key: "brand",
       label: tx("Make it your brand"),
-      hint: "Add your logo and accent color.",
+      hint: tx("Add your logo and accent color."),
       done: !!practiceData.logoUrl || !!brandColor,
       href: "/settings?tab=practice",
     },
     {
       key: "team",
       label: tx("Invite a teammate"),
-      hint: "Bring your doctors and front desk in. Staff is unlimited.",
+      hint: tx("Bring your doctors and front desk in. Staff is unlimited."),
       done: (subscriptionData.billableSeatCount ?? 1) > 1,
       href: "/settings?tab=staff",
     },
     {
       key: "ai",
       label: tx("Ask the AI assistant something"),
-      hint: "Try “Which pets are overdue for vaccines?”",
+      hint: tx("Try “Which pets are overdue for vaccines?”"),
       done: (subscriptionData.usage?.aiRuns ?? 0) > 0,
       href: "/agent",
     },
@@ -210,21 +210,21 @@ export function ActivationChecklist() {
     {
       key: "data",
       label: tx("Add one real client and pet"),
-      hint: "Start small: create one client, then add their pet.",
+      hint: tx("Start small: create one client, then add their pet."),
       done: onboardingData.hasRealData,
       href: "/clients/new",
     },
     {
       key: "firstAppointment",
       label: tx("Book that pet's first appointment"),
-      hint: "Put one real appointment on the schedule. Your current PIMS can stay in place.",
+      hint: tx("Put one real appointment on the schedule. Your current PIMS can stay in place."),
       done: onboardingData.hasRealAppointment,
       href: "/schedule",
     },
     {
       key: "firstVisit",
       label: tx("Complete your first visit"),
-      hint: "Check in, start the exam, finalize the owner handoff, save the charge or no-charge reason, and complete checkout.",
+      hint: tx("Check in, start the exam, finalize the owner handoff, save the charge or no-charge reason, and complete checkout."),
       done: onboardingData.hasCompletedRealVisit,
       href: onboardingData.nextRealAppointmentId
         ? `/encounters/${onboardingData.nextRealAppointmentId}`
@@ -233,14 +233,14 @@ export function ActivationChecklist() {
     {
       key: "team",
       label: tx("Invite a teammate"),
-      hint: "Test the handoff between a doctor and the front desk.",
+      hint: tx("Test the handoff between a doctor and the front desk."),
       done: (subscriptionData.billableSeatCount ?? 1) > 1,
       href: "/settings?tab=staff",
     },
     {
       key: "booking",
       label: tx("Configure appointment requests"),
-      hint: "Choose which visit types and times clients can request, then publish the page.",
+      hint: tx("Choose which visit types and times clients can request, then publish the page."),
       done:
         bookingData.page?.published === true &&
         bookingData.page.config.bookableTypeIds.length > 0,
@@ -251,7 +251,7 @@ export function ActivationChecklist() {
           {
             key: "texting",
             label: tx("Finish texting activation"),
-            hint: "Submit carrier registration and wait for approval. Texting is not live until an active number is enabled.",
+            hint: tx("Submit carrier registration and wait for approval. Texting is not live until an active number is enabled."),
             done: textingData.hasActiveNumber,
             href: "/settings?tab=messaging&setup=texting",
           } as Milestone,
@@ -262,7 +262,7 @@ export function ActivationChecklist() {
           {
             key: "clientPayments",
             label: tx("Set up client card payments"),
-            hint: "Connect the clinic's Stripe account so pet-owner payments go directly to the clinic.",
+            hint: tx("Connect the clinic's Stripe account so pet-owner payments go directly to the clinic."),
             done: clientPaymentData.enabled,
             href: "/settings?tab=billing",
           } as Milestone,
@@ -273,7 +273,7 @@ export function ActivationChecklist() {
           {
             key: "billing",
             label: tx("Confirm billing is connected"),
-            hint: "A saved card lets the trial convert without interrupting access. Cancel anytime.",
+            hint: tx("A saved card lets the trial convert without interrupting access. Cancel anytime."),
             done: !!subscriptionData.hasBillingAccount,
             href: "/settings?tab=billing",
           } as Milestone,
@@ -384,9 +384,9 @@ export function ActivationChecklist() {
             <Sparkles className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <p className="truncate font-heading text-sm font-semibold">{tx("Finish")}{" "}{practiceName}{tx("'s setup checks")}</p>
+            <p className="truncate font-heading text-sm font-semibold">{tx("Finish {practiceName}'s setup checks", { practiceName })}</p>
             <p className="text-xs text-zinc-400">
-              {pathway.shortLabel} · {doneCount}{" "}{tx("of")}{" "}{total}{" "}{tx("done")}</p>
+              {pathway.shortLabel} · {tx("{doneCount} of {total} done", { doneCount, total })}</p>
           </div>
         </div>
 
@@ -410,7 +410,7 @@ export function ActivationChecklist() {
               </span>
               <span className="block truncate text-xs text-emerald-950/75">
                 {guidedSetupStage
-                  ? `Continue at ${guidedSetupStage}`
+                  ? tx("Continue at {guidedSetupStage}", { guidedSetupStage: guidedSetupStage })
                   : tx("Choose your path and save progress as you go")}
               </span>
             </span>

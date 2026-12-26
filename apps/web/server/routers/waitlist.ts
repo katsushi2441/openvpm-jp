@@ -12,6 +12,7 @@ import {
 import type { Database } from "@openpims/db/client";
 import { matchWaitlist, type WaitlistEntry } from "@/lib/scheduling/waitlist";
 import { clinicalDateInput } from "@/lib/records/clinical-inputs";
+import { tx, txv } from "@/lib/i18n";
 
 const manageRole = requireRole("admin", "veterinarian", "front_desk");
 const waitlistDateInput = clinicalDateInput("Waitlist date");
@@ -275,7 +276,7 @@ export const waitlistRouter = createRouter({
       if (!canTransitionWaitlistStatus(current.status, input.status)) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: `Cannot change waitlist status from ${current.status} to ${input.status}.`,
+          message: tx("Cannot change waitlist status from {status} to {status2}.", { status: txv(current.status), status2: txv(input.status) }),
         });
       }
 

@@ -1,3 +1,4 @@
+import { tx } from "@/lib/i18n";
 export const PRESCRIPTION_LIFECYCLE_REASON_MAX_LENGTH = 500;
 export const PRESCRIPTION_LIFECYCLE_REASON_MIN_LENGTH = 5;
 
@@ -43,17 +44,17 @@ export function prescriptionLifecycleLabel(
 ): string {
   switch (eventType) {
     case "created":
-      return "Prescription created";
+      return tx("Prescription created");
     case "refill_dispensed":
-      return "Refill dispensed";
+      return tx("Refill dispensed");
     case "refill_authorized":
-      return "External refill authorized";
+      return tx("External refill authorized");
     case "completed":
-      return "Prescription completed";
+      return tx("Prescription completed");
     case "cancelled":
-      return "Prescription cancelled";
+      return tx("Prescription cancelled");
     case "expired":
-      return "Prescription expired";
+      return tx("Prescription expired");
   }
 }
 
@@ -68,7 +69,7 @@ export function prescriptionLifecycleHistoryLabel(input: {
     input.quantity &&
     input.quantity > 0
   ) {
-    return `Prescription created and ${input.quantity} dispensed from clinic inventory`;
+    return tx("Prescription created and {quantity} dispensed from clinic inventory", { quantity: input.quantity });
   }
   return prescriptionLifecycleLabel(input.eventType);
 }

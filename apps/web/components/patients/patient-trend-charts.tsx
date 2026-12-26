@@ -93,7 +93,7 @@ export function WeightTrendChart({ data }: { data: WeightTrendPoint[] }) {
             <Line
               type="monotone"
               dataKey="weightKg"
-              name="Weight kg"
+              name={tx("Weight kg")}
               stroke="hsl(var(--primary))"
               strokeWidth={2}
               dot={{ r: 3 }}
@@ -133,7 +133,7 @@ export function VitalsTrendChart({ data }: { data: VitalTrendPoint[] }) {
                 <XAxis dataKey="dateLabel" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} tickLine={false} axisLine={{ stroke: "hsl(var(--border))" }} />
                 <YAxis width={44} tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} tickLine={false} axisLine={{ stroke: "hsl(var(--border))" }} domain={["dataMin - 0.5", "dataMax + 0.5"]} />
                 <Tooltip content={<ChartTooltip />} />
-                <Line type="monotone" dataKey="temperatureC" name="Temp C" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ r: 3 }} connectNulls />
+                <Line type="monotone" dataKey="temperatureC" name={tx("Temp C")} stroke="hsl(var(--primary))" strokeWidth={2} dot={{ r: 3 }} connectNulls />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -150,8 +150,8 @@ export function VitalsTrendChart({ data }: { data: VitalTrendPoint[] }) {
                 <XAxis dataKey="dateLabel" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} tickLine={false} axisLine={{ stroke: "hsl(var(--border))" }} />
                 <YAxis width={44} tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} tickLine={false} axisLine={{ stroke: "hsl(var(--border))" }} />
                 <Tooltip content={<ChartTooltip />} />
-                <Line type="monotone" dataKey="heartRateBpm" name="HR bpm" stroke="#dc2626" strokeWidth={2} dot={{ r: 3 }} connectNulls />
-                <Line type="monotone" dataKey="respiratoryRateBpm" name="RR bpm" stroke="#2563eb" strokeWidth={2} dot={{ r: 3 }} connectNulls />
+                <Line type="monotone" dataKey="heartRateBpm" name={tx("HR bpm")} stroke="#dc2626" strokeWidth={2} dot={{ r: 3 }} connectNulls />
+                <Line type="monotone" dataKey="respiratoryRateBpm" name={tx("RR bpm")} stroke="#2563eb" strokeWidth={2} dot={{ r: 3 }} connectNulls />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -169,7 +169,7 @@ export function VitalsTrendChart({ data }: { data: VitalTrendPoint[] }) {
                 <YAxis width={44} tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} tickLine={false} axisLine={{ stroke: "hsl(var(--border))" }} domain={[0, 10]} />
                 <Tooltip content={<ChartTooltip />} />
                 <Line type="monotone" dataKey="bodyConditionScore" name="BCS" stroke="#0d9488" strokeWidth={2} dot={{ r: 3 }} connectNulls />
-                <Line type="monotone" dataKey="painScore" name="Pain" stroke="#f59e0b" strokeWidth={2} dot={{ r: 3 }} connectNulls />
+                <Line type="monotone" dataKey="painScore" name={tx("Pain")} stroke="#f59e0b" strokeWidth={2} dot={{ r: 3 }} connectNulls />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -192,17 +192,17 @@ export function LabTrendCharts({ groups }: { groups: LabTrendGroup[] }) {
         const latest = group.points[group.points.length - 1]!;
         const changeLabel =
           group.change === 0
-            ? "No change"
-            : `${group.change > 0 ? "+" : ""}${formatLabValue(
+            ? tx("No change")
+            : tx("{group}{formatLabValue} from prior", { group: group.change > 0 ? "+" : "", formatLabValue: formatLabValue(
                 group.change,
                 group.unit
-              )} from prior`;
+              ) });
         const rangeLabel =
           latest.referenceRangeLow !== null && latest.referenceRangeHigh !== null
             ? `${latest.referenceRangeLow} - ${latest.referenceRangeHigh}${
                 group.unit ? ` ${group.unit}` : ""
               }`
-            : "No reference range";
+            : tx("No reference range");
 
         return (
           <div key={group.key} className="rounded-lg border border-border bg-card p-4">

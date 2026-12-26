@@ -60,7 +60,7 @@ export function TreatmentPlanDecisionClient({ token }: { token: string }) {
           return;
         }
         if (!response.ok) {
-          setState({ kind: "error", message: "The plan could not be loaded." });
+          setState({ kind: "error", message: tx("The plan could not be loaded.") });
           return;
         }
         const data = (await response.json()) as
@@ -97,7 +97,7 @@ export function TreatmentPlanDecisionClient({ token }: { token: string }) {
       })
       .catch(() => {
         if (!cancelled) {
-          setState({ kind: "error", message: "The plan could not be loaded." });
+          setState({ kind: "error", message: tx("The plan could not be loaded.") });
         }
       });
     return () => {
@@ -176,12 +176,12 @@ export function TreatmentPlanDecisionClient({ token }: { token: string }) {
         signUrl?: string;
       } | null;
       if (!response.ok || !data?.signUrl) {
-        setSubmitError(data?.error ?? "Decisions could not be saved.");
+        setSubmitError(data?.error ?? tx("Decisions could not be saved."));
         return;
       }
       window.location.assign(data.signUrl);
     } catch {
-      setSubmitError("Decisions could not be saved. Check your connection.");
+      setSubmitError(tx("Decisions could not be saved. Check your connection."));
     } finally {
       setSubmitting(false);
     }

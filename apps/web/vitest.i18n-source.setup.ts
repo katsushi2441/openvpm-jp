@@ -10,7 +10,48 @@ import { syncBuiltinESMExports } from "node:module";
 
 const CALL = String.raw`(?:tx|txUi)\(("(?:[^"\\]|\\.)*")\)`;
 
-export function unwrapCatalogCalls(source: string): string {
+/** `tx("Open {name}", { name: p.name })` → `Open ${p.name}` as a template literal. */
+function unwrapTemplates(source: string): string {
+  const head = /\b(?:tx|txUi)\(("(?:[^"\\]|\\.)*"), \{ /g;
+  let out = "";
+  let at = 0;
+  for (let m = head.exec(source); m; m = head.exec(source)) {
+    let depth = 1;
+    let i = head.lastIndex;
+    let quote = "";
+    let from = i;
+    const parts: string[] = [];
+    for (; i < source.length && depth > 0; i++) {
+      const c = source[i]!;
+      if (quote) {
+        if (c === "\\") i++;
+        else if (c === quote) quote = "";
+        continue;
+      }
+      if (c === '"' || c === "'" || c === "`") quote = c;
+      else if ("{([".includes(c)) depth++;
+      else if ("})]".includes(c)) depth--;
+      else if (c === "," && depth === 1) {
+        parts.push(source.slice(from, i));
+        from = i + 1;
+      }
+    }
+    parts.push(source.slice(from, i - 1));
+    if (source[i] !== ")") continue;
+    let text = JSON.parse(m[1]!) as string;
+    for (const part of parts) {
+      const kv = part.match(/^\s*(\w+): ([\s\S]*?)\s*$/);
+      if (kv) text = text.split(`{${kv[1]}}`).join("${" + unwrapTemplates(kv[2]!) + "}");
+    }
+    out += source.slice(at, m.index) + "`" + text + "`";
+    at = i + 1;
+    head.lastIndex = at;
+  }
+  return out + source.slice(at);
+}
+
+export function unwrapCatalogCalls(raw: string): string {
+  const source = unwrapTemplates(raw.replace(/\btxc\(("(?:[^"\\]|\\.)*"), "[^"]*"\)/g, "tx($1)"));
   return source
     .replace(new RegExp(String.raw`=\{` + CALL + String.raw`\}`, "g"), (_m, lit: string) => `=${lit}`)
     .replace(new RegExp(String.raw`\{" "\}\{` + CALL + String.raw`\}\{" "\}`, "g"), (_m, lit: string) => ` ${JSON.parse(lit)} `)

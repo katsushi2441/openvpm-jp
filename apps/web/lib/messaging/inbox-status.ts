@@ -1,3 +1,4 @@
+import { tx } from "@/lib/i18n";
 export type InboxSmsRegistrationStatus =
   | "not_started"
   | "pending"
@@ -71,8 +72,8 @@ export function summarizeInboxSmsStatus(
       kind: "ready",
       smsComposeEnabled: true,
       showBanner: false,
-      title: "Texting is ready",
-      description: "SMS is available from your active clinic number.",
+      title: tx("Texting is ready"),
+      description: tx("SMS is available from your active clinic number."),
       badge: { label: "SMS ready", variant: "success" },
       actionLabel: null,
     };
@@ -86,10 +87,10 @@ export function summarizeInboxSmsStatus(
       kind: "disabled",
       smsComposeEnabled: false,
       showBanner: true,
-      title: "Texting pilot is not active for this clinic",
+      title: tx("Texting pilot is not active for this clinic"),
       description:
-        "OpenVPM has kept outbound SMS off. Contact support when this clinic is ready for the controlled texting pilot.",
-      badge: { label: "Pilot off", variant: "warning" },
+        tx("OpenVPM has kept outbound SMS off. Contact support when this clinic is ready for the controlled texting pilot."),
+      badge: { label: tx("Pilot off"), variant: "warning" },
       actionLabel: null,
     };
   }
@@ -99,11 +100,11 @@ export function summarizeInboxSmsStatus(
       kind: "not_configured",
       smsComposeEnabled: false,
       showBanner: true,
-      title: "Text your clients from the shared inbox",
+      title: tx("Text your clients from the shared inbox"),
       description:
-        "Set up a clinic texting number before staff send SMS conversations from the inbox.",
-      badge: { label: "Not set up", variant: "secondary" },
-      actionLabel: "Set up texting",
+        tx("Set up a clinic texting number before staff send SMS conversations from the inbox."),
+      badge: { label: tx("Not set up"), variant: "secondary" },
+      actionLabel: tx("Set up texting"),
     };
   }
 
@@ -122,11 +123,11 @@ export function summarizeInboxSmsStatus(
       kind: "action_required",
       smsComposeEnabled: false,
       showBanner: true,
-      title: "Texting setup needs attention",
+      title: tx("Texting setup needs attention"),
       description:
-        "Review your messaging setup before SMS can be used from the shared inbox.",
-      badge: { label: "Action needed", variant: "destructive" },
-      actionLabel: "Review setup",
+        tx("Review your messaging setup before SMS can be used from the shared inbox."),
+      badge: { label: tx("Action needed"), variant: "destructive" },
+      actionLabel: tx("Review setup"),
     };
   }
 
@@ -141,11 +142,11 @@ export function summarizeInboxSmsStatus(
       kind: "pending",
       smsComposeEnabled: false,
       showBanner: true,
-      title: "Texting is registering with carriers",
+      title: tx("Texting is registering with carriers"),
       description:
-        "Your texting number is set up, but SMS cannot send until carrier registration is active. This usually takes 1-2 weeks.",
-      badge: { label: "Pending", variant: "warning" },
-      actionLabel: "Review setup",
+        tx("Your texting number is set up, but SMS cannot send until carrier registration is active. This usually takes 1-2 weeks."),
+      badge: { label: tx("Pending"), variant: "warning" },
+      actionLabel: tx("Review setup"),
     };
   }
 
@@ -153,10 +154,10 @@ export function summarizeInboxSmsStatus(
     kind: "disabled",
     smsComposeEnabled: false,
     showBanner: true,
-    title: "Texting is set up but sending is off",
+    title: tx("Texting is set up but sending is off"),
     description:
-      "Turn sending on in Messaging settings before staff can use SMS from the inbox.",
-    badge: { label: "Disabled", variant: "warning" },
-    actionLabel: "Turn on texting",
+      tx("Turn sending on in Messaging settings before staff can use SMS from the inbox."),
+    badge: { label: tx("Disabled"), variant: "warning" },
+    actionLabel: tx("Turn on texting"),
   };
 }

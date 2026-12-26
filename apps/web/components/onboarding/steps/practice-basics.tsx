@@ -182,7 +182,7 @@ export function PracticeBasicsStep({
           autoFocus
         />
         {practiceNameInvalid ? (
-          <p id="ob-practice-name-error" className="text-xs text-destructive">{tx("Practice name must be at most")}{" "}{PRACTICE_NAME_MAX_LENGTH} characters.
+          <p id="ob-practice-name-error" className="text-xs text-destructive">{tx("Practice name must be at most {max} characters.", { max: PRACTICE_NAME_MAX_LENGTH })}
           </p>
         ) : null}
       </FormField>

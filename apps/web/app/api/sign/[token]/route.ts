@@ -57,6 +57,7 @@ import { finalizeTreatmentPlanResponseForConsent } from "@/lib/treatment-plan-pr
 import { treatmentPlanClientDecisionsEnabled } from "@/lib/treatment-plan-presentations/policy";
 import { sanitizedExceptionTelemetry } from "@/lib/sanitized-exception-telemetry";
 import { rowsFromExecute } from "@/lib/db/execute-rows";
+import { tx as txUi } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -115,7 +116,7 @@ function signaturePngDimensionsAllowed(bytes: Buffer): boolean {
 }
 
 function notFound(): NextResponse {
-  return NextResponse.json({ error: "Not found" }, { status: 404 });
+  return NextResponse.json({ error: txUi("Not found") }, { status: 404 });
 }
 
 function privateNoStore(response: NextResponse): NextResponse {
@@ -135,7 +136,7 @@ async function enforceRateLimits(
   });
   if (!ipResult.success) {
     return NextResponse.json(
-      { error: "Too many requests" },
+      { error: txUi("Too many requests") },
       { status: 429, headers: rateLimitResponseHeaders(IP_LIMIT, ipResult) },
     );
   }
@@ -147,7 +148,7 @@ async function enforceRateLimits(
   });
   if (!tokenResult.success) {
     return NextResponse.json(
-      { error: "Too many requests" },
+      { error: txUi("Too many requests") },
       {
         status: 429,
         headers: rateLimitResponseHeaders(TOKEN_LIMIT, tokenResult),
@@ -720,7 +721,7 @@ async function handlePost(
   const body = await readRequestBytesWithLimit(request, SIGN_REQUEST_MAX_BYTES);
   if (!body.ok) {
     return NextResponse.json(
-      { error: "Request exceeds maximum size" },
+      { error: txUi("Request exceeds maximum size") },
       { status: 413 },
     );
   }
@@ -729,14 +730,14 @@ async function handlePost(
   try {
     parsedPayload = JSON.parse(Buffer.from(body.bytes).toString("utf8"));
   } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    return NextResponse.json({ error: txUi("Invalid JSON body") }, { status: 400 });
   }
   if (
     parsedPayload === null ||
     typeof parsedPayload !== "object" ||
     Array.isArray(parsedPayload)
   ) {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    return NextResponse.json({ error: txUi("Invalid JSON body") }, { status: 400 });
   }
   const payload = parsedPayload as {
     signerName?: unknown;
@@ -757,7 +758,7 @@ async function handlePost(
     payload.signerAuthorityAccepted !== true
   ) {
     return NextResponse.json(
-      { error: "Please confirm you are authorized to sign" },
+      { error: txUi("Please confirm you are authorized to sign") },
       { status: 400 },
     );
   }
@@ -772,7 +773,7 @@ async function handlePost(
       signerName.length > CONSENT_SIGNER_NAME_MAX_LENGTH
     ) {
       return NextResponse.json(
-        { error: "Please type your full name" },
+        { error: txUi("Please type your full name") },
         { status: 400 },
       );
     }
@@ -783,7 +784,7 @@ async function handlePost(
       payload.signatureMethod !== "typed"
     ) {
       return NextResponse.json(
-        { error: "Please provide a valid signature" },
+        { error: txUi("Please provide a valid signature") },
         { status: 400 },
       );
     }
@@ -795,7 +796,7 @@ async function handlePost(
         : "";
     if (!dataUrl.startsWith(SIGNATURE_DATA_URL_PREFIX)) {
       return NextResponse.json(
-        { error: "Please provide your signature" },
+        { error: txUi("Please provide your signature") },
         { status: 400 },
       );
     }
@@ -807,7 +808,7 @@ async function handlePost(
       );
     } catch {
       return NextResponse.json(
-        { error: "Please provide your signature" },
+        { error: txUi("Please provide your signature") },
         { status: 400 },
       );
     }
@@ -821,7 +822,7 @@ async function handlePost(
       )
     ) {
       return NextResponse.json(
-        { error: "Please provide your signature" },
+        { error: txUi("Please provide your signature") },
         { status: 400 },
       );
     }
@@ -896,7 +897,7 @@ async function handlePost(
       // conservative timeout so recovery and another writer cannot overlap a
       // late provider completion.
       return NextResponse.json(
-        { error: "Signing outcome is still being verified. Please retry." },
+        { error: txUi("Signing outcome is still being verified. Please retry.") },
         { status: 503, headers: { "Retry-After": "120" } },
       );
     }
@@ -929,14 +930,14 @@ async function handlePost(
             return false;
           }
           if (!(await markManagedUploadCorrupt(tx, reservation))) {
-            throw new Error("Consent reservation changed before quarantine");
+            throw new Error(txUi("Consent reservation changed before quarantine"));
           }
           return true;
         },
       );
       if (!quarantined) return notFound();
       return NextResponse.json(
-        { error: "Signed document failed integrity verification" },
+        { error: txUi("Signed document failed integrity verification") },
         { status: 503, headers: { "Retry-After": "5" } },
       );
     }
@@ -973,7 +974,7 @@ async function handlePost(
           writeResult.evidence,
         ))
       ) {
-        throw new Error("Consent file disappeared before finalization");
+        throw new Error(txUi("Consent file disappeared before finalization"));
       }
 
       if (signing.tokenHash !== null) {
@@ -1038,7 +1039,7 @@ async function handlePost(
     if (err instanceof ConsentRecoveryHoldError) return notFound();
     if (err instanceof ConsentStorageBusyError) {
       return NextResponse.json(
-        { error: "Signing is already being finalized. Please retry." },
+        { error: txUi("Signing is already being finalized. Please retry.") },
         { status: 503, headers: { "Retry-After": "5" } },
       );
     }
@@ -1049,13 +1050,13 @@ async function handlePost(
     ) {
       return NextResponse.json(
         {
-          error: "This signing attempt does not match the in-progress request",
+          error: txUi("This signing attempt does not match the in-progress request"),
         },
         { status: 409 },
       );
     }
     console.error("Consent signing failed:", sanitizedExceptionTelemetry(err));
-    return NextResponse.json({ error: "Signing failed" }, { status: 500 });
+    return NextResponse.json({ error: txUi("Signing failed") }, { status: 500 });
   }
 }
 

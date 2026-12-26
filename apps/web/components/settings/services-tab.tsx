@@ -349,7 +349,7 @@ export function ServicesTab() {
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-1">
                       <Button
-                        aria-label={`Edit ${service.name}`}
+                        aria-label={tx("Edit {name}", { name: service.name })}
                         size="icon"
                         variant="ghost"
                         disabled={mutationPending}
@@ -362,13 +362,13 @@ export function ServicesTab() {
                         <Pencil className="h-4 w-4" />
                       </Button>
                       <Button
-                        aria-label={`Archive ${service.name}`}
+                        aria-label={tx("Archive {name}", { name: service.name })}
                         size="icon"
                         variant="ghost"
                         disabled={mutationPending}
                         onClick={() => {
                           const confirmed = window.confirm(
-                            `Archive ${service.name}? It will be removed from future charge pickers. Existing invoices stay unchanged, and treatment templates that reference it must be updated before use.`
+                            tx("Archive {name}? It will be removed from future charge pickers. Existing invoices stay unchanged, and treatment templates that reference it must be updated before use.", { name: service.name })
                           );
                           if (!confirmed) return;
                           archiveMutation.mutate({

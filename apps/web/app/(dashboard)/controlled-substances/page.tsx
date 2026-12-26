@@ -30,28 +30,28 @@ import {
   isControlledSubstanceQuantityInputValid,
   isControlledSubstanceRequiredTextInputValid,
 } from "@/lib/controlled-substances/policy";
-import { tx, uiLocale, txv } from "@/lib/i18n";
+import { tx, uiLocale, txv, txc, personName } from "@/lib/i18n";
 
 const DEA_SCHEDULES = [
-  { label: "Schedule II", value: "II" },
-  { label: "Schedule III", value: "III" },
-  { label: "Schedule IV", value: "IV" },
-  { label: "Schedule V", value: "V" },
+  { label: tx("Schedule II"), value: "II" },
+  { label: tx("Schedule III"), value: "III" },
+  { label: tx("Schedule IV"), value: "IV" },
+  { label: tx("Schedule V"), value: "V" },
 ] as const;
 
 const ACTIONS = [
-  { label: "Received", value: "received" },
-  { label: "Administered", value: "administered" },
-  { label: "Wasted", value: "wasted" },
-  { label: "Returned", value: "returned" },
+  { label: tx("Received"), value: "received" },
+  { label: tx("Administered"), value: "administered" },
+  { label: tx("Wasted"), value: "wasted" },
+  { label: tx("Returned"), value: "returned" },
 ] as const;
 
 const UNITS = [
   { label: "mg", value: "mg" },
   { label: "ml", value: "ml" },
-  { label: "tablet", value: "tablet" },
-  { label: "capsule", value: "capsule" },
-  { label: "vial", value: "vial" },
+  { label: tx("tablet"), value: "tablet" },
+  { label: tx("capsule"), value: "capsule" },
+  { label: tx("vial"), value: "vial" },
 ] as const;
 
 const ACTION_STYLES: Record<string, string> = {
@@ -179,8 +179,8 @@ function LogEntryForm({ onClose }: { onClose: () => void }) {
       toast.error(
         patientsQuery.error?.message ??
           (patientsMissing
-            ? "Patient lookup is unavailable. Please retry."
-            : "Patient lookup is still loading")
+            ? tx("Patient lookup is unavailable. Please retry.")
+            : tx("Patient lookup is still loading"))
       );
       return;
     }
@@ -188,8 +188,8 @@ function LogEntryForm({ onClose }: { onClose: () => void }) {
       toast.error(
         witnessesQuery.error?.message ??
           (witnessesMissing
-            ? "Witness lookup is unavailable. Please retry."
-            : "Witness lookup is still loading")
+            ? tx("Witness lookup is unavailable. Please retry.")
+            : tx("Witness lookup is still loading"))
       );
       return;
     }
@@ -318,9 +318,7 @@ function LogEntryForm({ onClose }: { onClose: () => void }) {
               <option key={patient.id} value={patient.id}>
                 {patient.name}
                 {patient.clientFirstName || patient.clientLastName
-                  ? ` (${[patient.clientFirstName, patient.clientLastName]
-                      .filter(Boolean)
-                      .join(" ")})`
+                  ? ` (${personName(patient.clientFirstName, patient.clientLastName)})`
                   : ""}
               </option>
             ))}
@@ -329,7 +327,7 @@ function LogEntryForm({ onClose }: { onClose: () => void }) {
             <InlineLookupError
               message={
                 patientsQuery.error?.message ??
-                "Patient lookup returned no data. Please retry before recording an administered dose."
+                tx("Patient lookup returned no data. Please retry before recording an administered dose.")
               }
             />
           ) : null}
@@ -360,7 +358,7 @@ function LogEntryForm({ onClose }: { onClose: () => void }) {
             </option>
             {witnessOptions.map((user) => (
               <option key={user.id} value={user.id}>
-                {user.name} ({user.role.replace("_", " ")})
+                {user.name} ({txv(user.role.replace("_", " "))})
               </option>
             ))}
           </select>
@@ -368,7 +366,7 @@ function LogEntryForm({ onClose }: { onClose: () => void }) {
             <InlineLookupError
               message={
                 witnessesQuery.error?.message ??
-                "Witness lookup returned no data. Please retry before recording wasted inventory."
+                tx("Witness lookup returned no data. Please retry before recording wasted inventory.")
               }
             />
           ) : null}
@@ -615,7 +613,7 @@ function ControlledSubstancesLogPage() {
                 <tr className="border-b border-border bg-muted/50">
                   <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tx("Date/Time")}</th>
                   <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tx("Drug Name")}</th>
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tx("Schedule")}</th>
+                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">{txc("Schedule", "controlled")}</th>
                   <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tx("Action")}</th>
                   <th className="px-4 py-3 text-right font-medium text-muted-foreground">{tx("Qty/Unit")}</th>
                   <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tx("Patient")}</th>
@@ -650,11 +648,11 @@ function ControlledSubstancesLogPage() {
                           ACTION_STYLES[entry.action] ?? "bg-gray-100 text-gray-700"
                         }`}
                       >
-                        {entry.action}
+                        {txv(entry.action)}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right tabular-nums">
-                      {entry.quantity} {entry.unit}
+                      {entry.quantity} {txv(entry.unit)}
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">
                       {entry.patientName || "\u2014"}

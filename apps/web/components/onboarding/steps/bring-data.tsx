@@ -42,7 +42,7 @@ import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import type { StepProps } from "../journey-types";
 import { MigrationHelpRequest } from "../migration-help-request";
-import { tx, txv } from "@/lib/i18n";
+import { tx, txv, txc } from "@/lib/i18n";
 import { readCsvAsText } from "@/lib/csv/read-file";
 
 type Choice = "import" | "api" | "keep";
@@ -73,7 +73,7 @@ type ImportResponse = {
   errors: string[];
 };
 
-const IMPORT_CSV_SIZE_MESSAGE = "CSV imports must be 5 MB or less.";
+const IMPORT_CSV_SIZE_MESSAGE = tx("CSV imports must be 5 MB or less.");
 
 const textareaClass =
   "w-full resize-y rounded-md border border-input bg-background p-3 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -100,7 +100,7 @@ function readFileText(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result ?? ""));
-    reader.onerror = () => reject(new Error("Could not read the file"));
+    reader.onerror = () => reject(new Error(tx("Could not read the file")));
     readCsvAsText(reader, file);
   });
 }
@@ -383,7 +383,7 @@ export function BringDataStep({ register, state, setState }: StepProps) {
         (step) => step.mode === nextMode,
       )!.shortLabel;
       setImportRecoveryMessage(
-        `${currentLabel} complete (${completedChanges} changes). Check the ${nextLabel} file next.`,
+        tx("{currentLabel} complete ({completedChanges} changes). Check the {nextLabel} file next.", { currentLabel: currentLabel, completedChanges: completedChanges, nextLabel: nextLabel }),
       );
       return;
     }
@@ -394,13 +394,13 @@ export function BringDataStep({ register, state, setState }: StepProps) {
     const changeCount = onboardingImportChangeCount(summary);
     toast.success(
       changeCount > 0
-        ? `${changeCount.toLocaleString()} clinic record changes completed`
-        : "Import review complete",
+        ? tx("{changeCount} clinic record changes completed", { changeCount: changeCount.toLocaleString() })
+        : tx("Import review complete"),
     );
   }
 
   const csvSizeErrors = MIGRATION_STEPS.flatMap(({ mode, label }) =>
-    csvMetaByMode[mode].sizeValid ? [] : [`${label} CSV must be 5 MB or less.`],
+    csvMetaByMode[mode].sizeValid ? [] : [tx("{label} CSV must be 5 MB or less.", { label: label })],
   );
   const hasImportCsvSizeError = csvSizeErrors.length > 0;
   const selectedByMode = Object.fromEntries(
@@ -418,16 +418,16 @@ export function BringDataStep({ register, state, setState }: StepProps) {
   const previewReady = Object.values(previewByMode).some(Boolean);
   const continueLabel =
     choice !== "import" || !hasImportCsv || result
-      ? "Continue"
+      ? tx("Continue")
       : !activeStep
-        ? "Finish import review"
+        ? tx("Finish import review")
         : !activePreview
-          ? `Check ${activeStep.shortLabel} file`
+          ? tx("Check {shortLabel} file", { shortLabel: activeStep.shortLabel })
           : previewChangeCount > 0
-            ? `Import ${previewChangeCount.toLocaleString()} ${activeStep.shortLabel} ${previewChangeCount === 1 ? "change" : "changes"}`
+            ? tx("Import {previewChangeCount} {shortLabel} {previewChangeCount2}", { previewChangeCount: previewChangeCount.toLocaleString(), shortLabel: activeStep.shortLabel, previewChangeCount2: previewChangeCount === 1 ? txc("change", "count") : txc("changes", "count") })
             : activePreview.total === 0
-              ? `Skip ${activeStep.shortLabel} file`
-              : `Confirm no ${activeStep.shortLabel} changes`;
+              ? tx("Skip {shortLabel} file", { shortLabel: activeStep.shortLabel })
+              : tx("Confirm no {shortLabel} changes", { shortLabel: activeStep.shortLabel });
 
   const currentSummary = summarizeOnboardingImports(committedByMode);
   const hasImportedRows =
@@ -479,7 +479,7 @@ export function BringDataStep({ register, state, setState }: StepProps) {
               typeof response.total !== "number" ||
               typeof response.willInsert !== "number"
             ) {
-              throw new Error("The import preview response was incomplete.");
+              throw new Error(tx("The import preview response was incomplete."));
             }
             setPreviewByMode((current) => ({
               ...current,
@@ -495,7 +495,7 @@ export function BringDataStep({ register, state, setState }: StepProps) {
               },
             }));
             toast.success(
-              `${activeStep.label} checked. Review the plan before importing.`,
+              tx("{label} checked. Review the plan before importing.", { label: activeStep.label }),
             );
           } catch (error) {
             if (importReviewVersionRef.current !== reviewVersion) return false;
@@ -506,7 +506,7 @@ export function BringDataStep({ register, state, setState }: StepProps) {
             setImportRecoveryMessage(
               error instanceof Error && error.message.trim()
                 ? error.message
-                : `The ${activeStep.shortLabel} file was not checked. Check your connection and try again.`,
+                : tx("The {shortLabel} file was not checked. Check your connection and try again.", { shortLabel: activeStep.shortLabel }),
             );
           }
           return false;
@@ -522,7 +522,7 @@ export function BringDataStep({ register, state, setState }: StepProps) {
           });
           if (importReviewVersionRef.current !== reviewVersion) return false;
           if (response.dryRun === true) {
-            throw new Error("The import commit response was incomplete.");
+            throw new Error(tx("The import commit response was incomplete."));
           }
           await finishStage(activeMode, {
             imported: response.imported ?? 0,
@@ -540,11 +540,11 @@ export function BringDataStep({ register, state, setState }: StepProps) {
               [activeMode]: undefined,
             }));
             setImportRecoveryMessage(
-              `Nothing was imported from the ${activeStep.shortLabel} file because its preview expired or clinic records changed. Check the same file again. Earlier completed stages are safe.`,
+              tx("Nothing was imported from the {shortLabel} file because its preview expired or clinic records changed. Check the same file again. Earlier completed stages are safe.", { shortLabel: activeStep.shortLabel }),
             );
           } else {
             setImportRecoveryMessage(
-              `We could not confirm the ${activeStep.shortLabel} import response. Retry the same import. It is safe and will not add the rows twice. Earlier completed stages are safe.`,
+              tx("We could not confirm the {shortLabel} import response. Retry the same import. It is safe and will not add the rows twice. Earlier completed stages are safe.", { shortLabel: activeStep.shortLabel }),
             );
           }
         }
@@ -584,12 +584,12 @@ export function BringDataStep({ register, state, setState }: StepProps) {
   );
   const pathwayIntro =
     pathway.value === "alongside"
-      ? "Start small: bring a few real records over while your current PIMS stays in place."
+      ? tx("Start small: bring a few real records over while your current PIMS stays in place.")
       : pathway.value === "replace"
-        ? "Move in stages: check owners, pets, vaccines, and visit notes before your team changes live workflows."
+        ? tx("Move in stages: check owners, pets, vaccines, and visit notes before your team changes live workflows.")
         : pathway.value === "self_host"
-          ? "The same import and export tools work in hosted and self-hosted OpenVPM."
-          : "Keep the sample clinic as long as you need, or try an import when you are ready.";
+          ? tx("The same import and export tools work in hosted and self-hosted OpenVPM.")
+          : tx("Keep the sample clinic as long as you need, or try an import when you are ready.");
 
   return (
     <div className="space-y-4">
@@ -623,7 +623,7 @@ export function BringDataStep({ register, state, setState }: StepProps) {
               {knownCompletedModes.length > 0 ? (
                 <p className="rounded-md border border-emerald-200 bg-emerald-50 p-3 font-medium text-emerald-900">{tx("Already reviewed:")}{" "}{migrationModeLabels(knownCompletedModes)}{tx(". Reselect only the files you still need to finish.")}{" "}
                   {migrationSourceLocked
-                    ? `This migration will keep using ${selectedMigrationSourceName} so saved owner and patient IDs stay linked.`
+                    ? tx("This migration will keep using {selectedMigrationSourceName} so saved owner and patient IDs stay linked.", { selectedMigrationSourceName: selectedMigrationSourceName })
                     : tx("No clinic records changed, so you can still choose a different source.")}
                 </p>
               ) : state.hasImportedData ? (
@@ -895,7 +895,7 @@ function ImportFileFields({
         accept=".csv,text/csv"
         onChange={onPickFile}
         className={fileInputClass}
-        aria-label={`Choose a ${step.label.toLowerCase()} CSV file`}
+        aria-label={tx("Choose a {step} CSV file", { step: step.label.toLowerCase() })}
       />
       {fileName ? (
         <p className="text-xs text-emerald-700">{tx("Loaded")}{" "}{fileName}</p>
@@ -922,7 +922,7 @@ function ImportFileFields({
           value={csv}
           disabled={locked}
           maxLength={IMPORT_CSV_MAX_BYTES}
-          aria-label={`Paste ${step.label.toLowerCase()} CSV text`}
+          aria-label={tx("Paste {step} CSV text", { step: step.label.toLowerCase() })}
           aria-invalid={tooLarge || undefined}
           aria-describedby={tooLarge ? errorId : undefined}
           onChange={(event) => onChangeCsv(event.target.value)}
@@ -1021,10 +1021,10 @@ function ImportResultCard({ result }: { result: OnboardingImportSummary }) {
       <p className="font-medium">
         {hasIssues ? tx("Review completed with issues. ") : ""}
         {changeCount > 0
-          ? `Added ${result.imported.clients} clients, ${result.imported.patients} pets, ${result.imported.vaccinations} vaccine records, and ${result.imported.soapNotes} visit notes.`
+          ? tx("Added {clients} clients, {patients} pets, {vaccinations} vaccine records, and {soapNotes} visit notes.", { clients: result.imported.clients, patients: result.imported.patients, vaccinations: result.imported.vaccinations, soapNotes: result.imported.soapNotes })
           : tx("Review complete. No new records were needed.")}
         {result.reconciled > 0
-          ? ` Connected ${result.reconciled} existing record IDs.`
+          ? tx(" Connected {reconciled} existing record IDs.", { reconciled: result.reconciled })
           : ""}
       </p>
       {result.errors.length > 0 ? (
@@ -1067,8 +1067,7 @@ function ImportIssues({
           type="button"
           className="mt-2 font-medium text-amber-900 underline underline-offset-2"
           onClick={() => downloadIssueReport(errors, fileName)}
-        >{tx("Download")}{" "}
-          {errors.length === 1 ? tx("issue report") : `all ${errors.length} issues`}
+        >{errors.length === 1 ? tx("Download issue report") : tx("Download all {errors} issues", { errors: errors.length })}
         </button>
       ) : null}
     </div>

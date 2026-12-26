@@ -37,7 +37,7 @@ export function MarkupInput({
       <p className="text-xs text-muted-foreground">
         {price === null
           ? tx("Enter cost per unit and a markup percentage.")
-          : `Selling price per unit: ${price}. Save the product to keep this price.`}
+          : tx("Selling price per unit: {price}. Save the product to keep this price.", { price: price })}
       </p>
     </div>
   );

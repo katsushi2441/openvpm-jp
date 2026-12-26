@@ -96,7 +96,7 @@ import {
   isProcedureOptionalTextInputValid,
   isProcedureRequiredTextInputValid,
 } from "@/lib/records/procedure-policy";
-import { tx, uiLocale, txv, personName } from "@/lib/i18n";
+import { tx, uiLocale, txv, personName, txc } from "@/lib/i18n";
 import { withBasePath } from "@/lib/base-path";
 
 type Tab = "soap" | "vaccinations" | "prescriptions" | "problems" | "labResults" | "procedures";
@@ -230,7 +230,7 @@ function getVaccineDueStatus(
         "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
     };
   return {
-    label: tx("Current"),
+    label: txc("Current", "vaccine"),
     className:
       "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400",
   };
@@ -455,7 +455,7 @@ function PrescriptionSafetyPanel({
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-sm font-medium">{txv(warning.title)}</p>
               <Badge variant={safetyBadgeVariant(warning)} className="capitalize">
-                {warning.severity}
+                {txv(warning.severity)}
               </Badge>
               {warning.requiresOverride && (
                 <Badge variant="outline">{tx("Override required")}</Badge>
@@ -541,25 +541,23 @@ function CorrectedLabResultHistory({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-medium capitalize">
-                      {event.eventType.replaceAll("_", " ")}
+                      {txv(event.eventType.replaceAll("_", " "))}
                     </span>
                     <span className="text-muted-foreground">
                       {formatClinicalDateTime(
                         event.createdAt,
                         timeZone,
-                        "Time unavailable"
+                        tx("Time unavailable")
                       )}{" "}
                       · {event.actorName}
                     </span>
                   </div>
                   <p className="mt-1 text-muted-foreground">
                     {event.resultValue
-                      ? `Snapshot: ${event.resultValue}${event.unit ? ` ${event.unit}` : ""}${
-                          event.referenceRangeLow != null &&
+                      ? tx("Snapshot: {resultValue}{event}{event2} · {resultFlag}", { resultValue: event.resultValue, event: event.unit ? ` ${event.unit}` : "", event2: event.referenceRangeLow != null &&
                           event.referenceRangeHigh != null
-                            ? ` · reference ${event.referenceRangeLow}–${event.referenceRangeHigh}`
-                            : ""
-                        } · ${event.resultFlag}`
+                            ? tx(" · reference {referenceRangeLow}–{referenceRangeHigh}", { referenceRangeLow: event.referenceRangeLow, referenceRangeHigh: event.referenceRangeHigh })
+                            : "", resultFlag: txv(event.resultFlag) })
                       : tx("Values pending at this event")}
                   </p>
                   {event.note ? <p className="mt-1">{event.note}</p> : null}
@@ -738,7 +736,7 @@ function RecordsPageContent() {
     ? verifiedRecordsSettings.timezone
     : undefined;
   const recordsPracticeName =
-    verifiedRecordsSettings?.name ?? "Veterinary Practice";
+    verifiedRecordsSettings?.name ?? tx("Veterinary Practice");
   const recordsPracticePhone = verifiedRecordsSettings
     ? verifiedRecordsSettings.phone
     : undefined;
@@ -758,7 +756,7 @@ function RecordsPageContent() {
         JSON.stringify(initialPrescriptionForm(recordsTimeZone)));
   useUnsavedChangesGuard(
     hasUnsavedRecordForm,
-    "This clinical record has not been saved on the server. Leave and lose these values?"
+    tx("This clinical record has not been saved on the server. Leave and lose these values?")
   );
 
   const {
@@ -1056,8 +1054,8 @@ function RecordsPageContent() {
     onSuccess: async (result) => {
       toast.success(
         replacesLabResultId
-          ? "Replacement lab result created"
-          : "Lab result created"
+          ? tx("Replacement lab result created")
+          : tx("Lab result created")
       );
       await Promise.all([
         refetchLabResults(),
@@ -1291,15 +1289,14 @@ function RecordsPageContent() {
                     <span className="font-medium">{patient.name}</span>
                     <span className="ml-2 text-muted-foreground">
                       {patient.species
-                        ? patient.species.charAt(0).toUpperCase() +
-                          patient.species.slice(1)
+                        ? txv(patient.species.charAt(0).toUpperCase() +
+                          patient.species.slice(1))
                         : ""}
                       {patient.breed ? ` - ${patient.breed}` : ""}
                     </span>
                   </div>
                   {patient.clientFirstName && (
-                    <span className="text-xs text-muted-foreground">{tx("Owner:")}{" "}{patient.clientFirstName}{" "}
-                      {patient.clientLastName}
+                    <span className="text-xs text-muted-foreground">{tx("Owner:")}{" "}{personName(patient.clientFirstName, patient.clientLastName)}
                     </span>
                   )}
                 </button>
@@ -1318,14 +1315,13 @@ function RecordsPageContent() {
             </span>
             <span className="block truncate text-muted-foreground sm:ml-2 sm:inline">
               {selectedPatient.species
-                ? selectedPatient.species.charAt(0).toUpperCase() +
-                  selectedPatient.species.slice(1)
+                ? txv(selectedPatient.species.charAt(0).toUpperCase() +
+                  selectedPatient.species.slice(1))
                 : ""}
               {selectedPatient.breed ? ` - ${selectedPatient.breed}` : ""}
             </span>
             {selectedPatient.clientFirstName && (
-              <span className="block truncate text-muted-foreground sm:ml-3 sm:inline">{tx("Owner:")}{" "}{selectedPatient.clientFirstName}{" "}
-                {selectedPatient.clientLastName}
+              <span className="block truncate text-muted-foreground sm:ml-3 sm:inline">{tx("Owner:")}{" "}{personName(selectedPatient.clientFirstName, selectedPatient.clientLastName)}
               </span>
             )}
           </div>
@@ -1427,8 +1423,8 @@ function RecordsPageContent() {
               <RecordsErrorPanel
                 message={
                   recordsSettingsError
-                    ? `Unable to load records settings. ${recordsSettingsError.message}`
-                    : "Unable to load records settings. Please retry."
+                    ? tx("Unable to load records settings. {message}", { message: recordsSettingsError.message })
+                    : tx("Unable to load records settings. Please retry.")
                 }
               />
             ) : recordsSettingsLoading ? (
@@ -1442,8 +1438,8 @@ function RecordsPageContent() {
                   <RecordsErrorPanel
                     message={
                       soapNotesError
-                        ? `Unable to load SOAP notes. ${soapNotesError.message}`
-                        : "Unable to load SOAP notes. Please retry."
+                        ? tx("Unable to load SOAP notes. {message}", { message: soapNotesError.message })
+                        : tx("Unable to load SOAP notes. Please retry.")
                     }
                   />
                 ) : isLoadingSoapNotes ? (
@@ -1523,7 +1519,7 @@ function RecordsPageContent() {
                                     <p className="text-xs text-muted-foreground">
                                       {note.imported
                                         ? note.authorName
-                                          ? `Imported by ${note.authorName}`
+                                          ? tx("Imported by {authorName}", { authorName: note.authorName })
                                           : tx("Imported record")
                                         : (note.authorName ?? tx("Unknown author"))}
                                     </p>
@@ -1550,7 +1546,7 @@ function RecordsPageContent() {
                                       {note.finalizerName ??
                                         tx("Unknown clinician")}
                                       {note.finalizedAt
-                                        ? ` on ${formatClinicalDateTime(note.finalizedAt, recordsTimeZone)}`
+                                        ? tx(" on {date}", { date: formatClinicalDateTime(note.finalizedAt, recordsTimeZone) })
                                         : ""}
                                     </p>
                                   ) : note.appointmentId &&
@@ -1702,7 +1698,7 @@ function RecordsPageContent() {
                                               }
                                             : null
                                         }
-                                        triggerLabel="Void without replacement"
+                                        triggerLabel={tx("Void without replacement")}
                                         description={tx("The original stays in permanent chart history but leaves current clinical summaries immediately. If its content needs correction, cancel and use Replace finalized SOAP. Use void alone only when no replacement belongs on this encounter; closeout will require a documented reason.")}
                                         canCorrect={canCorrectClinicalRecords}
                                         isPending={
@@ -1857,8 +1853,8 @@ function RecordsPageContent() {
                   <RecordsErrorPanel
                     message={
                       vaccinationsError
-                        ? `Unable to load vaccination records. ${vaccinationsError.message}`
-                        : "Unable to load vaccination records. Please retry."
+                        ? tx("Unable to load vaccination records. {message}", { message: vaccinationsError.message })
+                        : tx("Unable to load vaccination records. Please retry.")
                     }
                   />
                 ) : isLoadingVaccinations ? (
@@ -2139,12 +2135,12 @@ function RecordsPageContent() {
                               quantity: e.target.value,
                             }))
                           }
-                          placeholder="e.g. 30"
+                          placeholder={tx("e.g. 30")}
                         />
                         {linkedPrescriptionProduct ? (
                           <div id="prescription-stock-feedback" className="mt-2 text-xs" role="status">
                             <p>{linkedPrescriptionProduct.inventoryTracked
-                              ? `${linkedPrescriptionProduct.stockQuantity} inventory units available. Quantity is the total amount dispensed, in the same units as stock and price.`
+                              ? tx("{stockQuantity} inventory units available. Quantity is the total amount dispensed, in the same units as stock and price.", { stockQuantity: linkedPrescriptionProduct.stockQuantity })
                               : tx("Stock tracking has not been set up for this item. Enter a reviewed opening quantity before dispensing.")}</p>
                             {!hasValidPrescriptionQuantityForInventory && !linkedProductQuery.isFetching && linkedPrescriptionProduct.inventoryTracked ? (
                               <p className="mt-1 text-destructive">{linkedProductQuery.isError
@@ -2226,7 +2222,7 @@ function RecordsPageContent() {
                         errorMessage={
                           prescriptionSafety.error?.message ??
                           (prescriptionSafetyMissing
-                            ? "Please retry."
+                            ? tx("Please retry.")
                             : undefined)
                         }
                         warnings={verifiedPrescriptionSafety?.warnings ?? []}
@@ -2283,8 +2279,8 @@ function RecordsPageContent() {
                   <RecordsErrorPanel
                     message={
                       prescriptionsError
-                        ? `Unable to load prescriptions. ${prescriptionsError.message}`
-                        : "Unable to load prescriptions. Please retry."
+                        ? tx("Unable to load prescriptions. {message}", { message: prescriptionsError.message })
+                        : tx("Unable to load prescriptions. Please retry.")
                     }
                   />
                 ) : isLoadingPrescriptions ? (
@@ -2490,7 +2486,7 @@ function RecordsPageContent() {
                         >
                           {PROBLEM_STATUSES.map((status) => (
                             <option key={status} value={status}>
-                              {status.charAt(0).toUpperCase() + status.slice(1)}
+                              {txv(status.charAt(0).toUpperCase() + status.slice(1))}
                             </option>
                           ))}
                         </select>
@@ -2542,8 +2538,8 @@ function RecordsPageContent() {
                   <RecordsErrorPanel
                     message={
                       problemsError
-                        ? `Unable to load problems. ${problemsError.message}`
-                        : "Unable to load problems. Please retry."
+                        ? tx("Unable to load problems. {message}", { message: problemsError.message })
+                        : tx("Unable to load problems. Please retry.")
                     }
                   />
                 ) : isLoadingProblems ? (
@@ -2753,12 +2749,7 @@ function RecordsPageContent() {
                                   >
                                     <span>{option.name}</span>
                                     <span className="text-muted-foreground">
-                                      {[
-                                        option.clientFirstName,
-                                        option.clientLastName,
-                                      ]
-                                        .filter(Boolean)
-                                        .join(" ") || tx("Owner unavailable")}
+                                      {personName(option.clientFirstName, option.clientLastName) || tx("Owner unavailable")}
                                     </span>
                                   </button>
                                 ))
@@ -2799,7 +2790,7 @@ function RecordsPageContent() {
                               resultValue: e.target.value,
                             }))
                           }
-                          placeholder="e.g. 12.5"
+                          placeholder={tx("e.g. 12.5")}
                         />
                       </div>
                       <div>
@@ -2860,7 +2851,7 @@ function RecordsPageContent() {
                               referenceRangeLow: e.target.value,
                             }))
                           }
-                          placeholder="e.g. 7.0"
+                          placeholder={tx("e.g. 7.0")}
                         />
                       </div>
                       <div>
@@ -2887,7 +2878,7 @@ function RecordsPageContent() {
                               referenceRangeHigh: e.target.value,
                             }))
                           }
-                          placeholder="e.g. 27.0"
+                          placeholder={tx("e.g. 27.0")}
                         />
                       </div>
                     </div>
@@ -2933,8 +2924,8 @@ function RecordsPageContent() {
                   <RecordsErrorPanel
                     message={
                       labResultsError
-                        ? `Unable to load lab results. ${labResultsError.message}`
-                        : "Unable to load lab results. Please retry."
+                        ? tx("Unable to load lab results. {message}", { message: labResultsError.message })
+                        : tx("Unable to load lab results. Please retry.")
                     }
                   />
                 ) : isLoadingLabResults ? (
@@ -3029,7 +3020,7 @@ function RecordsPageContent() {
                                             ? "text-amber-700 dark:text-amber-300"
                                             : "text-emerald-700 dark:text-emerald-300",
                                       )}>
-                                        {lab.resultFlag}
+                                        {txv(lab.resultFlag)}
                                       </span>
                                     ) : null}
                                   </div>
@@ -3042,7 +3033,7 @@ function RecordsPageContent() {
                                     tx("Awaiting values")
                                   )}
                                   {lab.reviewedAt ? (
-                                    <span className="mt-1 block">{tx("Reviewed")}{" "}{formatClinicalDate(lab.reviewedAt, recordsTimeZone)}{lab.reviewedByName ? ` by ${lab.reviewedByName}` : ""}
+                                    <span className="mt-1 block">{tx("Reviewed")}{" "}{formatClinicalDate(lab.reviewedAt, recordsTimeZone)}{lab.reviewedByName ? tx(" by {name}", { name: lab.reviewedByName }) : ""}
                                     </span>
                                   ) : null}
                                   {lab.followUpStatus === "open" ? (
@@ -3284,7 +3275,7 @@ function RecordsPageContent() {
                               durationMinutes: e.target.value,
                             }))
                           }
-                          placeholder="e.g. 45"
+                          placeholder={tx("e.g. 45")}
                         />
                       </div>
                       <div className="sm:col-span-2">
@@ -3360,8 +3351,8 @@ function RecordsPageContent() {
                   <RecordsErrorPanel
                     message={
                       proceduresError
-                        ? `Unable to load procedures. ${proceduresError.message}`
-                        : "Unable to load procedures. Please retry."
+                        ? tx("Unable to load procedures. {message}", { message: proceduresError.message })
+                        : tx("Unable to load procedures. Please retry.")
                     }
                   />
                 ) : isLoadingProcedures ? (

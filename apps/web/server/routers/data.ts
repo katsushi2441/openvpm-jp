@@ -73,6 +73,7 @@ import {
   recordActivationAfterClientCreated,
 } from "@/lib/funnel-events-server";
 import { migrationImportFingerprint } from "@/lib/import/fingerprint";
+import { tx as txUi } from "@/lib/i18n";
 
 const adminProcedure = protectedProcedure.use(requireRole("admin"));
 export { IMPORT_CSV_MAX_BYTES, IMPORT_MAX_ROWS } from "@/lib/import/policy";
@@ -127,13 +128,13 @@ const importRequiredText = (label: string, maxLength: number) =>
   z
     .string()
     .trim()
-    .min(1, `${label} is required.`)
-    .max(maxLength, `${label} must be at most ${maxLength} characters.`);
+    .min(1, txUi("{label} is required.", { label: txUi(label) }))
+    .max(maxLength, txUi("{label} must be at most {maxLength} characters.", { label: txUi(label), maxLength: maxLength }));
 const importOptionalText = (label: string, maxLength: number) =>
   z
     .string()
     .trim()
-    .max(maxLength, `${label} must be at most ${maxLength} characters.`)
+    .max(maxLength, txUi("{label} must be at most {maxLength} characters.", { label: txUi(label), maxLength: maxLength }))
     .optional()
     .transform((value) => value || undefined);
 const importOptionalEmail = z.preprocess(
@@ -190,13 +191,13 @@ const clientImportRecordsInput = z
   .array(clientImportRecordInput)
   .max(
     IMPORT_MAX_ROWS,
-    `Client imports can include at most ${IMPORT_MAX_ROWS} rows.`,
+    txUi("Client imports can include at most {IMPORT_MAX_ROWS} rows.", { IMPORT_MAX_ROWS: IMPORT_MAX_ROWS }),
   );
 const patientImportRecordsInput = z
   .array(patientImportRecordInput)
   .max(
     IMPORT_MAX_ROWS,
-    `Patient imports can include at most ${IMPORT_MAX_ROWS} rows.`,
+    txUi("Patient imports can include at most {IMPORT_MAX_ROWS} rows.", { IMPORT_MAX_ROWS: IMPORT_MAX_ROWS }),
   );
 const clientJsonImportRecordInput = clientImportRecordInput.omit({
   externalClientId: true,
@@ -217,7 +218,7 @@ const importClientsInput = z.object({
     .array(clientJsonImportRecordInput)
     .max(
       IMPORT_MAX_ROWS,
-      `Client imports can include at most ${IMPORT_MAX_ROWS} rows.`,
+      txUi("Client imports can include at most {IMPORT_MAX_ROWS} rows.", { IMPORT_MAX_ROWS: IMPORT_MAX_ROWS }),
     ),
 });
 const importPatientsInput = z.object({
@@ -225,7 +226,7 @@ const importPatientsInput = z.object({
     .array(patientJsonImportRecordInput)
     .max(
       IMPORT_MAX_ROWS,
-      `Patient imports can include at most ${IMPORT_MAX_ROWS} rows.`,
+      txUi("Patient imports can include at most {IMPORT_MAX_ROWS} rows.", { IMPORT_MAX_ROWS: IMPORT_MAX_ROWS }),
     ),
 });
 const vaccinationImportRecordInput = z
@@ -252,7 +253,7 @@ const vaccinationImportRecordsInput = z
   .array(vaccinationImportRecordInput)
   .max(
     IMPORT_MAX_ROWS,
-    `Vaccination imports can include at most ${IMPORT_MAX_ROWS} rows.`,
+    txUi("Vaccination imports can include at most {IMPORT_MAX_ROWS} rows.", { IMPORT_MAX_ROWS: IMPORT_MAX_ROWS }),
   );
 const soapNoteImportRecordInput = z
   .object({
@@ -282,7 +283,7 @@ const soapNoteImportRecordsInput = z
   .array(soapNoteImportRecordInput)
   .max(
     IMPORT_MAX_ROWS,
-    `Medical history imports can include at most ${IMPORT_MAX_ROWS} rows.`,
+    txUi("Medical history imports can include at most {IMPORT_MAX_ROWS} rows.", { IMPORT_MAX_ROWS: IMPORT_MAX_ROWS }),
   );
 const careReminderImportRecordInput = z
   .object({
@@ -307,7 +308,7 @@ const careReminderImportRecordsInput = z
   .array(careReminderImportRecordInput)
   .max(
     IMPORT_MAX_ROWS,
-    `Care reminder imports can include at most ${IMPORT_MAX_ROWS} rows.`,
+    txUi("Care reminder imports can include at most {IMPORT_MAX_ROWS} rows.", { IMPORT_MAX_ROWS: IMPORT_MAX_ROWS }),
   );
 const serviceImportRecordInput = z.object({
   externalServiceId: importRequiredText("External service ID", 160),
@@ -323,7 +324,7 @@ const serviceImportRecordsInput = z
   .array(serviceImportRecordInput)
   .max(
     IMPORT_MAX_ROWS,
-    `Service imports can include at most ${IMPORT_MAX_ROWS} rows.`,
+    txUi("Service imports can include at most {IMPORT_MAX_ROWS} rows.", { IMPORT_MAX_ROWS: IMPORT_MAX_ROWS }),
   );
 const importCsvTextInput = z
   .string()
@@ -2832,13 +2833,13 @@ export const dataRouter = createRouter({
       if (summary.missingSections.length > 0) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: `Backup is missing required sections: ${summary.missingSections.join(", ")}`,
+          message: txUi("Backup is missing required sections: {summary}", { summary: summary.missingSections.join(", ") }),
         });
       }
       if (restoreErrors.length > 0) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: `Backup cannot be restored here: ${restoreErrors.join("; ")}`,
+          message: txUi("Backup cannot be restored here: {restoreErrors}", { restoreErrors: restoreErrors.join("; ") }),
         });
       }
 

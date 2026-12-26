@@ -273,9 +273,7 @@ export function CommandSearch({
                     )}
                     {(patient.clientFirstName || patient.clientLastName) && (
                       <span className="text-muted-foreground">{tx("Owner:")}{" "}
-                        {[patient.clientFirstName, patient.clientLastName]
-                          .filter(Boolean)
-                          .join(" ")}
+                        {personName(patient.clientFirstName, patient.clientLastName)}
                       </span>
                     )}
                   </Command.Item>

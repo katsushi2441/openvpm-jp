@@ -92,7 +92,7 @@ export default function ClientsPage() {
                   key={client.id}
                   type="button"
                   onClick={() => router.push(`/clients/${client.id}`)}
-                  aria-label={`Open client ${fullName}`}
+                  aria-label={tx("Open client {fullName}", { fullName: fullName })}
                   className="min-h-11 w-full min-w-0 overflow-hidden rounded-lg border border-border bg-card p-4 text-left transition-colors hover:bg-muted/30 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                 >
                   <span className="block truncate text-sm font-semibold text-foreground">

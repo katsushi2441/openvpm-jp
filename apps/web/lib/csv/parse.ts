@@ -1,3 +1,4 @@
+import { tx } from "@/lib/i18n";
 /**
  * Minimal, dependency-free RFC-4180-ish CSV parser. Handles quoted fields,
  * embedded commas/newlines, and escaped double-quotes (""). Returns the header
@@ -66,7 +67,7 @@ export function parseCsv(text: string): ParsedCsv {
     return {
       headers: [],
       rows: [],
-      errors: ["CSV has an unterminated quoted field."],
+      errors: [tx("CSV has an unterminated quoted field.")],
     };
   }
   if (field.length > 0 || row.length > 0) {
@@ -85,14 +86,14 @@ export function parseCsv(text: string): ParsedCsv {
   headers.forEach((header, index) => {
     const normalized = normalizeKey(header);
     if (!normalized) {
-      errors.push(`CSV header column ${index + 1} is blank or invalid.`);
+      errors.push(tx("CSV header column {index} is blank or invalid.", { index: index + 1 }));
       return;
     }
 
     const prior = normalizedHeaders.get(normalized);
     if (prior) {
       errors.push(
-        `CSV has duplicate columns after header normalization: "${prior}" and "${header}". Keep only one of them.`,
+        tx("CSV has duplicate columns after header normalization: \"{prior}\" and \"{header}\". Keep only one of them.", { prior: prior, header: header }),
       );
       return;
     }
@@ -105,7 +106,7 @@ export function parseCsv(text: string): ParsedCsv {
     // indicate an unquoted comma, so reject the whole file before mapping.
     if (record.length > headers.length) {
       errors.push(
-        `Row ${index + 1} has ${record.length} columns; expected at most ${headers.length}. Check for an extra or unquoted comma.`,
+        tx("Row {index} has {record} columns; expected at most {headers}. Check for an extra or unquoted comma.", { index: index + 1, record: record.length, headers: headers.length }),
       );
     }
   });

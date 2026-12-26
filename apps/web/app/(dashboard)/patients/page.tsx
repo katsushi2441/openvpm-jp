@@ -15,7 +15,7 @@ import {
   PATIENT_SPECIES_OPTIONS,
   type PatientSpecies,
 } from "@/lib/patients/species";
-import { tx, txv, personName } from "@/lib/i18n";
+import { tx, txv, personName, txc } from "@/lib/i18n";
 
 const speciesEmoji: Record<string, string> = PATIENT_SPECIES_EMOJI;
 
@@ -38,10 +38,10 @@ function canManagePatientsRole(role?: string | null): boolean {
 function formatSex(sex: string | null): string {
   if (!sex) return "\u2014";
   const labels: Record<string, string> = {
-    male: "M",
-    female: "F",
-    male_neutered: "MN",
-    female_spayed: "FS",
+    male: txc("M", "sex"),
+    female: txc("F", "sex"),
+    male_neutered: txc("MN", "sex"),
+    female_spayed: txc("FS", "sex"),
   };
   return labels[sex] ?? sex;
 }
@@ -133,14 +133,14 @@ export default function PatientsPage() {
               const ownerName =
                 patient.clientFirstName && patient.clientLastName
                   ? `${personName(patient.clientFirstName, patient.clientLastName)}`
-                  : "Owner not listed";
+                  : tx("Owner not listed");
 
               return (
                 <button
                   key={patient.id}
                   type="button"
                   onClick={() => router.push(`/patients/${patient.id}`)}
-                  aria-label={`Open patient ${patient.name}`}
+                  aria-label={tx("Open patient {name}", { name: patient.name })}
                   className="min-h-11 w-full min-w-0 overflow-hidden rounded-lg border border-border bg-card p-4 text-left transition-colors hover:bg-muted/30 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                 >
                   <span className="flex min-w-0 items-start justify-between gap-3">

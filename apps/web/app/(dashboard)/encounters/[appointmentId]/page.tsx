@@ -84,7 +84,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { EmptyState } from "@/components/common/empty-state";
 import type { AppRouter } from "@/server/routers/_app";
-import { tx, uiLocale, txv, personName } from "@/lib/i18n";
+import { tx, uiLocale, txv, personName, txc, doctorLabel } from "@/lib/i18n";
 import { pt } from "@/lib/pdf-text";
 import { withBasePath } from "@/lib/base-path";
 
@@ -136,10 +136,10 @@ type ClinicalDraftFields = {
 
 function providerDisplayName(name: string | null): string {
   const normalized = name?.trim();
-  if (!normalized) return "Unassigned provider";
+  if (!normalized) return tx("Unassigned provider");
   return /^(dr\.?|doctor)\s/i.test(normalized)
     ? normalized
-    : `Dr. ${normalized}`;
+    : doctorLabel(normalized);
 }
 
 function chargeItemsFingerprint(items: ChargeItem[]): string {
@@ -174,13 +174,13 @@ function clinicalDraftFingerprint(fields: ClinicalDraftFields): string {
 }
 
 const APPOINTMENT_STATUS_LABELS: Record<string, string> = {
-  scheduled: "Scheduled",
-  confirmed: "Confirmed",
-  checked_in: "Checked in",
-  in_exam: "In exam",
-  checked_out: "Checked out",
-  no_show: "No show",
-  cancelled: "Cancelled",
+  scheduled: tx("Scheduled"),
+  confirmed: tx("Confirmed"),
+  checked_in: tx("Checked in"),
+  in_exam: tx("In exam"),
+  checked_out: tx("Checked out"),
+  no_show: tx("No show"),
+  cancelled: tx("Cancelled"),
 };
 
 function canManageVisit(role?: string | null): boolean {
@@ -269,7 +269,7 @@ function PatientAssignmentPanel({
           <p className="font-medium">{tx("Attach a patient before clinical care")}</p>
           <p className="mt-1 text-sm">
             {clientName
-              ? "Choose a patient belonging to " + clientName + "."
+              ? tx("Choose a patient belonging to {name}.", { name: clientName })
               : tx("Choose the patient and OpenVPM will attach the matching client.")}{" "}{tx("The exam cannot start until both records are active and matched.")}</p>
         </div>
       </div>
@@ -280,14 +280,15 @@ function PatientAssignmentPanel({
             <div>
               <p className="font-medium">{selectedPatient.name}</p>
               <p className="text-xs text-muted-foreground">
-                {[selectedPatient.species, selectedPatient.breed]
+                {[txv(selectedPatient.species), selectedPatient.breed]
                   .filter(Boolean)
                   .join(" · ") || tx("Patient details unavailable")}
                 {selectedPatient.clientFirstName
                   ? " · " +
-                    selectedPatient.clientFirstName +
-                    " " +
-                    (selectedPatient.clientLastName ?? "")
+                    personName(
+                      selectedPatient.clientFirstName,
+                      selectedPatient.clientLastName,
+                    )
                   : ""}
               </p>
             </div>
@@ -348,7 +349,7 @@ function PatientAssignmentPanel({
                   <span>
                     <span className="font-medium">{patient.name}</span>
                     <span className="ml-2 text-xs text-muted-foreground">
-                      {[patient.species, patient.breed]
+                      {[txv(patient.species), patient.breed]
                         .filter(Boolean)
                         .join(" · ")}
                     </span>
@@ -690,7 +691,7 @@ export default function EncounterWorkspacePage() {
                       <div>
                         <p className="font-medium">{patient?.name}</p>
                         <p className="text-sm capitalize text-muted-foreground">
-                          {[patient?.species, patient?.breed]
+                          {[txv(patient?.species), patient?.breed]
                             .filter(Boolean)
                             .join(" · ") || tx("Patient details unavailable")}
                         </p>
@@ -715,7 +716,7 @@ export default function EncounterWorkspacePage() {
                                 {allergy.allergen}
                               </span>
                               <span className="text-xs font-semibold uppercase tracking-wide text-destructive">
-                                {allergy.severity}
+                                {txv(allergy.severity)}
                               </span>
                             </div>
                             <p className="mt-1 text-xs text-foreground">{tx("Reaction:")}{" "}{allergy.reaction || tx("Not documented")}
@@ -881,7 +882,7 @@ export default function EncounterWorkspacePage() {
               appointmentId={appointment.id}
               clientId={appointment.clientId}
               patientId={appointment.patientId}
-              patientName={appointment.patientName ?? "Patient"}
+              patientName={appointment.patientName ?? tx("Patient")}
             />
           ) : null}
 
@@ -1024,19 +1025,19 @@ function VisitCompletionGuide({
                 : null;
   const actionLabel =
     action.target === "patient"
-      ? "Attach patient"
+      ? tx("Attach patient")
       : action.target === "soap"
-        ? "Write SOAP note"
+        ? tx("Write SOAP note")
         : action.target === "charge_capture"
-          ? "Capture charges"
+          ? tx("Capture charges")
           : action.target === "reconciliation"
-            ? "Reconcile work"
+            ? tx("Reconcile work")
             : action.target === "closeout"
               ? handoffComplete
-                ? "Complete checkout"
-                : "Finish owner handoff"
+                ? tx("Complete checkout")
+                : tx("Finish owner handoff")
               : action.target === "complete"
-                ? "Back to schedule"
+                ? tx("Back to schedule")
                 : null;
 
   return (
@@ -1469,7 +1470,7 @@ function VisitCloseout({
           toast.error(
             error instanceof Error
               ? error.message
-              : "Clinical closeout draft could not be saved",
+              : tx("Clinical closeout draft could not be saved"),
           );
         }
         return null;
@@ -1532,7 +1533,7 @@ function VisitCloseout({
 
   useUnsavedChangesGuard(
     closeoutNeedsLeaveGuard(),
-    "This closeout has changes that are not saved on the server. Leave and lose those changes?",
+    tx("This closeout has changes that are not saved on the server. Leave and lose those changes?"),
   );
 
   async function finalizeClinicalHandoff() {
@@ -1597,7 +1598,7 @@ function VisitCloseout({
       toast.error(
         error instanceof Error
           ? error.message
-          : "The server closeout could not be loaded",
+          : tx("The server closeout could not be loaded"),
       );
     }
   }
@@ -1622,7 +1623,7 @@ function VisitCloseout({
       toast.error(
         error instanceof Error
           ? error.message
-          : "The local closeout could not replace the server draft",
+          : tx("The local closeout could not replace the server draft"),
       );
     }
   }
@@ -1640,7 +1641,7 @@ function VisitCloseout({
             timeZone: data.practice.timezone ?? undefined,
           })
         : closeout?.followUpDisposition === "needed" && closeout.followUpDueDate
-          ? pt("Needed by {date}", {
+          ? pt(tx("Needed by {date}"), {
               date: formatClinicDate(closeout.followUpDueDate),
             })
           : undefined;
@@ -1648,7 +1649,7 @@ function VisitCloseout({
         ? splitOwnerInstructions(closeout.dischargeInstructions)
         : closeout?.noInstructionsReason
           ? [
-              pt("No additional home-care instructions: {reason}", {
+              pt(tx("No additional home-care instructions: {reason}"), {
                 reason: closeout.noInstructionsReason,
               }),
             ]
@@ -1701,7 +1702,7 @@ function VisitCloseout({
           })
         : amendment.followUpDisposition === "needed" &&
             amendment.followUpDueDate
-          ? pt("Needed by {date}", {
+          ? pt(tx("Needed by {date}"), {
               date: formatClinicDate(amendment.followUpDueDate),
             })
           : undefined;
@@ -1709,7 +1710,7 @@ function VisitCloseout({
         ? splitOwnerInstructions(amendment.dischargeInstructions)
         : amendment.noInstructionsReason
           ? [
-              pt("No additional home-care instructions: {reason}", {
+              pt(tx("No additional home-care instructions: {reason}"), {
                 reason: amendment.noInstructionsReason,
               }),
             ]
@@ -1739,7 +1740,7 @@ function VisitCloseout({
       }).save(
         `discharge_${(appointment.patientName ?? "patient").replace(/\s+/g, "_")}_revision_${amendment.priorRevision}.pdf`,
       );
-      toast.success(`Discharge revision ${amendment.priorRevision} downloaded`);
+      toast.success(tx("Discharge revision {priorRevision} downloaded", { priorRevision: amendment.priorRevision }));
     } catch {
       toast.error(tx("Prior discharge instructions could not be generated"));
     }
@@ -1772,37 +1773,37 @@ function VisitCloseout({
     : !signedClinical
       ? [
           appointment.status !== "in_exam" && !amendingClinical
-            ? "Start the exam"
+            ? tx("Start the exam")
             : null,
           data.soapDraft
-            ? "Finalize or discard the SOAP draft"
+            ? tx("Finalize or discard the SOAP draft")
             : data.linkedSoapCount === 0 && !documentationExceptionReason.trim()
-              ? "Link SOAP documentation or record an exception"
+              ? tx("Link SOAP documentation or record an exception")
               : null,
           !dischargeInstructions.trim() && !noInstructionsReason.trim()
-            ? "Prepare owner home-care instructions"
+            ? tx("Prepare owner home-care instructions")
             : null,
           !prescriptionDisposition
-            ? "Confirm prescription disposition"
+            ? tx("Confirm prescription disposition")
             : data.activeMedications.length > 0 &&
                 prescriptionDisposition !== "prescribed"
-              ? "Include linked prescriptions in the handoff"
+              ? tx("Include linked prescriptions in the handoff")
               : data.activeMedications.length === 0 &&
                   prescriptionDisposition !== "not_needed"
-                ? "Confirm that no prescription is needed"
+                ? tx("Confirm that no prescription is needed")
                 : null,
           !followUpDisposition
-            ? "Confirm follow-up disposition"
+            ? tx("Confirm follow-up disposition")
             : followUpDisposition === "scheduled" && !followUpAppointmentId
-              ? "Choose the scheduled follow-up"
+              ? tx("Choose the scheduled follow-up")
               : followUpDisposition === "needed" &&
                   (!followUpDueDate || !followUpAssignedTo)
-                ? "Set a due date and accountable follow-up owner"
+                ? tx("Set a due date and accountable follow-up owner")
                 : null,
         ].filter((action): action is string => Boolean(action))
       : [
-          !chargeDisposition ? "Resolve billing disposition" : null,
-          !handoffMethod ? "Record the owner handoff method" : null,
+          !chargeDisposition ? tx("Resolve billing disposition") : null,
+          !handoffMethod ? tx("Record the owner handoff method") : null,
         ].filter((action): action is string => Boolean(action));
 
   if (compact && !compactExpanded) {
@@ -1901,30 +1902,30 @@ function VisitCloseout({
             label={tx("Clinical note")}
             value={
               data.soapDraft
-                ? `Draft in progress · revision ${data.soapDraft.revision}`
+                ? tx("Draft in progress · revision {revision}", { revision: data.soapDraft.revision })
                 : data.linkedSoapCount > 0
-                  ? `${data.linkedSoapCount} linked SOAP note${data.linkedSoapCount === 1 ? "" : tx("s")}`
+                  ? tx("{linkedSoapCount} linked SOAP note{data}", { linkedSoapCount: data.linkedSoapCount, data: data.linkedSoapCount === 1 ? "" : tx("s") })
                   : closeout?.documentationExceptionReason
-                    ? "Documented exception"
+                    ? tx("Documented exception")
                     : data.missingSoapReplacement
-                      ? "Replacement or exception needed"
-                      : "Missing"
+                      ? tx("Replacement or exception needed")
+                      : tx("Missing")
             }
           />
           <ReadinessTile
             label={tx("Visit medications")}
             value={
               data.activeMedications.length > 0
-                ? `${data.activeMedications.length} active linked prescription${data.activeMedications.length === 1 ? "" : tx("s")}`
-                : "None linked"
+                ? tx("{activeMedications} active linked prescription{data}", { activeMedications: data.activeMedications.length, data: data.activeMedications.length === 1 ? "" : tx("s") })
+                : tx("None linked")
             }
           />
           <ReadinessTile
             label={tx("Billing")}
             value={
               activeInvoice
-                ? `${activeInvoice.status} · ${activeInvoice.itemCount} line${activeInvoice.itemCount === 1 ? "" : tx("s")}`
-                : "No active invoice"
+                ? tx("{status} · {itemCount} line{activeInvoice}", { status: txv(activeInvoice.status), itemCount: activeInvoice.itemCount, activeInvoice: activeInvoice.itemCount === 1 ? "" : tx("s") })
+                : tx("No active invoice")
             }
           />
         </div>
@@ -2001,7 +2002,7 @@ function VisitCloseout({
                 <h3 className="font-medium">{tx("1. Clinical handoff finalized")}</h3>
                 <p className="text-sm text-muted-foreground">
                   {closeout?.medicationSnapshot.length ?? 0}{" "}{tx("visit medication")}{closeout?.medicationSnapshot.length === 1 ? "" : tx("s")} ·{" "}
-                  {closeout?.followUpDisposition?.replace("_", " ")}
+                  {txv(closeout?.followUpDisposition?.replace("_", " "))}
                 </p>
               </div>
               <Button variant="outline" size="sm" onClick={downloadDischarge}>
@@ -2025,13 +2026,13 @@ function VisitCloseout({
                 <dd className="mt-1">
                   {closeout?.followUpDisposition === "scheduled" &&
                   closeout.followUpScheduledAt
-                    ? `Scheduled ${formatAppointmentTime(
+                    ? tx("Scheduled {formatAppointmentTime}", { formatAppointmentTime: formatAppointmentTime(
                         closeout.followUpScheduledAt,
                         data.practice.timezone,
-                      )}`
+                      ) })
                     : closeout?.followUpDisposition === "needed" &&
                         closeout.followUpDueDate
-                      ? `Needed by ${formatClinicDate(closeout.followUpDueDate)} · Assigned to ${closeout.followUpAssigneeName ?? "clinic team"}`
+                      ? tx("Needed by {formatClinicDate} · Assigned to {closeout}", { formatClinicDate: formatClinicDate(closeout.followUpDueDate), closeout: closeout.followUpAssigneeName ?? tx("clinic team") })
                       : tx("No follow-up needed")}
                 </dd>
               </div>
@@ -2055,7 +2056,7 @@ function VisitCloseout({
                       <p className="text-muted-foreground">
                         {medication.dosage} · {medication.frequency}
                         {medication.quantity
-                          ? ` · Quantity ${medication.quantity}`
+                          ? tx(" · Quantity {quantity}", { quantity: medication.quantity })
                           : ""}
                       </p>
                       {medication.instructions ? (
@@ -2124,7 +2125,7 @@ function VisitCloseout({
                       </p>
                       <p className="whitespace-pre-wrap">
                         {amendment.dischargeInstructions ||
-                          `No additional instructions: ${amendment.noInstructionsReason}`}
+                          tx("No additional instructions: {noInstructionsReason}", { noInstructionsReason: amendment.noInstructionsReason })}
                       </p>
                       {amendment.diagnosisSummary ? (
                         <p className="whitespace-pre-wrap">
@@ -2154,7 +2155,7 @@ function VisitCloseout({
                             )
                           : amendment.followUpDisposition === "needed" &&
                               amendment.followUpDueDate
-                            ? `Needed by ${formatClinicDate(amendment.followUpDueDate)} · Assigned to ${amendment.followUpAssigneeName ?? "clinic team"}`
+                            ? tx("Needed by {formatClinicDate} · Assigned to {amendment}", { formatClinicDate: formatClinicDate(amendment.followUpDueDate), amendment: amendment.followUpAssigneeName ?? tx("clinic team") })
                             : tx("None needed")}
                         {amendment.followUpNotes
                           ? ` · ${amendment.followUpNotes}`
@@ -2298,7 +2299,7 @@ function VisitCloseout({
         {isCompleted ? (
           <div className="rounded-md border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm">
             <p className="font-medium">{tx("Visit completed with a durable closeout.")}</p>
-            <p className="mt-1 text-muted-foreground">{tx("Billing:")}{" "}{closeout?.chargeDisposition?.replace("_", " ")}{" "}{tx("· Owner handoff:")}{" "}{closeout?.handoffMethod}
+            <p className="mt-1 text-muted-foreground">{tx("Billing:")}{" "}{txv(closeout?.chargeDisposition?.replace("_", " "))}{" "}{tx("· Owner handoff:")}{" "}{txv(closeout?.handoffMethod)}
             </p>
           </div>
         ) : null}
@@ -2385,32 +2386,32 @@ type ClinicalCloseoutFormProps = {
 function ClinicalCloseoutForm(props: ClinicalCloseoutFormProps) {
   const finalizationIssues = [
     props.soapDraft
-      ? "Finalize or discard the SOAP draft before signing clinical closeout."
+      ? tx("Finalize or discard the SOAP draft before signing clinical closeout.")
       : null,
     !props.dischargeInstructions.trim() && !props.noInstructionsReason.trim()
-      ? "Enter home-care instructions or a clinical reason why none are needed."
+      ? tx("Enter home-care instructions or a clinical reason why none are needed.")
       : null,
     !props.prescriptionDisposition
-      ? "Confirm the prescription disposition."
+      ? tx("Confirm the prescription disposition.")
       : props.linkedMedicationCount > 0 &&
           props.prescriptionDisposition !== "prescribed"
-        ? "Linked visit prescriptions must be included in the handoff."
+        ? tx("Linked visit prescriptions must be included in the handoff.")
         : props.linkedMedicationCount === 0 &&
             props.prescriptionDisposition !== "not_needed"
-          ? "No active visit prescription is linked."
+          ? tx("No active visit prescription is linked.")
           : null,
     !props.followUpDisposition
-      ? "Choose a follow-up disposition."
+      ? tx("Choose a follow-up disposition.")
       : props.followUpDisposition === "scheduled" &&
           !props.followUpAppointmentId
-        ? "Choose the scheduled follow-up appointment."
+        ? tx("Choose the scheduled follow-up appointment.")
         : props.followUpDisposition === "needed" && !props.followUpDueDate
-          ? "Set the date by which follow-up is needed."
+          ? tx("Set the date by which follow-up is needed.")
           : props.followUpDisposition === "needed" && !props.followUpAssignedTo
-            ? "Assign a staff member to own the follow-up."
+            ? tx("Assign a staff member to own the follow-up.")
             : null,
     props.linkedSoapCount === 0 && !props.documentationExceptionReason.trim()
-      ? "Link a SOAP note or document why one is not required."
+      ? tx("Link a SOAP note or document why one is not required.")
       : null,
   ].filter((issue): issue is string => Boolean(issue));
   const canFinalizeNow =
@@ -2420,25 +2421,23 @@ function ClinicalCloseoutForm(props: ClinicalCloseoutFormProps) {
     finalizationIssues.length === 0 &&
     !props.isSaving;
   const saveStatus = !props.isOnline
-    ? "Offline — changes are only on this device until you reconnect."
+    ? tx("Offline — changes are only on this device until you reconnect.")
     : props.saveState === "saving"
-      ? "Saving closeout draft to the server..."
+      ? tx("Saving closeout draft to the server...")
       : props.saveState === "saved"
-        ? `Saved to the server${
-            props.lastSavedAt
-              ? ` at ${props.lastSavedAt.toLocaleTimeString([], {
+        ? tx("Saved to the server{props}.", { props: props.lastSavedAt
+              ? tx(" at {time}", { time: props.lastSavedAt.toLocaleTimeString(uiLocale(), {
                   hour: "numeric",
                   minute: "2-digit",
-                })}`
-              : ""
-          }.`
+                }) })
+              : "" })
         : props.saveState === "error"
-          ? "Draft save failed. Your changes remain on this device; retry before leaving."
+          ? tx("Draft save failed. Your changes remain on this device; retry before leaving.")
           : props.saveState === "conflict"
-            ? "Another session changed this closeout. Your local version remains visible."
+            ? tx("Another session changed this closeout. Your local version remains visible.")
             : props.saveState === "unsaved"
-              ? "Changes have not reached the server yet."
-              : "Server draft recovery is ready.";
+              ? tx("Changes have not reached the server yet.")
+              : tx("Server draft recovery is ready.");
   const diagnosisField = (
     <div>
       <label className="text-sm font-medium" htmlFor="closeout-diagnosis">{tx("Diagnosis or visit summary")}{" "}
@@ -2867,16 +2866,16 @@ function FollowUpResolutionPanel({
       </div>
       {resolvedAt && resolution ? (
         <div className="rounded-md border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm">
-          <p className="font-medium">{tx("Resolved as")}{" "}{resolution.replace("_", " ")}
+          <p className="font-medium">{tx("Resolved as")}{" "}{txv(resolution.replace("_", " "))}
           </p>
           <p className="mt-1 text-muted-foreground">
             {resolverName ?? tx("Clinic staff")} ·{" "}
             {formatAppointmentTime(resolvedAt, timeZone)}
             {resolutionScheduledAt
-              ? ` · Scheduled ${formatAppointmentTime(
+              ? tx(" · Scheduled {formatAppointmentTime}", { formatAppointmentTime: formatAppointmentTime(
                   resolutionScheduledAt,
                   timeZone,
-                )}`
+                ) })
               : ""}
           </p>
           {resolutionNotes ? (
@@ -3068,9 +3067,7 @@ function OperationalCloseoutForm({
             <option value="no_charge" disabled={!noChargeReady}>
               {zeroDollarInvoiceReady
                 ? tx("No charge — $0 invoice")
-                : `No charge for this visit${
-                    noChargeReady ? "" : " — invoice has a balance"
-                  }`}
+                : tx("No charge for this visit{noChargeReady}", { noChargeReady: noChargeReady ? "" : tx(" — invoice has a balance") })}
             </option>
           </select>
         </div>
@@ -3122,7 +3119,7 @@ function OperationalCloseoutForm({
       {activeInvoice ? (
         <div className="rounded-md border border-border bg-muted/20 p-3 text-sm">{tx("Invoice is")}{" "}<strong>{txv(activeInvoice.status)}</strong>{tx(", has")}{" "}
           {activeInvoice.itemCount}{" "}{tx("line")}{activeInvoice.itemCount === 1 ? "" : tx("s")}{tx(", and a balance of")}{" "}
-          {formatCurrency(activeInvoice.balanceDueCents / 100)}.{" "}
+          {formatCurrency(activeInvoice.balanceDueCents / 100)}{txc(".", "sentence")}{" "}
           {paidReady
             ? tx("Ready for paid checkout. ")
             : zeroDollarInvoiceReady
@@ -3338,14 +3335,14 @@ function VisitWorkReconciliation({
                 <div
                   key={item.id}
                   role="group"
-                  aria-label={`Performed work ${item.sourceLabel}`}
+                  aria-label={tx("Performed work {sourceLabel}", { sourceLabel: item.sourceLabel })}
                   className="rounded-md border border-border p-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <p className="font-medium">{item.sourceLabel}</p>
                       <p className="text-xs capitalize text-muted-foreground">
-                        {item.sourceType}
+                        {txv(item.sourceType)}
                       </p>
                     </div>
                     <Badge
@@ -3355,7 +3352,7 @@ function VisitWorkReconciliation({
                     >
                       {staleCharge
                         ? tx("charge removed")
-                        : item.status.replace("_", " ")}
+                        : txv(item.status.replace("_", " "))}
                     </Badge>
                   </div>
 
@@ -3363,7 +3360,7 @@ function VisitWorkReconciliation({
                     <div className="mt-4 flex flex-col gap-3">
                       <p className="text-xs text-muted-foreground">
                         {suggestedCatalog
-                          ? `Suggested catalog match: ${suggestedCatalog}. Add and save it in Charge capture, then link the saved invoice line here.`
+                          ? tx("Suggested catalog match: {suggestedCatalog}. Add and save it in Charge capture, then link the saved invoice line here.", { suggestedCatalog: suggestedCatalog })
                           : tx("Add and save the appropriate service or product in Charge capture, then link the saved invoice line here. OpenVPM never bills a suggestion automatically.")}
                       </p>
                       {unresolved && canManage ? (
@@ -3371,7 +3368,7 @@ function VisitWorkReconciliation({
                           <div className="flex flex-col gap-2 sm:flex-row">
                             <select
                               className="h-10 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm"
-                              aria-label={`Invoice charge for ${item.sourceLabel}`}
+                              aria-label={tx("Invoice charge for {sourceLabel}", { sourceLabel: item.sourceLabel })}
                               value={selectedCharge}
                               disabled={resolve.isPending || reopen.isPending}
                               onChange={(event) =>
@@ -3432,10 +3429,10 @@ function VisitWorkReconciliation({
                   ) : (
                     <p className="mt-2 text-xs text-muted-foreground">
                       {item.status === "charged"
-                        ? `Linked charge: ${item.invoiceItemDescription}`
+                        ? tx("Linked charge: {invoiceItemDescription}", { invoiceItemDescription: item.invoiceItemDescription })
                         : item.status === "no_charge"
-                          ? `No-charge reason: ${item.noChargeReason}`
-                          : `Void/correction reason: ${item.voidReason}`}
+                          ? tx("No-charge reason: {noChargeReason}", { noChargeReason: item.noChargeReason })
+                          : tx("Void/correction reason: {voidReason}", { voidReason: item.voidReason })}
                       {item.resolvedByName ? ` · ${item.resolvedByName}` : ""}
                     </p>
                   )}
@@ -3446,7 +3443,7 @@ function VisitWorkReconciliation({
                         value={reason}
                         maxLength={500}
                         placeholder={tx("Why does this reconciliation need correction?")}
-                        aria-label={`Correction reason for ${item.sourceLabel}`}
+                        aria-label={tx("Correction reason for {sourceLabel}", { sourceLabel: item.sourceLabel })}
                         disabled={resolve.isPending || reopen.isPending}
                         onChange={(event) =>
                           setReasons((current) => ({
@@ -3600,7 +3597,7 @@ function ChargeCapture({
       itemType: "service" as const,
       name: service.name,
       code: service.code,
-      category: ["Service", service.category].filter(Boolean).join(" · "),
+      category: [tx("Service"), service.category].filter(Boolean).join(" · "),
       defaultPrice: service.defaultPrice,
       taxable: service.taxable,
       inventoryTracked: null as boolean | null,
@@ -3640,7 +3637,7 @@ function ChargeCapture({
         itemId: prescription.productId!,
         itemType: "product" as const,
         name: prescription.dispenseChargeDescription!,
-        category: "Visit prescription · inventory already dispensed",
+        category: tx("Visit prescription · inventory already dispensed"),
         defaultPrice: prescription.productUnitPrice!,
         taxable: prescription.productTaxable ?? true,
         inventoryTracked: true as boolean | null,
@@ -3660,8 +3657,8 @@ function ChargeCapture({
         itemType: "product" as const,
         name: product.name,
         category: product.inventoryTracked
-          ? `Product · ${product.stockQuantity} in stock`
-          : "Product · stock not tracked",
+          ? tx("Product · {stockQuantity} in stock", { stockQuantity: product.stockQuantity })
+          : tx("Product · stock not tracked"),
         defaultPrice: product.unitPrice,
         taxable: product.taxable,
         inventoryTracked: product.inventoryTracked,
@@ -3774,7 +3771,7 @@ function ChargeCapture({
     chargeItemsFingerprint(items) !== lastSavedItemsFingerprintRef.current;
   useUnsavedChangesGuard(
     hasUnsavedCharges,
-    "Visit charges have not been saved on the server. Leave and lose these changes?",
+    tx("Visit charges have not been saved on the server. Leave and lose these changes?"),
   );
 
   function addCatalogItem(
@@ -3925,7 +3922,7 @@ function ChargeCapture({
                       size="sm"
                       variant="outline"
                       className="h-auto justify-between gap-3 whitespace-normal py-2 text-left"
-                      aria-label={`Add visit charge ${entry.name}`}
+                      aria-label={tx("Add visit charge {name}", { name: entry.name })}
                       disabled={
                         isSaving || items.length >= BILLING_INVOICE_MAX_ITEMS
                       }
@@ -4029,7 +4026,7 @@ function ChargeCapture({
                         {item.description}
                       </p>
                       <p className="text-xs capitalize text-muted-foreground">
-                        {item.itemType} ·{" "}
+                        {txv(item.itemType)} ·{" "}
                         {item.taxable ? tx("Taxable") : tx("Not taxable")}
                       </p>
                     </div>
@@ -4040,7 +4037,7 @@ function ChargeCapture({
                           step="0.001"
                           max={10000}
                           value={item.quantity}
-                          aria-label={`${item.description} quantity`}
+                          aria-label={tx("{item} quantity", { item: item.description })}
                           className="w-20 text-foreground"
                           disabled={isSaving}
                           onChange={(event) =>
@@ -4062,7 +4059,7 @@ function ChargeCapture({
                           min={0}
                           step="0.01"
                           value={item.unitPrice}
-                          aria-label={`${item.description} unit price`}
+                          aria-label={tx("{description} unit price", { description: item.description })}
                           className="w-28 text-foreground"
                           disabled={isSaving}
                           onChange={(event) =>
@@ -4088,7 +4085,7 @@ function ChargeCapture({
                         variant="ghost"
                         size="icon"
                         className="self-end"
-                        aria-label={`Remove ${item.description}`}
+                        aria-label={tx("Remove {description}", { description: item.description })}
                         disabled={isSaving}
                         onClick={() =>
                           setItems((current) =>

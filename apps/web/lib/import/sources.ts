@@ -116,7 +116,7 @@ export const MIGRATION_STEPS: readonly MigrationStep[] = [
       tx("clientEmail or client ID, name, species. Patient ID is recommended. Optional: breed, sex, dob, color, microchipNumber"),
     placeholder:
       tx("clientId,clientEmail,patientId,name,species,breed,sex,dob,color,microchipNumber"),
-    unmatchedLabel: "Missing owners",
+    unmatchedLabel: tx("Missing owners"),
   },
   {
     mode: "vaccinations",
@@ -126,7 +126,7 @@ export const MIGRATION_STEPS: readonly MigrationStep[] = [
       tx("patient ID, or an owner reference plus patientName; vaccineName and dateGiven. Optional: nextDueDate, lotNumber, manufacturer"),
     placeholder:
       tx("patientId,clientId,clientEmail,patientName,vaccineName,dateGiven,nextDueDate,lotNumber,manufacturer"),
-    unmatchedLabel: "Missing pets",
+    unmatchedLabel: tx("Missing pets"),
   },
   {
     mode: "soapNotes",
@@ -136,6 +136,6 @@ export const MIGRATION_STEPS: readonly MigrationStep[] = [
       tx("patient ID, or an owner reference plus patientName; date, and either subjective, objective, assessment, plan or a single notes column"),
     placeholder:
       tx("patientId,clientId,clientEmail,patientName,date,subjective,objective,assessment,plan"),
-    unmatchedLabel: "Missing pets",
+    unmatchedLabel: tx("Missing pets"),
   },
 ];

@@ -1,4 +1,5 @@
 import { isSafeCheckoutRedirectUrl } from "@/lib/checkout-redirect";
+import { tx } from "@/lib/i18n";
 
 export type PortalPaymentStatus = "success" | "cancelled";
 
@@ -8,9 +9,9 @@ export interface PortalPaymentBanner {
 }
 
 const paymentSuccessMessage =
-  "Payment received. Your invoice list will update once the payment is processed.";
+  tx("Payment received. Your invoice list will update once the payment is processed.");
 const selectedInvoicePaymentSuccessMessage =
-  "Payment received for the selected invoice. The balance will update once processing finishes.";
+  tx("Payment received for the selected invoice. The balance will update once processing finishes.");
 
 export function buildPortalPaymentReturnUrl(input: {
   origin: string;
@@ -50,7 +51,7 @@ export function portalPaymentBanner(
   if (status === "cancelled") {
     return {
       kind: "info",
-      message: "Payment was canceled. No charge was made.",
+      message: tx("Payment was canceled. No charge was made."),
     };
   }
   return null;

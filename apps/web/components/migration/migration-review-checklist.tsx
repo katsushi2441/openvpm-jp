@@ -13,28 +13,28 @@ const STORAGE_KEY = "openvpm:migration-review:v1";
 const reviewSteps = [
   {
     id: "totals",
-    title: "Confirm the high-level totals",
-    detail: "Check that the client, patient, reminder, service, and product counts look plausible.",
+    title: tx("Confirm the high-level totals"),
+    detail: tx("Check that the client, patient, reminder, service, and product counts look plausible."),
   },
   {
     id: "known-records",
-    title: "Find a few familiar clients and patients",
-    detail: "Use search and open several records you know well. Confirm identity and relationships before clinical use.",
+    title: tx("Find a few familiar clients and patients"),
+    detail: tx("Use search and open several records you know well. Confirm identity and relationships before clinical use."),
   },
   {
     id: "care-history",
-    title: "Review care history",
-    detail: "Sample prior appointments, prescriptions, fills, lab reports, and reminders across different years.",
+    title: tx("Review care history"),
+    detail: tx("Sample prior appointments, prescriptions, fills, lab reports, and reminders across different years."),
   },
   {
     id: "business-history",
-    title: "Review business history",
-    detail: "Sample historical documents and financial records. These are reference history, not live receivables.",
+    title: tx("Review business history"),
+    detail: tx("Sample historical documents and financial records. These are reference history, not live receivables."),
   },
   {
     id: "exceptions",
-    title: "Sample items marked Needs review",
-    detail: "Check a few familiar examples. OpenVPM remains responsible for the bulk reconciliation queue.",
+    title: tx("Sample items marked Needs review"),
+    detail: tx("Check a few familiar examples. OpenVPM remains responsible for the bulk reconciliation queue."),
   },
 ] as const;
 
@@ -87,7 +87,7 @@ export function MigrationReviewChecklist() {
   async function copyIssueTemplate() {
     try {
       await navigator.clipboard.writeText(
-        "Migration review issue\nCategory: \nOpenVPM record reference: \nWhat I expected: \nWhat I observed: \n\nDo not include names, contact details, medical details, or source-system identifiers.",
+        tx("Migration review issue\nCategory: \nOpenVPM record reference: \nWhat I expected: \nWhat I observed: \n\nDo not include names, contact details, medical details, or source-system identifiers."),
       );
       setCopyState("copied");
     } catch {

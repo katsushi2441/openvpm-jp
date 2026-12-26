@@ -15,7 +15,7 @@ import {
 import { tx, txv } from "@/lib/i18n";
 
 const EXPIRED_MESSAGE =
-  "This link has expired. Ask the front desk for a new code.";
+  tx("This link has expired. Ask the front desk for a new code.");
 
 type ConsentView =
   | {
@@ -196,7 +196,7 @@ export function SignClient({ token }: { token: string }) {
         if (!res.ok) {
           setState({
             kind: "error",
-            message: "Something went wrong. Please try again.",
+            message: tx("Something went wrong. Please try again."),
           });
           return;
         }
@@ -207,7 +207,7 @@ export function SignClient({ token }: { token: string }) {
         if (!cancelled) {
           setState({
             kind: "error",
-            message: "Something went wrong. Please try again.",
+            message: tx("Something went wrong. Please try again."),
           });
         }
       });
@@ -232,7 +232,7 @@ export function SignClient({ token }: { token: string }) {
       }
       if (res.status === 429) {
         setSubmitError(
-          "Too many tries right now. Wait a minute and try again.",
+          tx("Too many tries right now. Wait a minute and try again."),
         );
         return;
       }
@@ -240,7 +240,7 @@ export function SignClient({ token }: { token: string }) {
         const data = (await res.json().catch(() => null)) as {
           error?: string;
         } | null;
-        setSubmitError(data?.error ?? "Signing failed. Please try again.");
+        setSubmitError(data?.error ?? tx("Signing failed. Please try again."));
         return;
       }
       const data = (await res.json().catch(() => null)) as {
@@ -254,7 +254,7 @@ export function SignClient({ token }: { token: string }) {
       });
     } catch {
       setSubmitError(
-        "Signing failed. Please check your connection and try again.",
+        tx("Signing failed. Please check your connection and try again."),
       );
     } finally {
       setSubmitting(false);
@@ -293,8 +293,8 @@ export function SignClient({ token }: { token: string }) {
       if (!response.ok) {
         setDownloadError(
           response.status === 429
-            ? "Too many download attempts. Wait a minute and try again."
-            : "This download is no longer available. Ask the clinic for a copy.",
+            ? tx("Too many download attempts. Wait a minute and try again.")
+            : tx("This download is no longer available. Ask the clinic for a copy."),
         );
         return;
       }
@@ -305,7 +305,7 @@ export function SignClient({ token }: { token: string }) {
       anchor.click();
       URL.revokeObjectURL(blobUrl);
     } catch {
-      setDownloadError("Download failed. Please check your connection.");
+      setDownloadError(tx("Download failed. Please check your connection."));
     } finally {
       setDownloading(false);
     }

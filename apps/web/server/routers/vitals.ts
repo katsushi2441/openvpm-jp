@@ -38,6 +38,7 @@ import {
   CLINICAL_CORRECTION_REASON_MAX_LENGTH,
   CLINICAL_CORRECTION_REASON_MIN_LENGTH,
 } from "@/lib/records/clinical-correction-policy";
+import { tx as txUi } from "@/lib/i18n";
 
 const recordRole = requireRole("admin", "veterinarian", "technician");
 const correctionRole = requireRole("admin", "veterinarian");
@@ -345,7 +346,7 @@ export const vitalsRouter = createRouter({
             ctx.addIssue({
               code: z.ZodIssueCode.custom,
               path: ["bodyConditionScore"],
-              message: `Body condition score must be on the 1–${input.bodyConditionScale} scale.`,
+              message: txUi("Body condition score must be on the 1–{bodyConditionScale} scale.", { bodyConditionScale: input.bodyConditionScale }),
             });
           }
         }),

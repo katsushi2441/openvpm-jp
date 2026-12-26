@@ -18,14 +18,14 @@ export const DEFAULT_ONBOARDING_INTENT: OnboardingIntent = "alongside";
  */
 export const HOSTED_CLINIC_PILOT = {
   recommendedFit:
-    "A companion-animal clinic starting with one location, a small team, and one real, low-risk visit alongside its current system.",
+    tx("A companion-animal clinic starting with one location, a small team, and one real, low-risk visit alongside its current system."),
   firstUsefulDay:
-    "Move one real client and pet through an appointment, clinical handoff, charges (or no-charge), and checkout.",
+    tx("Move one real client and pet through an appointment, clinical handoff, charges (or no-charge), and checkout."),
   guardrails: [
-    "Keep your current PIMS as the source of truth until your team validates its workflow and export.",
-    "Plan to use OpenVPM online; offline changes stay only in the current tab and cannot be relied on after a close or reload.",
-    "Texting requires separate controlled activation and should not be assumed available.",
-    "Herd and large-animal workflows and turnkey third-party integrations are outside this clinic pilot.",
+    tx("Keep your current PIMS as the source of truth until your team validates its workflow and export."),
+    tx("Plan to use OpenVPM online; offline changes stay only in the current tab and cannot be relied on after a close or reload."),
+    tx("Texting requires separate controlled activation and should not be assumed available."),
+    tx("Herd and large-animal workflows and turnkey third-party integrations are outside this clinic pilot."),
   ],
 } as const;
 
@@ -101,6 +101,6 @@ export function getOnboardingIntentOption(
 }
 
 export function onboardingIntentLabel(value: unknown): string {
-  if (!isOnboardingIntent(value)) return "Not selected";
+  if (!isOnboardingIntent(value)) return tx("Not selected");
   return getOnboardingIntentOption(value).shortLabel;
 }

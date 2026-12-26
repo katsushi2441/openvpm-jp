@@ -1,3 +1,4 @@
+import { tx } from "@/lib/i18n";
 export type MessagingSetupMode = "host" | "buy";
 
 export function defaultMessagingSetupMode(
@@ -8,6 +9,6 @@ export function defaultMessagingSetupMode(
 
 export function setupModeTitle(mode: MessagingSetupMode): string {
   return mode === "host"
-    ? "Existing-number texting is not available"
-    : "Get a new local number";
+    ? tx("Existing-number texting is not available")
+    : tx("Get a new local number");
 }

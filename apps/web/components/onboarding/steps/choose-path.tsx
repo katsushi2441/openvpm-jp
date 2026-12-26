@@ -11,6 +11,7 @@ import {
 import { trackFunnelEvent } from "@/lib/track-funnel-event";
 import { trpc } from "@/lib/trpc";
 import type { StepProps } from "../journey-types";
+import { tx } from "@/lib/i18n";
 
 /**
  * Personalize the workspace around a coarse care model and first outcome.
@@ -22,7 +23,7 @@ export function ChoosePathStep({ register, state, setState }: StepProps) {
 
   useEffect(() => {
     register({
-      continueLabel: "Build my first day",
+      continueLabel: tx("Build my first day"),
       async onContinue() {
         await saveIntent.mutateAsync({
           intent: state.onboardingIntent,

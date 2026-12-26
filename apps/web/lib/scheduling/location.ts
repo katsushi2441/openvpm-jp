@@ -1,6 +1,7 @@
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import type { Database } from "@openpims/db/client";
 import { locations, rooms, users } from "@openpims/db";
+import { tx } from "@/lib/i18n";
 
 export type AppointmentLocationFailure = {
   ok: false;
@@ -77,7 +78,7 @@ export async function resolveAppointmentLocation(
     return {
       ok: false,
       code: "PRECONDITION_FAILED",
-      message: "Add an active clinic location before scheduling appointments.",
+      message: tx("Add an active clinic location before scheduling appointments."),
     };
   }
   const activeLocationIds = new Set(activeLocations.map((row) => row.id));
@@ -86,7 +87,7 @@ export async function resolveAppointmentLocation(
     return {
       ok: false,
       code: "NOT_FOUND",
-      message: "Location not found",
+      message: tx("Location not found"),
     };
   }
 
@@ -104,7 +105,7 @@ export async function resolveAppointmentLocation(
       )
       .limit(1);
     if (!room || !room.locationId || !activeLocationIds.has(room.locationId)) {
-      return { ok: false, code: "NOT_FOUND", message: "Room not found" };
+      return { ok: false, code: "NOT_FOUND", message: tx("Room not found") };
     }
     roomLocationId = room.locationId;
   }
@@ -117,7 +118,7 @@ export async function resolveAppointmentLocation(
     return {
       ok: false,
       code: "PRECONDITION_FAILED",
-      message: "Choose a room at the appointment's clinic location.",
+      message: tx("Choose a room at the appointment's clinic location."),
     };
   }
   let doctorLocationId: string | null = null;
@@ -135,7 +136,7 @@ export async function resolveAppointmentLocation(
       )
       .limit(1);
     if (!doctor) {
-      return { ok: false, code: "NOT_FOUND", message: "Doctor not found" };
+      return { ok: false, code: "NOT_FOUND", message: tx("Doctor not found") };
     }
     if (doctor.locationId && activeLocationIds.has(doctor.locationId)) {
       doctorLocationId = doctor.locationId;
@@ -153,6 +154,6 @@ export async function resolveAppointmentLocation(
   return {
     ok: false,
     code: "PRECONDITION_FAILED",
-    message: "Choose a clinic location before scheduling this appointment.",
+    message: tx("Choose a clinic location before scheduling this appointment."),
   };
 }

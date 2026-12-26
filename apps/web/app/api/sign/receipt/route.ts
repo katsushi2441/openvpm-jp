@@ -21,6 +21,7 @@ import { UPLOAD_FILE_MAX_BYTES } from "@/lib/upload-limits";
 import { normalizeS3VersionId, readPrimaryObject } from "@/lib/s3";
 import { uploadBytesMatchMimeType } from "@/lib/upload-security";
 import { readRequestBytesWithLimit } from "@/lib/request-body";
+import { tx as txUi } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ const RECEIPT_WINDOW_MS = 10 * 60 * 1000;
 
 function notFound(): NextResponse {
   return NextResponse.json(
-    { error: "Not found" },
+    { error: txUi("Not found") },
     {
       status: 404,
       headers: {
@@ -56,7 +57,7 @@ export async function POST(request: NextRequest) {
   }
   if (!ipLimit.success) {
     return NextResponse.json(
-      { error: "Too many requests" },
+      { error: txUi("Too many requests") },
       {
         status: 429,
         headers: rateLimitResponseHeaders(RECEIPT_IP_LIMIT, ipLimit),
@@ -94,7 +95,7 @@ export async function POST(request: NextRequest) {
   }
   if (!tokenLimit.success) {
     return NextResponse.json(
-      { error: "Too many requests" },
+      { error: txUi("Too many requests") },
       {
         status: 429,
         headers: rateLimitResponseHeaders(RECEIPT_TOKEN_LIMIT, tokenLimit),

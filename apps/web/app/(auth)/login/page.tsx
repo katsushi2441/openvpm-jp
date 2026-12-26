@@ -84,7 +84,7 @@ function LoginPageInner() {
     setLoading(false);
 
     if (result?.error) {
-      setError("Invalid email or password");
+      setError(tx("Invalid email or password"));
     } else {
       router.push(nextPath);
       router.refresh();
@@ -113,7 +113,7 @@ function LoginPageInner() {
           error?: string;
         } | null;
         if (!gateResponse.ok || !gateResult?.ok) {
-          setError(gateResult?.error ?? "The demo is temporarily unavailable.");
+          setError(gateResult?.error ?? tx("The demo is temporarily unavailable."));
           return;
         }
 
@@ -122,14 +122,14 @@ function LoginPageInner() {
           redirect: false,
         });
         if (result?.error) {
-          setError("The demo is temporarily unavailable.");
+          setError(tx("The demo is temporarily unavailable."));
           return;
         }
 
         router.push(nextPath);
         router.refresh();
       } catch {
-        setError("The demo is temporarily unavailable.");
+        setError(tx("The demo is temporarily unavailable."));
       } finally {
         setLoading(false);
       }

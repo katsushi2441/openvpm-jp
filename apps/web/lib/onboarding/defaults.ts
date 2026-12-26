@@ -19,6 +19,7 @@ import {
 import { centsToMoney, moneyToCents } from "@/lib/billing/invoice-balance";
 import { calculateInvoiceTaxTotals } from "@/lib/billing/invoice-tax";
 import { finalizedSoapInsertValues } from "@/lib/records/soap-lifecycle";
+import { tx } from "@/lib/i18n";
 
 /**
  * Sensible defaults seeded for a brand-new practice so it's usable immediately
@@ -35,12 +36,12 @@ export interface DefaultAppointmentType {
 }
 
 export const DEFAULT_APPOINTMENT_TYPES: DefaultAppointmentType[] = [
-  { name: "Wellness Exam", durationMinutes: 30, color: "#0d9488", requiresDoctor: 1, defaultRoomType: "exam" },
-  { name: "Sick Visit", durationMinutes: 30, color: "#dc2626", requiresDoctor: 1, defaultRoomType: "exam" },
-  { name: "Vaccination", durationMinutes: 15, color: "#2563eb", requiresDoctor: 0, defaultRoomType: "exam" },
-  { name: "Surgery", durationMinutes: 120, color: "#7c3aed", requiresDoctor: 1, defaultRoomType: "surgery" },
-  { name: "Dental Cleaning", durationMinutes: 90, color: "#0891b2", requiresDoctor: 1, defaultRoomType: "surgery" },
-  { name: "Recheck / Follow-up", durationMinutes: 15, color: "#65a30d", requiresDoctor: 1, defaultRoomType: "exam" },
+  { name: tx("Wellness Exam"), durationMinutes: 30, color: "#0d9488", requiresDoctor: 1, defaultRoomType: "exam" },
+  { name: tx("Sick Visit"), durationMinutes: 30, color: "#dc2626", requiresDoctor: 1, defaultRoomType: "exam" },
+  { name: tx("Vaccination"), durationMinutes: 15, color: "#2563eb", requiresDoctor: 0, defaultRoomType: "exam" },
+  { name: tx("Surgery"), durationMinutes: 120, color: "#7c3aed", requiresDoctor: 1, defaultRoomType: "surgery" },
+  { name: tx("Dental Cleaning"), durationMinutes: 90, color: "#0891b2", requiresDoctor: 1, defaultRoomType: "surgery" },
+  { name: tx("Recheck / Follow-up"), durationMinutes: 15, color: "#65a30d", requiresDoctor: 1, defaultRoomType: "exam" },
 ];
 
 export interface DefaultRoom {
@@ -49,10 +50,10 @@ export interface DefaultRoom {
 }
 
 export const DEFAULT_ROOMS: DefaultRoom[] = [
-  { name: "Exam Room 1", type: "exam" },
-  { name: "Exam Room 2", type: "exam" },
-  { name: "Surgery Suite", type: "surgery" },
-  { name: "Treatment Area", type: "treatment" },
+  { name: tx("Exam Room 1"), type: "exam" },
+  { name: tx("Exam Room 2"), type: "exam" },
+  { name: tx("Surgery Suite"), type: "surgery" },
+  { name: tx("Treatment Area"), type: "treatment" },
 ];
 
 export interface DefaultService {
@@ -63,18 +64,18 @@ export interface DefaultService {
 }
 
 export const DEFAULT_SERVICES: DefaultService[] = [
-  { name: "Wellness Exam", category: "Exam", defaultPrice: "65.00", taxable: false },
-  { name: "Sick / Problem Exam", category: "Exam", defaultPrice: "75.00", taxable: false },
-  { name: "Recheck Exam", category: "Exam", defaultPrice: "45.00", taxable: false },
-  { name: "Rabies Vaccine", category: "Vaccination", defaultPrice: "35.00", taxable: true },
-  { name: "DHPP Vaccine", category: "Vaccination", defaultPrice: "40.00", taxable: true },
-  { name: "Bordetella Vaccine", category: "Vaccination", defaultPrice: "38.00", taxable: true },
-  { name: "FVRCP Vaccine", category: "Vaccination", defaultPrice: "40.00", taxable: true },
-  { name: "Microchip", category: "Procedure", defaultPrice: "55.00", taxable: true },
-  { name: "Nail Trim", category: "Procedure", defaultPrice: "20.00", taxable: true },
-  { name: "Dental Cleaning", category: "Surgery", defaultPrice: "450.00", taxable: false },
-  { name: "Spay / Neuter", category: "Surgery", defaultPrice: "350.00", taxable: false },
-  { name: "Heartworm Test", category: "Diagnostics", defaultPrice: "45.00", taxable: false },
+  { name: tx("Wellness Exam"), category: tx("Exam"), defaultPrice: "65.00", taxable: false },
+  { name: tx("Sick / Problem Exam"), category: tx("Exam"), defaultPrice: "75.00", taxable: false },
+  { name: tx("Recheck Exam"), category: tx("Exam"), defaultPrice: "45.00", taxable: false },
+  { name: tx("Rabies Vaccine"), category: tx("Vaccination"), defaultPrice: "35.00", taxable: true },
+  { name: tx("DHPP Vaccine"), category: tx("Vaccination"), defaultPrice: "40.00", taxable: true },
+  { name: tx("Bordetella Vaccine"), category: tx("Vaccination"), defaultPrice: "38.00", taxable: true },
+  { name: tx("FVRCP Vaccine"), category: tx("Vaccination"), defaultPrice: "40.00", taxable: true },
+  { name: tx("Microchip"), category: tx("Procedure"), defaultPrice: "55.00", taxable: true },
+  { name: tx("Nail Trim"), category: tx("Procedure"), defaultPrice: "20.00", taxable: true },
+  { name: tx("Dental Cleaning"), category: tx("Surgery"), defaultPrice: "450.00", taxable: false },
+  { name: tx("Spay / Neuter"), category: tx("Surgery"), defaultPrice: "350.00", taxable: false },
+  { name: tx("Heartworm Test"), category: tx("Diagnostics"), defaultPrice: "45.00", taxable: false },
 ];
 
 /**
@@ -151,9 +152,9 @@ export async function seedDemoData(
   const insertedPatients = await db
     .insert(patients)
     .values([
-      { practiceId: opts.practiceId, clientId: insertedClients[0]!.id, name: "Biscuit", species: "canine" as const, sex: "male_neutered" as const, breed: "Golden Retriever" },
-      { practiceId: opts.practiceId, clientId: insertedClients[1]!.id, name: "Luna", species: "feline" as const, sex: "female_spayed" as const, breed: "Domestic Shorthair" },
-      { practiceId: opts.practiceId, clientId: insertedClients[2]!.id, name: "Mango", species: "avian" as const, breed: "Sun Conure" },
+      { practiceId: opts.practiceId, clientId: insertedClients[0]!.id, name: tx("Biscuit"), species: "canine" as const, sex: "male_neutered" as const, breed: tx("Golden Retriever") },
+      { practiceId: opts.practiceId, clientId: insertedClients[1]!.id, name: tx("Luna"), species: "feline" as const, sex: "female_spayed" as const, breed: tx("Domestic Shorthair") },
+      { practiceId: opts.practiceId, clientId: insertedClients[2]!.id, name: tx("Mango"), species: "avian" as const, breed: tx("Sun Conure") },
     ])
     .returning({ id: patients.id });
 
@@ -191,16 +192,16 @@ export async function seedDemoData(
 
   const typeByName = (name: string) =>
     seededTypes.find((t) => t.name === name)?.id ?? null;
-  const wellnessTypeId = typeByName("Wellness Exam");
-  const vaccineTypeId = typeByName("Vaccination");
-  const sickTypeId = typeByName("Sick Visit");
-  const recheckTypeId = typeByName("Recheck / Follow-up");
+  const wellnessTypeId = typeByName(tx("Wellness Exam"));
+  const vaccineTypeId = typeByName(tx("Vaccination"));
+  const sickTypeId = typeByName(tx("Sick Visit"));
+  const recheckTypeId = typeByName(tx("Recheck / Follow-up"));
   const doctorId = owner?.id ?? null;
   const room1 = seededRooms[0]?.id ?? null;
   const room2 = seededRooms[1]?.id ?? room1;
   const locationId = seededRooms[0]?.locationId;
   if (!locationId) {
-    throw new Error("Demo data requires a location-bound starter room.");
+    throw new Error(tx("Demo data requires a location-bound starter room."));
   }
 
   // Build a day of appointments inside business hours (clinic local time),
@@ -262,7 +263,7 @@ export async function seedDemoData(
         status: "in_exam",
         typeId: sickTypeId,
         roomId: room2,
-        notes: "Less active this week. Owner worried.",
+        notes: tx("Less active this week. Owner worried."),
       }),
       // Tech work runs without a doctor: this renders in the Team lane.
       mkAppt({
@@ -274,7 +275,7 @@ export async function seedDemoData(
         typeId: vaccineTypeId,
         roomId: room1,
         doctor: null,
-        notes: "Booster with the tech. Nail trim if time allows.",
+        notes: tx("Booster with the tech. Nail trim if time allows."),
       }),
       mkAppt({
         clientIdx: 1,
@@ -313,7 +314,7 @@ export async function seedDemoData(
         status: "scheduled",
         typeId: recheckTypeId,
         roomId: room1,
-        notes: "Quick look at the teeth after starting dental care.",
+        notes: tx("Quick look at the teeth after starting dental care."),
       }),
       mkAppt({
         clientIdx: 0,
@@ -342,11 +343,11 @@ export async function seedDemoData(
             actor: owner,
             sections: {
               subjective:
-                "Owner reports Biscuit is bright and eating well. Here for a yearly wellness check.",
+                tx("Owner reports Biscuit is bright and eating well. Here for a yearly wellness check."),
               objective:
-                "Weight 31 kg. Temp normal. Heart and lungs sound clear. Coat looks healthy.",
-              assessment: "Healthy adult dog. No problems found today.",
-              plan: "Keep up the current diet. Give the Rabies booster. Recheck in one year.",
+                tx("Weight 31 kg. Temp normal. Heart and lungs sound clear. Coat looks healthy."),
+              assessment: tx("Healthy adult dog. No problems found today."),
+              plan: tx("Keep up the current diet. Give the Rabies booster. Recheck in one year."),
             },
           }),
         },
@@ -357,11 +358,11 @@ export async function seedDemoData(
           ...finalizedSoapInsertValues({
             actor: owner,
             sections: {
-              subjective: "Luna is a bit less active this week per owner.",
+              subjective: tx("Luna is a bit less active this week per owner."),
               objective:
-                "Weight 4.2 kg. Mild tartar on back teeth. Rest of exam is normal.",
-              assessment: "Early dental tartar. Otherwise healthy cat.",
-              plan: "Start at-home dental care. Plan a dental cleaning in the next few months.",
+                tx("Weight 4.2 kg. Mild tartar on back teeth. Rest of exam is normal."),
+              assessment: tx("Early dental tartar. Otherwise healthy cat."),
+              plan: tx("Start at-home dental care. Plan a dental cleaning in the next few months."),
             },
           }),
         },
@@ -383,8 +384,8 @@ export async function seedDemoData(
       {
         practiceId: opts.practiceId,
         patientId: insertedPatients[0]!.id,
-        vaccineName: "Rabies",
-        manufacturer: "Sample Labs",
+        vaccineName: tx("Rabies"),
+        manufacturer: tx("Sample Labs"),
         lotNumber: "RB-1042",
         administeredBy: doctorId,
         administeredAt: daysFromNow(-30),
@@ -394,7 +395,7 @@ export async function seedDemoData(
         practiceId: opts.practiceId,
         patientId: insertedPatients[0]!.id,
         vaccineName: "DHPP",
-        manufacturer: "Sample Labs",
+        manufacturer: tx("Sample Labs"),
         lotNumber: "DH-2087",
         administeredBy: doctorId,
         administeredAt: daysFromNow(-30),
@@ -410,9 +411,9 @@ export async function seedDemoData(
     .values([
       {
         practiceId: opts.practiceId,
-        name: "Carprofen 75 mg tablets",
+        name: tx("Carprofen 75 mg tablets"),
         sku: "SAMPLE-CARP-75",
-        category: "Medication",
+        category: tx("Medication"),
         unitPrice: "1.25",
         taxable: true,
         costPrice: "0.52",
@@ -421,9 +422,9 @@ export async function seedDemoData(
       },
       {
         practiceId: opts.practiceId,
-        name: "Amoxicillin 250 mg capsules",
+        name: tx("Amoxicillin 250 mg capsules"),
         sku: "SAMPLE-AMOX-250",
-        category: "Medication",
+        category: tx("Medication"),
         unitPrice: "0.85",
         taxable: true,
         costPrice: "0.31",
@@ -440,7 +441,7 @@ export async function seedDemoData(
       {
         practiceId: opts.practiceId,
         patientId: insertedPatients[1]!.id,
-        description: "Mild dental tartar",
+        description: tx("Mild dental tartar"),
         status: "active",
         onsetDate: ymd(daysFromNow(-14)),
       },
@@ -467,7 +468,7 @@ export async function seedDemoData(
     const safeLines =
       lines.length > 0
         ? lines
-        : [{ id: null, name: "Office Visit", defaultPrice: "65.00", taxable: false }];
+        : [{ id: null, name: tx("Office Visit"), defaultPrice: "65.00", taxable: false }];
 
     const totals = calculateInvoiceTaxTotals(
       safeLines.map((line) => ({
@@ -515,13 +516,13 @@ export async function seedDemoData(
     clientIdx: 0,
     patientIdx: 0,
     status: "paid",
-    serviceNames: ["Wellness Exam", "Rabies Vaccine", "DHPP Vaccine"],
+    serviceNames: [tx("Wellness Exam"), tx("Rabies Vaccine"), tx("DHPP Vaccine")],
   });
   await buildInvoice({
     clientIdx: 1,
     patientIdx: 1,
     status: "sent",
-    serviceNames: ["Wellness Exam", "Nail Trim"],
+    serviceNames: [tx("Wellness Exam"), tx("Nail Trim")],
   });
 
   // A few inbound messages so the Inbox has real conversations to show in the
@@ -535,7 +536,7 @@ export async function seedDemoData(
         channel: "sms" as const,
         direction: "inbound" as const,
         content:
-          "Hi! Is Biscuit due for anything at his visit tomorrow? Want to make sure we do it all in one trip.",
+          tx("Hi! Is Biscuit due for anything at his visit tomorrow? Want to make sure we do it all in one trip."),
         status: "delivered" as const,
       },
       {
@@ -543,9 +544,9 @@ export async function seedDemoData(
         clientId: insertedClients[1]!.id,
         channel: "email" as const,
         direction: "inbound" as const,
-        subject: "Luna's recent invoice",
+        subject: tx("Luna's recent invoice"),
         content:
-          "Thanks for seeing Luna. Quick question about the invoice you sent, can I pay online?",
+          tx("Thanks for seeing Luna. Quick question about the invoice you sent, can I pay online?"),
         status: "delivered" as const,
       },
       {
@@ -553,7 +554,7 @@ export async function seedDemoData(
         clientId: insertedClients[2]!.id,
         channel: "sms" as const,
         direction: "inbound" as const,
-        content: "Can I get a copy of Mango's records for our new groomer?",
+        content: tx("Can I get a copy of Mango's records for our new groomer?"),
         status: "delivered" as const,
       },
     ])

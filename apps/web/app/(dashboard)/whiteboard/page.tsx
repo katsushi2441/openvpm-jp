@@ -19,7 +19,7 @@ import { PATIENT_SPECIES_EMOJI } from "@/lib/patients/species";
 import { EmptyState } from "@/components/common/empty-state";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { tx, uiLocale, txv } from "@/lib/i18n";
+import { tx, uiLocale, txv, doctorLabel, personName } from "@/lib/i18n";
 
 // --- Types ---
 
@@ -77,7 +77,7 @@ function focusElementAfterNavigation(elementId: string) {
 const COLUMNS = [
   {
     key: "waiting",
-    label: "Waiting",
+    label: tx("Waiting"),
     statuses: ["confirmed"],
     color: "bg-blue-500",
     headerBg: "bg-blue-500/10",
@@ -85,7 +85,7 @@ const COLUMNS = [
   },
   {
     key: "in_progress",
-    label: "In Progress",
+    label: tx("In Progress"),
     statuses: ["checked_in", "in_exam"],
     color: "bg-amber-500",
     headerBg: "bg-amber-500/10",
@@ -93,7 +93,7 @@ const COLUMNS = [
   },
   {
     key: "completed",
-    label: "Completed",
+    label: tx("Completed"),
     statuses: ["checked_out"],
     color: "bg-green-500",
     headerBg: "bg-green-500/10",
@@ -102,13 +102,13 @@ const COLUMNS = [
 ] as const;
 
 const STATUS_LABELS: Record<AppointmentStatus, string> = {
-  scheduled: "Scheduled",
-  confirmed: "Confirmed",
-  checked_in: "Checked In",
-  in_exam: "In Exam",
-  checked_out: "Checked Out",
-  no_show: "No Show",
-  cancelled: "Cancelled",
+  scheduled: tx("Scheduled"),
+  confirmed: tx("Confirmed"),
+  checked_in: tx("Checked In"),
+  in_exam: tx("In Exam"),
+  checked_out: tx("Checked Out"),
+  no_show: tx("No Show"),
+  cancelled: tx("Cancelled"),
 };
 
 const STATUS_COLORS: Record<AppointmentStatus, string> = {
@@ -147,16 +147,16 @@ function getTimeAgo(startTime: Date | string): string {
 
   if (diffMin < 0) {
     const absMin = Math.abs(diffMin);
-    if (absMin < 60) return `in ${absMin} min`;
+    if (absMin < 60) return tx("in {absMin} min", { absMin: absMin });
     const hours = Math.floor(absMin / 60);
-    return `in ${hours}h ${absMin % 60}m`;
+    return tx("in {hours}h {absMin}m", { hours: hours, absMin: absMin % 60 });
   }
-  if (diffMin < 1) return "just now";
-  if (diffMin < 60) return `${diffMin} min ago`;
+  if (diffMin < 1) return tx("just now");
+  if (diffMin < 60) return tx("{diffMin} min ago", { diffMin: diffMin });
   const hours = Math.floor(diffMin / 60);
   const mins = diffMin % 60;
-  if (mins === 0) return `${hours}h ago`;
-  return `${hours}h ${mins}m ago`;
+  if (mins === 0) return tx("{hours}h ago", { hours: hours });
+  return tx("{hours}h {mins}m ago", { hours: hours, mins: mins });
 }
 
 function formatCurrentTime(date: Date, timeZone?: string | null): string {
@@ -240,9 +240,7 @@ function WhiteboardCard({
   appointment: WhiteboardAppointment;
   onClick: () => void;
 }) {
-  const clientName = [appointment.clientFirstName, appointment.clientLastName]
-    .filter(Boolean)
-    .join(" ");
+  const clientName = personName(appointment.clientFirstName, appointment.clientLastName);
 
   return (
     <button
@@ -272,7 +270,7 @@ function WhiteboardCard({
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
         {appointment.doctorName && (
           <span className="inline-flex items-center gap-1">
-            <User className="h-3 w-3" />{tx("Dr.")}{" "}{appointment.doctorName}
+            <User className="h-3 w-3" />{doctorLabel(appointment.doctorName)}
           </span>
         )}
         {(appointment.locationName || appointment.roomName) && (
@@ -402,9 +400,7 @@ function AppointmentDetailModal({
   }, []);
 
   const clientName =
-    [appointment.clientFirstName, appointment.clientLastName]
-      .filter(Boolean)
-      .join(" ") || "Unknown Client";
+    personName(appointment.clientFirstName, appointment.clientLastName) || tx("Unknown Client");
 
   const current = appointment.status as AppointmentStatus;
   const missingClinicalTarget =
@@ -486,7 +482,7 @@ function AppointmentDetailModal({
             {appointment.doctorName && (
               <div className="flex items-center gap-2 text-muted-foreground">
                 <User className="h-3.5 w-3.5" />
-                <span>{tx("Dr.")}{" "}{appointment.doctorName}</span>
+                <span>{doctorLabel(appointment.doctorName)}</span>
               </div>
             )}
             {appointment.typeName && (

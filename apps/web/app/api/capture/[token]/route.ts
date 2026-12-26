@@ -35,6 +35,7 @@ import {
   queueManagedUploadReplication,
   reserveManagedUpload,
 } from "@/lib/managed-file-upload";
+import { tx as txUi } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -64,7 +65,7 @@ const IDEMPOTENCY_KEY_PATTERN =
 class CaptureSessionLimitError extends Error {}
 
 function notFound(): NextResponse {
-  return NextResponse.json({ error: "Not found" }, { status: 404 });
+  return NextResponse.json({ error: txUi("Not found") }, { status: 404 });
 }
 
 function privateNoStore(response: NextResponse): NextResponse {
@@ -147,7 +148,7 @@ async function handlePost(
     });
     if (!ipResult.success) {
       return NextResponse.json(
-        { error: "Too many requests" },
+        { error: txUi("Too many requests") },
         { status: 429, headers: rateLimitResponseHeaders(IP_LIMIT, ipResult) },
       );
     }
@@ -159,7 +160,7 @@ async function handlePost(
     });
     if (!tokenResult.success) {
       return NextResponse.json(
-        { error: "Too many requests" },
+        { error: txUi("Too many requests") },
         {
           status: 429,
           headers: rateLimitResponseHeaders(TOKEN_LIMIT, tokenResult),
@@ -169,7 +170,7 @@ async function handlePost(
 
     if (uploadRequestContentLengthTooLarge(request.headers)) {
       return NextResponse.json(
-        { error: "Upload exceeds maximum request size" },
+        { error: txUi("Upload exceeds maximum request size") },
         { status: 413 },
       );
     }
@@ -177,7 +178,7 @@ async function handlePost(
     const idempotencyKey = request.headers.get("idempotency-key")?.trim() ?? "";
     if (!IDEMPOTENCY_KEY_PATTERN.test(idempotencyKey)) {
       return NextResponse.json(
-        { error: "A canonical UUID Idempotency-Key header is required" },
+        { error: txUi("A canonical UUID Idempotency-Key header is required") },
         { status: 400 },
       );
     }
@@ -191,7 +192,7 @@ async function handlePost(
       );
       if (!body.ok) {
         return NextResponse.json(
-          { error: "Upload exceeds maximum request size" },
+          { error: txUi("Upload exceeds maximum request size") },
           { status: 413 },
         );
       }
@@ -205,19 +206,19 @@ async function handlePost(
       });
       formData = await boundedRequest.formData();
     } catch {
-      return NextResponse.json({ error: "Invalid form data" }, { status: 400 });
+      return NextResponse.json({ error: txUi("Invalid form data") }, { status: 400 });
     }
 
     const file = formData.get("file");
     if (!file || !(file instanceof File)) {
       return NextResponse.json(
-        { error: "Missing file field" },
+        { error: txUi("Missing file field") },
         { status: 400 },
       );
     }
     if (!file.name || file.name.length > MAX_FILE_NAME_LENGTH) {
       return NextResponse.json(
-        { error: "File name must be between 1 and 255 characters" },
+        { error: txUi("File name must be between 1 and 255 characters") },
         { status: 400 },
       );
     }
@@ -226,7 +227,7 @@ async function handlePost(
     const mimeType = file.type;
     if (!mimeType.startsWith("image/") || !isAllowedUploadMimeType(mimeType)) {
       return NextResponse.json(
-        { error: "Capture uploads must be JPG, PNG, or WebP images" },
+        { error: txUi("Capture uploads must be JPG, PNG, or WebP images") },
         { status: 400 },
       );
     }
@@ -234,7 +235,7 @@ async function handlePost(
     // ---------- Validate size ----------
     if (file.size > UPLOAD_FILE_MAX_BYTES) {
       return NextResponse.json(
-        { error: "File exceeds maximum size of 10 MB" },
+        { error: txUi("File exceeds maximum size of 10 MB") },
         { status: 400 },
       );
     }
@@ -243,7 +244,7 @@ async function handlePost(
       const buffer = Buffer.from(await file.arrayBuffer());
       if (!uploadBytesMatchMimeType(mimeType, buffer)) {
         return NextResponse.json(
-          { error: "File contents do not match the declared file type" },
+          { error: txUi("File contents do not match the declared file type") },
           { status: 400 },
         );
       }
@@ -368,7 +369,7 @@ async function handlePost(
       });
       if (writeResult.status === "unavailable") {
         return NextResponse.json(
-          { error: "Upload outcome is still being verified. Please retry." },
+          { error: txUi("Upload outcome is still being verified. Please retry.") },
           { status: 503, headers: { "Retry-After": "5" } },
         );
       }
@@ -377,10 +378,10 @@ async function handlePost(
           markManagedUploadCorrupt(tx, reservation),
         );
         if (!marked) {
-          throw new Error("Capture reservation changed before quarantine");
+          throw new Error(txUi("Capture reservation changed before quarantine"));
         }
         return NextResponse.json(
-          { error: "Uploaded object failed integrity verification" },
+          { error: txUi("Uploaded object failed integrity verification") },
           { status: 503, headers: { "Retry-After": "5" } },
         );
       }
@@ -394,7 +395,7 @@ async function handlePost(
           ))
         ) {
           throw new Error(
-            "Capture reservation disappeared before finalization",
+            txUi("Capture reservation disappeared before finalization"),
           );
         }
       });
@@ -411,12 +412,12 @@ async function handlePost(
       }
       if (err instanceof CaptureSessionLimitError) {
         return NextResponse.json(
-          { error: "This capture link has reached its 20-photo limit" },
+          { error: txUi("This capture link has reached its 20-photo limit") },
           { status: 409 },
         );
       }
       console.error("[capture] managed upload failed");
-      return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+      return NextResponse.json({ error: txUi("Upload failed") }, { status: 500 });
     }
   });
 }

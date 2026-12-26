@@ -1,8 +1,9 @@
+import { tx } from "@/lib/i18n";
 export const CLIENT_FETCH_TIMEOUT_MS = 15_000;
 export const CLIENT_UPLOAD_TIMEOUT_MS = 60_000;
 
 export function clientFetchTimeoutMessage(timeoutMs: number): string {
-  return `Request timed out after ${Math.round(timeoutMs / 1000)} seconds`;
+  return tx("Request timed out after {Math} seconds", { Math: Math.round(timeoutMs / 1000) });
 }
 
 export async function fetchWithClientTimeout(

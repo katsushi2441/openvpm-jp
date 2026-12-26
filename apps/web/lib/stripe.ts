@@ -9,6 +9,7 @@ import {
 } from "@/lib/stripe-config";
 import { envFlagEnabled } from "@/lib/env-bool";
 import type { BillingCadence } from "@/lib/billing/catalog";
+import { tx } from "@/lib/i18n";
 
 export const STRIPE_TAX_ENABLED_ENV = "STRIPE_TAX_ENABLED";
 export const INVOICE_CHECKOUT_CAPTURE_MODE = "manual_v1";
@@ -107,7 +108,7 @@ export async function captureStripeCheckoutAuthorization(data: {
   }
   if (current.status !== "requires_capture") {
     throw new Error(
-      `Stripe Checkout authorization is not capturable: ${current.status}`
+      tx("Stripe Checkout authorization is not capturable: {status}", { status: current.status })
     );
   }
 
@@ -190,7 +191,7 @@ export async function refundInvalidStripeCheckoutPayment(data: {
       : session.payment_intent?.id;
   if (!paymentIntentId) {
     throw new Error(
-      `Stripe Checkout session has no payment intent: ${parsed.sessionId}`
+      tx("Stripe Checkout session has no payment intent: {sessionId}", { sessionId: parsed.sessionId })
     );
   }
   const paymentIntent =
@@ -226,7 +227,7 @@ export async function refundInvalidStripeCheckoutPayment(data: {
   }
   if (paymentIntent.status !== "succeeded") {
     throw new Error(
-      `Stripe Checkout payment is not ready to resolve: ${paymentIntent.status}`
+      tx("Stripe Checkout payment is not ready to resolve: {status}", { status: paymentIntent.status })
     );
   }
 
@@ -314,7 +315,7 @@ export async function refundStripeCheckoutPayment(data: {
       : session.payment_intent?.id;
   if (!paymentIntent) {
     throw new Error(
-      `Stripe Checkout session has no payment intent to refund: ${parsed.sessionId}`
+      tx("Stripe Checkout session has no payment intent to refund: {sessionId}", { sessionId: parsed.sessionId })
     );
   }
 

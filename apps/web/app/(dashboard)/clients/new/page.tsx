@@ -142,18 +142,18 @@ function NewClientForm({ firstClinicDay }: { firstClinicDay: boolean }) {
 
     if (smsConsent && !smsPhoneValid) {
       setError(
-        "Enter a valid mobile phone number before recording SMS consent.",
+        tx("Enter a valid mobile phone number before recording SMS consent."),
       );
       return;
     }
     if (preferredContactMethod === "sms" && !smsConsent) {
       setError(
-        "Confirm the client's SMS consent before using text messages for reminders.",
+        tx("Confirm the client's SMS consent before using text messages for reminders."),
       );
       return;
     }
     if (!canSubmit) {
-      setError("Check required fields and field lengths.");
+      setError(tx("Check required fields and field lengths."));
       return;
     }
 

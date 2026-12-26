@@ -27,7 +27,7 @@ import {
   phoneNumbersMatchForConsent,
   SMS_CONSENT_DISCLOSURE,
 } from "@/lib/messaging/consent";
-import { tx } from "@/lib/i18n";
+import { tx, uiLocale } from "@/lib/i18n";
 
 function EditClientLoadingPanel() {
   return (
@@ -145,7 +145,7 @@ function EditClientForm() {
   const revokeSms = trpc.clients.revokeSms.useMutation({
     onSuccess: async ({ clientsRevoked }) => {
       toast.success(
-        `Texting revoked for this number${clientsRevoked > 1 ? ` across ${clientsRevoked} matching client records` : ""}.`,
+        tx("Texting revoked for this number{clientsRevoked}.", { clientsRevoked: clientsRevoked > 1 ? tx(" across {clientsRevoked} matching client records", { clientsRevoked: clientsRevoked }) : "" }),
       );
       setSmsConsent(false);
       setSmsConsentTouched(false);
@@ -193,23 +193,23 @@ function EditClientForm() {
     setError(null);
 
     if (!client) {
-      setError("Load the client before saving changes.");
+      setError(tx("Load the client before saving changes."));
       return;
     }
     if (smsConsentTouched && smsConsent && !smsPhoneValid) {
       setError(
-        "Enter a valid mobile phone number before recording SMS consent.",
+        tx("Enter a valid mobile phone number before recording SMS consent."),
       );
       return;
     }
     if (smsPreferenceNeedsValidation && !smsPreferenceReady) {
       setError(
-        "Confirm current SMS consent before using text messages for reminders.",
+        tx("Confirm current SMS consent before using text messages for reminders."),
       );
       return;
     }
     if (!canSubmit) {
-      setError("Check required fields and field lengths.");
+      setError(tx("Check required fields and field lengths."));
       return;
     }
 
@@ -418,7 +418,7 @@ function EditClientForm() {
               setError(null);
               if (
                 window.confirm(
-                  "Stop all SMS to this phone number across the practice?",
+                  tx("Stop all SMS to this phone number across the practice?"),
                 )
               ) {
                 revokeSms.mutate({
@@ -454,7 +454,7 @@ function EditClientForm() {
                     {` · ${event.destinationE164}`}
                   </p>
                   <p className="mt-0.5 text-muted-foreground">
-                    {new Date(event.occurredAt).toLocaleString()} ·{" "}
+                    {new Date(event.occurredAt).toLocaleString(uiLocale())} ·{" "}
                     {event.source}
                     {event.actorName
                       ? ` · ${event.actorName}`

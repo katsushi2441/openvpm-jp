@@ -35,7 +35,7 @@ export function PatientDocumentUpload({ patientId }: { patientId: string }) {
   async function upload() {
     if (!file || busyRef.current) return;
     if (!isAllowedUploadMimeType(file.type) || file.size > PATIENT_DOCUMENT_MAX_BYTES || file.size === 0) {
-      setError("Choose a PDF, JPG, PNG, or WebP file up to 4 MB. Compress or split large records into smaller PDFs.");
+      setError(tx("Choose a PDF, JPG, PNG, or WebP file up to 4 MB. Compress or split large records into smaller PDFs."));
       return;
     }
     const current = attempt ?? { ...selectManagedUploadFile(null, file), category };
@@ -57,18 +57,18 @@ export function PatientDocumentUpload({ patientId }: { patientId: string }) {
         const next = settleManagedUploadAttempt(current, { kind: "response", status: response.status });
         setAttempt(next ? current : null);
         const detail = await response.json().catch(() => null);
-        setError(typeof detail?.error === "string" ? detail.error : "Upload failed. Please try again.");
+        setError(typeof detail?.error === "string" ? detail.error : tx("Upload failed. Please try again."));
         return;
       }
       setAttempt(null);
       setFile(null);
       if (inputRef.current) inputRef.current.value = "";
-      toast.success(current.category === "lab-results" ? "Lab report attached" : "Document uploaded");
+      toast.success(current.category === "lab-results" ? tx("Lab report attached") : tx("Document uploaded"));
       // The upload has succeeded even if refreshing the list subsequently fails.
       void utils.records.listPatientFiles.invalidate({ patientId });
     } catch {
       setAttempt(current);
-      setError("The upload could not be confirmed. Retry to safely check and finish the same upload.");
+      setError(tx("The upload could not be confirmed. Retry to safely check and finish the same upload."));
     } finally {
       busyRef.current = false;
       setUploading(false);

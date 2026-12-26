@@ -34,6 +34,7 @@ import {
   lockPracticeForExternalSideEffects,
   RECOVERY_HOLD_BLOCK_MESSAGE,
 } from "@/lib/recovery-hold";
+import { tx as txUi } from "@/lib/i18n";
 
 const MAX_FILE_NAME_LENGTH = 255;
 const DASHBOARD_UPLOAD_CATEGORIES = [
@@ -54,7 +55,7 @@ function rateLimitedResponse(
   result: { remaining: number; resetAt: Date },
 ) {
   return NextResponse.json(
-    { error: "Too many uploads. Please wait and try again." },
+    { error: txUi("Too many uploads. Please wait and try again.") },
     { status: 429, headers: rateLimitResponseHeaders(limit, result) },
   );
 }
@@ -89,16 +90,16 @@ async function enforceUploadRateLimits(userId: string, practiceId: string) {
 export async function POST(req: NextRequest) {
   // ---------- Auth ----------
   if (hasBlankConfiguredNextAuthSecret()) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: txUi("Unauthorized") }, { status: 401 });
   }
 
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: txUi("Unauthorized") }, { status: 401 });
   }
   if (uploadRequestContentLengthTooLarge(req.headers)) {
     return NextResponse.json(
-      { error: "Upload exceeds maximum request size" },
+      { error: txUi("Upload exceeds maximum request size") },
       { status: 413 },
     );
   }
@@ -127,10 +128,10 @@ export async function POST(req: NextRequest) {
       .limit(1),
   );
   if (!activeAccount) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: txUi("Unauthorized") }, { status: 401 });
   }
   if (activeAccount.role === "viewer") {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return NextResponse.json({ error: txUi("Forbidden") }, { status: 403 });
   }
 
   const uploadRateLimit = await enforceUploadRateLimits(
@@ -150,7 +151,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "OpenVPM Cloud is read-only until your trial or subscription is active.",
+            txUi("OpenVPM Cloud is read-only until your trial or subscription is active."),
         },
         { status: 403 },
       );
@@ -184,7 +185,7 @@ export async function POST(req: NextRequest) {
         );
         if (!body.ok) {
           return NextResponse.json(
-            { error: "Upload exceeds maximum request size" },
+            { error: txUi("Upload exceeds maximum request size") },
             { status: 413 },
           );
         }
@@ -199,7 +200,7 @@ export async function POST(req: NextRequest) {
         formData = await boundedRequest.formData();
       } catch {
         return NextResponse.json(
-          { error: "Invalid form data" },
+          { error: txUi("Invalid form data") },
           { status: 400 },
         );
       }
@@ -211,20 +212,20 @@ export async function POST(req: NextRequest) {
 
       if (!IDEMPOTENCY_KEY_PATTERN.test(idempotencyKey)) {
         return NextResponse.json(
-          { error: "A canonical UUID Idempotency-Key header is required" },
+          { error: txUi("A canonical UUID Idempotency-Key header is required") },
           { status: 400 },
         );
       }
 
       if (!file || !(file instanceof File)) {
         return NextResponse.json(
-          { error: "Missing file field" },
+          { error: txUi("Missing file field") },
           { status: 400 },
         );
       }
       if (!file.name || file.name.length > MAX_FILE_NAME_LENGTH) {
         return NextResponse.json(
-          { error: "File name must be between 1 and 255 characters" },
+          { error: txUi("File name must be between 1 and 255 characters") },
           { status: 400 },
         );
       }
@@ -238,14 +239,14 @@ export async function POST(req: NextRequest) {
       ) {
         return NextResponse.json(
           {
-            error: `Invalid category. Allowed: ${DASHBOARD_UPLOAD_CATEGORIES.join(", ")}`,
+            error: txUi("Invalid category. Allowed: {DASHBOARD_UPLOAD_CATEGORIES}", { DASHBOARD_UPLOAD_CATEGORIES: DASHBOARD_UPLOAD_CATEGORIES.join(", ") }),
           },
           { status: 400 },
         );
       }
       const dashboardCategory = category as DashboardUploadCategory;
       if (dashboardCategory === "branding" && activeAccount.role !== "admin") {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        return NextResponse.json({ error: txUi("Forbidden") }, { status: 403 });
       }
       const patientId =
         dashboardCategory !== "branding" &&
@@ -255,7 +256,7 @@ export async function POST(req: NextRequest) {
           : null;
       if (dashboardCategory !== "branding" && !patientId) {
         return NextResponse.json(
-          { error: "A canonical patientId is required for patient uploads" },
+          { error: txUi("A canonical patientId is required for patient uploads") },
           { status: 400 },
         );
       }
@@ -265,7 +266,7 @@ export async function POST(req: NextRequest) {
       if (!isAllowedUploadMimeType(mimeType)) {
         return NextResponse.json(
           {
-            error: `File type not allowed. Accepted: ${Object.keys(ALLOWED_UPLOAD_MIME_TYPES).join(", ")}`,
+            error: txUi("File type not allowed. Accepted: {Object}", { Object: Object.keys(ALLOWED_UPLOAD_MIME_TYPES).join(", ") }),
           },
           { status: 400 },
         );
@@ -275,7 +276,7 @@ export async function POST(req: NextRequest) {
         !mimeType.startsWith("image/")
       ) {
         return NextResponse.json(
-          { error: "Dashboard uploads must be image files" },
+          { error: txUi("Dashboard uploads must be image files") },
           { status: 400 },
         );
       }
@@ -286,8 +287,8 @@ export async function POST(req: NextRequest) {
       if (file.size > maxFileBytes) {
         return NextResponse.json(
           { error: isPatientDocument
-              ? "Document exceeds 4 MB. Compress the file or split large records into smaller PDFs."
-              : "File exceeds maximum size of 10 MB" },
+              ? txUi("Document exceeds 4 MB. Compress the file or split large records into smaller PDFs.")
+              : txUi("File exceeds maximum size of 10 MB") },
           { status: 400 },
         );
       }
@@ -295,7 +296,7 @@ export async function POST(req: NextRequest) {
       const buffer = Buffer.from(await file.arrayBuffer());
       if (!uploadBytesMatchMimeType(mimeType, buffer)) {
         return NextResponse.json(
-          { error: "File contents do not match the declared file type" },
+          { error: txUi("File contents do not match the declared file type") },
           { status: 400 },
         );
       }
@@ -341,7 +342,7 @@ export async function POST(req: NextRequest) {
       });
       if (!reservation) {
         return NextResponse.json(
-          { error: "Patient not found" },
+          { error: txUi("Patient not found") },
           { status: 404 },
         );
       }
@@ -359,7 +360,7 @@ export async function POST(req: NextRequest) {
       });
       if (writeResult.status === "unavailable") {
         return NextResponse.json(
-          { error: "Upload outcome is still being verified. Please retry." },
+          { error: txUi("Upload outcome is still being verified. Please retry.") },
           { status: 503, headers: { "Retry-After": "5" } },
         );
       }
@@ -368,10 +369,10 @@ export async function POST(req: NextRequest) {
           markManagedUploadCorrupt(tx, reservation),
         );
         if (!marked) {
-          throw new Error("Upload reservation changed before quarantine");
+          throw new Error(txUi("Upload reservation changed before quarantine"));
         }
         return NextResponse.json(
-          { error: "Uploaded object failed integrity verification" },
+          { error: txUi("Uploaded object failed integrity verification") },
           { status: 503, headers: { "Retry-After": "5" } },
         );
       }
@@ -383,7 +384,7 @@ export async function POST(req: NextRequest) {
           writeResult.evidence,
         ))
       ) {
-        throw new Error("Upload reservation disappeared before finalization");
+        throw new Error(txUi("Upload reservation disappeared before finalization"));
       }
 
       if (dashboardCategory === "branding") {
@@ -392,7 +393,7 @@ export async function POST(req: NextRequest) {
           .set({ logoUrl: reservation.fileUrl, updatedAt: new Date() })
           .where(and(eq(practices.id, practiceId), isNull(practices.deletedAt)))
           .returning({ id: practices.id });
-        if (!linked) throw new Error("Practice disappeared during upload");
+        if (!linked) throw new Error(txUi("Practice disappeared during upload"));
       } else {
         const [linked] = await leaseTx
           .update(patients)
@@ -410,7 +411,7 @@ export async function POST(req: NextRequest) {
             ),
           )
           .returning({ id: patients.id });
-        if (!linked) throw new Error("Patient disappeared during upload");
+        if (!linked) throw new Error(txUi("Patient disappeared during upload"));
       }
 
       postCommit.replicationToQueue = () =>
@@ -428,6 +429,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 409 });
     }
     console.error("[upload] managed upload failed");
-    return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+    return NextResponse.json({ error: txUi("Upload failed") }, { status: 500 });
   }
 }

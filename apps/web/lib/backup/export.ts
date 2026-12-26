@@ -102,6 +102,7 @@ import {
   wellnessEnrollments,
   wellnessPlans,
 } from "@openpims/db";
+import { tx as txUi } from "@/lib/i18n";
 
 /**
  * Full, owned export of a single practice's core data — used by the scheduled
@@ -3482,7 +3483,7 @@ export async function exportPracticeData(
   const validation = validatePracticeExportRestore(exported);
   if (!validation.valid) {
     throw new Error(
-      `Generated backup failed restore validation: ${validation.errors.join("; ")}`,
+      txUi("Generated backup failed restore validation: {validation}", { validation: validation.errors.join("; ") }),
     );
   }
   return exported;
@@ -4047,13 +4048,13 @@ export async function restorePracticeData(
   const summary = summarizePracticeExport(data);
   if (summary.missingSections.length > 0) {
     throw new Error(
-      `Backup is missing required sections: ${summary.missingSections.join(", ")}`,
+      txUi("Backup is missing required sections: {summary}", { summary: summary.missingSections.join(", ") }),
     );
   }
   const validation = validatePracticeExportRestore(data);
   if (!validation.valid) {
     throw new Error(
-      `Backup contains invalid restore data: ${validation.errors.join("; ")}`,
+      txUi("Backup contains invalid restore data: {validation}", { validation: validation.errors.join("; ") }),
     );
   }
   const targetValidation = validatePracticeFileRestoreTarget(data, practiceId);

@@ -54,7 +54,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={practice.logoUrl}
-                alt={`${practiceName} logo`}
+                alt={tx("{practice} logo", { practice: practiceName })}
                 className="h-10 w-10 shrink-0 rounded-lg border border-gray-200 bg-white object-contain p-0.5"
               />
             ) : practice ? (

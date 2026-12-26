@@ -5,6 +5,7 @@ import {
 } from "@/lib/email-preferences";
 import { setMarketingEmailPreferenceForHash } from "@/lib/platform-email-preferences";
 import { readRequestTextWithLimit } from "@/lib/request-json";
+import { tx } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -60,7 +61,7 @@ export async function POST(request: Request) {
     });
   } catch {
     return NextResponse.json(
-      { ok: false, error: "We could not save that preference. Try again." },
+      { ok: false, error: tx("We could not save that preference. Try again.") },
       { status: 503, headers: { "Cache-Control": "no-store" } },
     );
   }
@@ -78,7 +79,7 @@ function invalidLink() {
   return NextResponse.json(
     {
       ok: false,
-      error: "This email preference link is invalid or unavailable.",
+      error: tx("This email preference link is invalid or unavailable."),
     },
     { status: 400, headers: { "Cache-Control": "no-store" } },
   );

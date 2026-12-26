@@ -115,7 +115,7 @@ import {
   type BodyConditionScale,
   type MeasurementSystem,
 } from "@/lib/ambulatory-workspace";
-import { tx, txv, personName } from "@/lib/i18n";
+import { tx, txv, personName, uiLocale, txc } from "@/lib/i18n";
 import { pt } from "@/lib/pdf-text";
 
 function PatientChartChunkLoading() {
@@ -152,18 +152,18 @@ const VitalsTrendChart = dynamic(
 const speciesEmoji: Record<string, string> = PATIENT_SPECIES_EMOJI;
 
 function formatSex(sex: string | null): string {
-  if (!sex) return "Unknown";
+  if (!sex) return tx("Unknown");
   const labels: Record<string, string> = {
-    male: "Male (Intact)",
-    female: "Female (Intact)",
-    male_neutered: "Male (Neutered)",
-    female_spayed: "Female (Spayed)",
+    male: tx("Male (Intact)"),
+    female: tx("Female (Intact)"),
+    male_neutered: tx("Male (Neutered)"),
+    female_spayed: tx("Female (Spayed)"),
   };
   return labels[sex] ?? sex;
 }
 
 function calculateAge(dob: string | null): string {
-  if (!dob) return "Unknown";
+  if (!dob) return tx("Unknown");
   const birth = new Date(dob);
   const now = new Date();
   const years = now.getFullYear() - birth.getFullYear();
@@ -424,7 +424,7 @@ export default function PatientDetailPage() {
           kind: "response",
           status: res.status,
         });
-        throw new Error(json.error ?? "Upload failed");
+        throw new Error(json.error ?? tx("Upload failed"));
       }
 
       photoUploadAttemptRef.current = settleManagedUploadAttempt(attempt, {
@@ -439,7 +439,7 @@ export default function PatientDetailPage() {
         });
       }
       const message =
-        err instanceof Error ? err.message : "Failed to upload photo";
+        err instanceof Error ? err.message : tx("Failed to upload photo");
       setPhotoUploadError(message);
       toast.error(message);
     } finally {
@@ -555,7 +555,7 @@ export default function PatientDetailPage() {
   const startFieldVisit = trpc.appointments.startFieldVisit.useMutation({
     onSuccess: ({ appointment, created }) => {
       toast.success(
-        created ? "Field visit started" : "Open field visit resumed",
+        created ? tx("Field visit started") : tx("Open field visit resumed"),
       );
       router.push(`/encounters/${appointment.id}`);
     },
@@ -619,7 +619,7 @@ export default function PatientDetailPage() {
   const patientData = patient;
   const recordsTimeZone = verifiedRecordsSettings.timezone;
   const recordsPracticeName =
-    verifiedRecordsSettings.name ?? "Veterinary Practice";
+    verifiedRecordsSettings.name ?? tx("Veterinary Practice");
   const recordsPracticePhone = verifiedRecordsSettings.phone;
   const ambulatoryProfile = verifiedRecordsSettings.ambulatoryWorkspace;
   const fieldVisitLocations = fieldVisitLocationsQuery.data ?? [];
@@ -651,7 +651,7 @@ export default function PatientDetailPage() {
     ? ambulatoryProfile.measurementSystem === "us_customary"
       ? `${roundClinicalMeasurement(kilogramsToPounds(Number(latestWeightKg)))} lb`
       : `${roundClinicalMeasurement(Number(latestWeightKg), 3)} kg`
-    : "Not recorded";
+    : tx("Not recorded");
   const latestVisit = recentVisitsQuery.data?.[0];
   const latestSnapshotVitals = snapshotVitalsQuery.data?.find(
     (vital) => !vital.correctionId,
@@ -681,8 +681,8 @@ export default function PatientDetailPage() {
           : null,
       ]
         .filter((value): value is string => Boolean(value))
-        .join(" · ") || "Recorded without summary values"
-    : "None recorded";
+        .join(" · ") || tx("Recorded without summary values")
+    : tx("None recorded");
   const currentVaccinations = (vaccinationsQuery.data ?? []).filter(
     (vaccination) => !vaccination.correctionId,
   );
@@ -692,13 +692,11 @@ export default function PatientDetailPage() {
     )
     .sort()[0];
   const vaccinationSummary = currentVaccinations.length
-    ? String(currentVaccinations.length) +
-      " recorded" +
+    ? tx("{count} recorded", { count: currentVaccinations.length }) +
       (nextVaccinationDueDate
-        ? " · next due " +
-          formatClinicalDate(nextVaccinationDueDate, recordsTimeZone)
-        : " · no due date recorded")
-    : "None recorded";
+        ? tx(" · next due {date}", { date: formatClinicalDate(nextVaccinationDueDate, recordsTimeZone) })
+        : tx(" · no due date recorded"))
+    : tx("None recorded");
 
   async function handleDownloadSummary() {
     try {
@@ -729,7 +727,7 @@ export default function PatientDetailPage() {
         !prescriptionsResult.data
       ) {
         throw new Error(
-          "Unable to load complete medical summary data. Please retry.",
+          tx("Unable to load complete medical summary data. Please retry."),
         );
       }
 
@@ -789,7 +787,7 @@ export default function PatientDetailPage() {
               ? formatClinicalDateTime(n.finalizedAt, recordsTimeZone)
               : undefined,
             replacementForLabel: n.replacesSoapNoteId
-              ? pt("SOAP note dated {date}", {
+              ? pt(tx("SOAP note dated {date}"), {
                   date: formatClinicalDate(
                     soapNotes.find(
                       (source) => source.id === n.replacesSoapNoteId,
@@ -817,7 +815,7 @@ export default function PatientDetailPage() {
                 Boolean(allergy.correctedAt),
             )
             .map((allergy) => ({
-              recordLabel: pt("Allergy “{name}” recorded {date}", {
+              recordLabel: pt(tx("Allergy “{name}” recorded {date}"), {
                 name: allergy.allergen,
                 date: formatClinicalDate(
                   allergy.notedAt,
@@ -837,7 +835,7 @@ export default function PatientDetailPage() {
                 note.status === "finalized" && Boolean(note.correctionId),
             )
             .map((note) => ({
-              recordLabel: pt("SOAP note dated {date}", {
+              recordLabel: pt(tx("SOAP note dated {date}"), {
                 date: formatClinicalDate(
                   note.createdAt,
                   recordsTimeZone,
@@ -856,8 +854,8 @@ export default function PatientDetailPage() {
                         candidate.id === note.replacementSoapNoteId,
                     );
                     return replacement
-                      ? pt("{label}, finalized by {name}", {
-                          label: pt("SOAP note dated {date}", {
+                      ? pt(tx("{label}, finalized by {name}"), {
+                          label: pt(tx("SOAP note dated {date}"), {
                             date: formatClinicalDate(
                               replacement.createdAt,
                               recordsTimeZone,
@@ -887,7 +885,7 @@ export default function PatientDetailPage() {
       toast.error(
         err instanceof Error
           ? err.message
-          : "Failed to generate medical summary",
+          : tx("Failed to generate medical summary"),
       );
     }
   }
@@ -921,7 +919,7 @@ export default function PatientDetailPage() {
             <div>
               <p className="font-semibold">{tx("Opened the canonical chart for a merged patient identity")}</p>
               <p className="mt-1">
-                {patient.mergeMetadata.sourceSnapshot.name}{" "}{tx("was merged into this chart by")}{" "}{patient.mergeMetadata.performedByName}{" "}{tx("on")}{" "}
+                {patient.mergeMetadata.sourceSnapshot.name}{" "}{tx("was merged into this chart by")}{" "}{patient.mergeMetadata.performedByName}{" "}{txc("on", "date")}{" "}
                 {formatClinicalDateTime(
                   patient.mergeMetadata.createdAt,
                   recordsTimeZone,
@@ -996,13 +994,13 @@ export default function PatientDetailPage() {
                     "inline-block h-2.5 w-2.5 rounded-full",
                     statusColor,
                   )}
-                  title={patient.status ?? tx("active")}
+                  title={String(txv(patient.status ?? "active"))}
                 />
               </div>
               <p className="text-sm text-muted-foreground">
                 {patient.species &&
-                  patient.species.charAt(0).toUpperCase() +
-                    patient.species.slice(1)}
+                  txv(patient.species.charAt(0).toUpperCase() +
+                    patient.species.slice(1))}
                 {patient.breed ? ` \u00B7 ${patient.breed}` : ""}
                 {" \u00B7 "}
                 {calculateAge(patient.dob)}
@@ -1178,7 +1176,7 @@ export default function PatientDetailPage() {
                 <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{tx("Last visit")}</dt>
                 <dd className="mt-1">
                   {latestVisit
-                    ? `${formatClinicalDate(latestVisit.startTime, recordsTimeZone)} · ${latestVisit.origin === "field" ? "Field visit" : (latestVisit.typeName ?? "Appointment")}`
+                    ? `${formatClinicalDate(latestVisit.startTime, recordsTimeZone)} · ${latestVisit.origin === "field" ? tx("Field visit") : (latestVisit.typeName ?? tx("Appointment"))}`
                     : tx("No prior visits")}
                 </dd>
               </div>
@@ -1230,7 +1228,7 @@ export default function PatientDetailPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-semibold">{allergy.allergen}</span>
                     <span className="text-xs font-semibold uppercase tracking-wide">
-                      {allergy.severity}
+                      {txv(allergy.severity)}
                     </span>
                   </div>
                   <p className="mt-1 text-xs">{tx("Reaction:")}{" "}{allergy.reaction || tx("Not documented")}
@@ -1239,7 +1237,7 @@ export default function PatientDetailPage() {
                     correction={null}
                     canCorrect={canCorrectClinicalRecords}
                     isPending={correctAllergy.isPending}
-                    triggerLabel="Mark allergy entered in error"
+                    triggerLabel={tx("Mark allergy entered in error")}
                     description={tx("The original allergy and this permanent reason remain in staff chart history. The allergy will stop feeding current alerts, prescription safety, AI context, PDF summaries, and the client portal.")}
                     timeZone={recordsTimeZone}
                     onCorrect={(reason) =>
@@ -1328,7 +1326,7 @@ export default function PatientDetailPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-semibold">{allergy.allergen}</span>
                     <span className="text-xs uppercase text-muted-foreground">
-                      {allergy.severity}
+                      {txv(allergy.severity)}
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">{tx("Reaction:")}{" "}{allergy.reaction || tx("Not documented")}
@@ -1408,8 +1406,8 @@ export default function PatientDetailPage() {
                 <dt className="text-sm text-muted-foreground">{tx("Species")}</dt>
                 <dd className="mt-0.5 text-sm font-medium">
                   {patient.species
-                    ? patient.species.charAt(0).toUpperCase() +
-                      patient.species.slice(1)
+                    ? txv(patient.species.charAt(0).toUpperCase() +
+                      patient.species.slice(1))
                     : "\u2014"}
                 </dd>
               </div>
@@ -1941,10 +1939,10 @@ function VitalsTab({
 
       {error ? (
         <PatientDetailErrorPanel
-          message={`Unable to load vitals. ${error.message}`}
+          message={tx("Unable to load vitals. {message}", { message: error.message })}
         />
       ) : vitalsMissing ? (
-        <PatientDetailErrorPanel message="Unable to load vitals. Please retry." />
+        <PatientDetailErrorPanel message={tx("Unable to load vitals. Please retry.")} />
       ) : isLoading ? (
         <PatientDetailLoadingPanel label={tx("Loading vitals...")} />
       ) : !vitals || vitals.length === 0 ? (
@@ -2111,9 +2109,9 @@ function VaccinationsTab({
       });
       if (!certificate.ready) {
         toast.error(
-          `Complete these details before issuing the certificate: ${certificate.missingFields.join(
+          tx("Complete these details before issuing the certificate: {certificate}.", { certificate: certificate.missingFields.join(
             ", ",
-          )}.`,
+          ) }),
         );
         return;
       }
@@ -2197,7 +2195,7 @@ function VaccinationsTab({
       toast.success(tx("Certificate downloaded"));
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Unable to create certificate",
+        err instanceof Error ? err.message : tx("Unable to create certificate"),
       );
     }
   }
@@ -2205,14 +2203,14 @@ function VaccinationsTab({
   if (error) {
     return (
       <PatientDetailErrorPanel
-        message={`Unable to load vaccination records. ${error.message}`}
+        message={tx("Unable to load vaccination records. {message}", { message: error.message })}
       />
     );
   }
 
   if (vaccinationsMissing) {
     return (
-      <PatientDetailErrorPanel message="Unable to load vaccination records. Please retry." />
+      <PatientDetailErrorPanel message={tx("Unable to load vaccination records. Please retry.")} />
     );
   }
 
@@ -2284,11 +2282,11 @@ function VaccinationsTab({
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {(
               [
-                ["Product name", "productName"],
-                ["Manufacturer", "manufacturer"],
-                ["Lot number", "lotNumber"],
-                ["Product expiration", "productExpirationDate"],
-                ["Rabies tag", "rabiesTagNumber"],
+                [tx("Product name"), "productName"],
+                [tx("Manufacturer"), "manufacturer"],
+                [tx("Lot number"), "lotNumber"],
+                [tx("Product expiration"), "productExpirationDate"],
+                [tx("Rabies tag"), "rabiesTagNumber"],
               ] as const
             ).map(([label, field]) => (
               <label
@@ -2542,10 +2540,10 @@ function MedicalRecordsTab({
       {!historySearchActive ? (
         error ? (
           <PatientDetailErrorPanel
-            message={`Unable to load medical records. ${error.message}`}
+            message={tx("Unable to load medical records. {message}", { message: error.message })}
           />
         ) : notesMissing ? (
-          <PatientDetailErrorPanel message="Unable to load medical records. Please retry." />
+          <PatientDetailErrorPanel message={tx("Unable to load medical records. Please retry.")} />
         ) : isLoading ? (
           <PatientDetailLoadingPanel label={tx("Loading medical records...")} />
         ) : !notes || notes.length === 0 ? (
@@ -2591,7 +2589,7 @@ function MedicalRecordsTab({
                         ? formatClinicalDate(
                             note.createdAt,
                             timeZone,
-                            "Unknown",
+                            tx("Unknown"),
                           )
                         : tx("Unknown")}
                     </p>
@@ -2612,7 +2610,7 @@ function MedicalRecordsTab({
                   <p className="text-xs text-muted-foreground">
                     {note.imported
                       ? note.authorName
-                        ? `Imported by ${note.authorName}`
+                        ? tx("Imported by {authorName}", { authorName: note.authorName })
                         : tx("Imported record")
                       : (note.authorName ?? tx("Unknown author"))}
                   </p>
@@ -2620,7 +2618,7 @@ function MedicalRecordsTab({
                 {note.status === "finalized" ? (
                   <p className="mb-3 text-xs text-muted-foreground">{tx("Finalized by")}{" "}{note.finalizerName ?? tx("Unknown clinician")}
                     {note.finalizedAt
-                      ? ` on ${formatClinicalDateTime(note.finalizedAt, timeZone)}`
+                      ? tx(" on {date}", { date: formatClinicalDateTime(note.finalizedAt, timeZone) })
                       : ""}
                   </p>
                 ) : note.appointmentId && canCorrectClinicalRecords ? (
@@ -2641,10 +2639,10 @@ function MedicalRecordsTab({
                 <dl className="grid gap-3 sm:grid-cols-2">
                   {(
                     [
-                      ["Subjective", note.subjective],
-                      ["Objective", note.objective],
-                      ["Assessment", note.assessment],
-                      ["Plan", note.plan],
+                      [tx("Subjective"), note.subjective],
+                      [tx("Objective"), note.objective],
+                      [tx("Assessment"), note.assessment],
+                      [tx("Plan"), note.plan],
                     ] as const
                   ).map(([label, value]) =>
                     value ? (
@@ -2700,7 +2698,7 @@ function MedicalRecordsTab({
                             }
                           : null
                       }
-                      triggerLabel="Void without replacement"
+                      triggerLabel={tx("Void without replacement")}
                       description={tx("The original stays in permanent chart history but leaves current clinical summaries immediately. If its content needs correction, cancel and use Replace finalized SOAP. Use void alone only when no replacement belongs on this encounter; closeout will require a documented reason.")}
                       canCorrect={canCorrectClinicalRecords}
                       isPending={
@@ -2870,13 +2868,13 @@ function AppointmentsTab({
   if (error) {
     return (
       <PatientDetailErrorPanel
-        message={`Unable to load appointments. ${error.message}`}
+        message={tx("Unable to load appointments. {message}", { message: error.message })}
       />
     );
   }
   if (visitsMissing) {
     return (
-      <PatientDetailErrorPanel message="Unable to load appointments. Please retry." />
+      <PatientDetailErrorPanel message={tx("Unable to load appointments. Please retry.")} />
     );
   }
   if (isLoading) {
@@ -2939,7 +2937,7 @@ function AppointmentsTab({
                       ? formatClinicalDateTime(
                           visit.startTime,
                           timeZone,
-                          "Unknown",
+                          tx("Unknown"),
                         )
                       : tx("Unknown")}
                   </td>
@@ -2966,7 +2964,7 @@ function AppointmentsTab({
                           "bg-gray-100 text-gray-600",
                       )}
                     >
-                      {visit.status.replace(/_/g, " ")}
+                      {txv(visit.status.replace(/_/g, " "))}
                     </span>
                   </td>
                   <td className="max-w-xs truncate px-4 py-3 text-muted-foreground">
@@ -3050,18 +3048,16 @@ function PatientFileRows({
               </p>
               <p className="truncate text-xs text-muted-foreground">
                 {kind === "consent"
-                  ? `Signed consent${
-                      file.consentSignerName
-                        ? ` · Signed by ${file.consentSignerName}`
-                        : ""
-                    }`
+                  ? tx("Signed consent{file}", { file: file.consentSignerName
+                        ? tx(" · Signed by {consentSignerName}", { consentSignerName: file.consentSignerName })
+                        : "" })
                   : file.category === "lab-results"
                     ? tx("Lab report")
                     : file.category === "documents"
                       ? tx("External record")
                       : tx("Document")}
                 {" · "}
-                {formatClinicalDateTime(file.createdAt, timeZone, "Unknown")}
+                {formatClinicalDateTime(file.createdAt, timeZone, tx("Unknown"))}
               </p>
             </div>
             <a
@@ -3185,13 +3181,13 @@ function DocumentsTab({
   if (error) {
     return (
       <PatientDetailErrorPanel
-        message={`Unable to load documents. ${error.message}`}
+        message={tx("Unable to load documents. {message}", { message: error.message })}
       />
     );
   }
   if (filesMissing) {
     return (
-      <PatientDetailErrorPanel message="Unable to load documents. Please retry." />
+      <PatientDetailErrorPanel message={tx("Unable to load documents. Please retry.")} />
     );
   }
   if (isLoading) {
@@ -3281,13 +3277,13 @@ function InvoicesTab({ patientId }: { patientId: string }) {
   if (error) {
     return (
       <PatientDetailErrorPanel
-        message={`Unable to load invoices. ${error.message}`}
+        message={tx("Unable to load invoices. {message}", { message: error.message })}
       />
     );
   }
   if (invoicesMissing) {
     return (
-      <PatientDetailErrorPanel message="Unable to load invoices. Please retry." />
+      <PatientDetailErrorPanel message={tx("Unable to load invoices. Please retry.")} />
     );
   }
   if (isLoading) {
@@ -3323,7 +3319,7 @@ function InvoicesTab({ patientId }: { patientId: string }) {
             >
               <td className="px-4 py-3 text-muted-foreground">
                 {invoice.createdAt
-                  ? new Date(invoice.createdAt).toLocaleDateString()
+                  ? new Date(invoice.createdAt).toLocaleDateString(uiLocale())
                   : "—"}
               </td>
               <td className="px-4 py-3 text-right tabular-nums font-medium">
@@ -3341,7 +3337,7 @@ function InvoicesTab({ patientId }: { patientId: string }) {
                     ] ?? "bg-gray-100 text-gray-600",
                   )}
                 >
-                  {invoice.isEstimate ? tx("estimate") : invoice.status}
+                  {invoice.isEstimate ? tx("estimate") : txv(invoice.status)}
                 </span>
               </td>
               <td className="px-4 py-3 text-right">

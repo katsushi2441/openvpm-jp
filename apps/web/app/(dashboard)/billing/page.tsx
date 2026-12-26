@@ -40,16 +40,16 @@ import {
   isBillingAmountWithinBalance,
 } from "@/lib/billing/policy";
 import { isSafeCheckoutRedirectUrl } from "@/lib/checkout-redirect";
-import { tx, uiLocale, txv, personName } from "@/lib/i18n";
+import { tx, uiLocale, txv, personName, txc } from "@/lib/i18n";
 
 const STATUS_TABS = [
-  { label: "All", value: undefined, isEstimate: false as const },
-  { label: "Draft", value: "draft", isEstimate: false as const },
-  { label: "Sent", value: "sent", isEstimate: false as const },
-  { label: "Paid", value: "paid", isEstimate: false as const },
-  { label: "Overdue", value: "overdue", isEstimate: false as const },
-  { label: "Void", value: "void", isEstimate: false as const },
-  { label: "Estimates", value: undefined, isEstimate: true as const },
+  { label: tx("All"), value: undefined, isEstimate: false as const },
+  { label: tx("Draft"), value: "draft", isEstimate: false as const },
+  { label: tx("Sent"), value: "sent", isEstimate: false as const },
+  { label: tx("Paid"), value: "paid", isEstimate: false as const },
+  { label: tx("Overdue"), value: "overdue", isEstimate: false as const },
+  { label: tx("Void"), value: "void", isEstimate: false as const },
+  { label: tx("Estimates"), value: undefined, isEstimate: true as const },
 ] as const;
 
 const STATUS_STYLES: Record<string, string> = {
@@ -64,12 +64,12 @@ const STATUS_STYLES: Record<string, string> = {
 };
 
 const PAYMENT_METHODS = [
-  { label: "Cash", value: "cash" },
-  { label: "Credit Card", value: "credit_card" },
-  { label: "Debit Card", value: "debit_card" },
-  { label: "Check", value: "check" },
-  { label: "Online", value: "online" },
-  { label: "Other", value: "other" },
+  { label: tx("Cash"), value: "cash" },
+  { label: tx("Credit Card"), value: "credit_card" },
+  { label: tx("Debit Card"), value: "debit_card" },
+  { label: tx("Check"), value: "check" },
+  { label: tx("Online"), value: "online" },
+  { label: tx("Other"), value: "other" },
 ] as const;
 
 const BILLING_ACTION_REASON_MIN_LENGTH = 5;
@@ -642,8 +642,7 @@ function DispenseChargeQueuePanel({
                   ) : null}
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  {item.patientName} · {item.clientFirstName}{" "}
-                  {item.clientLastName}{" "}{tx("· Qty")}{" "}{item.quantity}{" "}{tx("at")}{" "}
+                  {item.patientName} · {personName(item.clientFirstName, item.clientLastName)}{" "}{tx("· Qty")}{" "}{item.quantity}{" "}{txc("at", "price")}{" "}
                   {formatCurrency(item.unitPrice)}{" "}{tx("· dispensed")}{" "}
                   {formatBillingInstantDate(item.createdAt, billingTimeZone)}
                   {item.appointmentId ? (
@@ -779,8 +778,8 @@ function WellnessBillingPanel({
 
   const generateInvoices = trpc.wellness.generateDueInvoices.useMutation({
     onSuccess: (result) => {
-      const label = result.generated === 1 ? "invoice" : "invoices";
-      toast.success(`${result.generated} wellness ${label} generated`);
+      const label = result.generated === 1 ? txc("invoice", "count") : txc("invoices", "count");
+      toast.success(tx("{generated} wellness {label} generated", { generated: result.generated, label: label }));
       utils.wellness.listDue.invalidate();
       utils.billing.listInvoices.invalidate();
     },
@@ -828,9 +827,7 @@ function WellnessBillingPanel({
                 ? dueQuery.error.message
                 : dueMembershipsMissing
                 ? tx("Unable to load due wellness memberships. Please retry.")
-                : `${dueMemberships.length} scheduled invoice${
-                    dueMemberships.length === 1 ? "" : tx("s")
-                  } due, ${formatCurrency(totalDue)} before tax`}
+                : tx("{dueMemberships} scheduled invoice{dueMemberships2} due, {formatCurrency} before tax", { dueMemberships: dueMemberships.length, dueMemberships2: dueMemberships.length === 1 ? "" : tx("s"), formatCurrency: formatCurrency(totalDue) })}
             </p>
             {!dueMembershipsUnavailable && !dueQuery.isLoading && (
               <p className="mt-1 text-xs text-muted-foreground">{tx("OpenVPM generates invoices for each billing date; staff still collect payment on each invoice.")}</p>
@@ -866,7 +863,7 @@ function WellnessBillingPanel({
               <tr className="border-b border-border bg-muted/40">
                 <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tx("Client")}</th>
                 <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tx("Patient")}</th>
-                <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tx("Plan")}</th>
+                <th className="px-4 py-3 text-left font-medium text-muted-foreground">{txc("Plan", "wellness")}</th>
                 <th className="px-4 py-3 text-left font-medium text-muted-foreground">{tx("Due")}</th>
                 <th className="px-4 py-3 text-right font-medium text-muted-foreground">{tx("Amount")}</th>
               </tr>
@@ -1144,8 +1141,7 @@ function InvoiceRow({
                 <div className="flex items-center gap-6 text-sm">
                   <span className="text-muted-foreground">{tx("Client:")}{" "}
                     <span className="text-foreground font-medium">
-                      {detail.data.clientFirstName}{" "}
-                      {detail.data.clientLastName}
+                      {personName(detail.data.clientFirstName, detail.data.clientLastName)}
                     </span>
                   </span>
                   {detail.data.clientEmail && (
@@ -1174,7 +1170,7 @@ function InvoiceRow({
                         >
                           <td className="py-2">{item.description}</td>
                           <td className="py-2 capitalize text-muted-foreground">
-                            {item.itemType} · {item.taxable ? tx("taxable") : tx("not taxable")}
+                            {txv(item.itemType)} · {item.taxable ? tx("taxable") : tx("not taxable")}
                           </td>
                           <td className="py-2 text-right tabular-nums">
                             {item.quantity}
@@ -1846,7 +1842,7 @@ function PaymentSection({
                     : "\u2014"}
                 </td>
                 <td className="py-2 capitalize text-muted-foreground">
-                  {adjustment.type.replace(/_/g, " ")}
+                  {txv(adjustment.type.replace(/_/g, " "))}
                 </td>
                 <td className="py-2 text-right tabular-nums font-medium text-teal-600">
                   {formatCurrency(adjustment.amount)}
@@ -1868,7 +1864,7 @@ function PaymentSection({
       <ActionConfirmationDialog
         open={refundTarget !== null}
         title={tx("Refund payment?")}
-        description={`Refund ${formatCurrency(refundTarget?.amount ?? "0")}? Card payments are refunded through Stripe.`}
+        description={tx("Refund {formatCurrency}? Card payments are refunded through Stripe.", { formatCurrency: formatCurrency(refundTarget?.amount ?? "0") })}
         confirmLabel={tx("Refund payment")}
         confirmVariant="destructive"
         isPending={refundPayment.isPending}

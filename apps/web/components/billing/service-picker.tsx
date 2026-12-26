@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronsUpDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { tx } from "@/lib/i18n";
+import { tx, txv } from "@/lib/i18n";
 
 export interface ServicePickerService {
   id: string;
@@ -213,7 +213,7 @@ export function ServicePicker({
                   ) : null}
                   {service.category ? (
                     <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
-                      {service.category}
+                      {txv(service.category)}
                     </span>
                   ) : null}
                   <span className="shrink-0 tabular-nums text-muted-foreground">

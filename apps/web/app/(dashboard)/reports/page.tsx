@@ -341,9 +341,9 @@ function RevenueTab({ dateRange }: { dateRange: DateRange }) {
       : null;
   const rangeSubtitle =
     diff !== null && diff !== 0
-      ? `${diff > 0 ? "+" : ""}${diff}% vs previous period`
+      ? tx("{diff}{diff2}% vs previous period", { diff: diff > 0 ? "+" : "", diff2: diff })
       : diff === null && data.total > 0
-        ? "New revenue this period"
+        ? tx("New revenue this period")
         : undefined;
   const revenueRows = [
     [
@@ -371,7 +371,7 @@ function RevenueTab({ dateRange }: { dateRange: DateRange }) {
         from: data.range.startDate,
         to: data.range.endDate,
       }),
-      columns: ["Metric", "Period", "Amount"],
+      columns: [tx("Metric"), tx("Period"), tx("Amount")],
       rows: revenueRows.map(([metric, period, amount]) => [
         pt(String(metric)),
         String(period).replace(/^(\S+) to (\S+)$/, (_whole, from, to) =>
@@ -468,13 +468,13 @@ function AppointmentsTab({ dateRange }: { dateRange: DateRange }) {
         to: data.range.endDate,
       }),
       columns: [
-        "Section",
-        "Doctor",
-        "Total",
-        "Completed",
-        "No-shows",
-        "Cancelled",
-        "Fill Rate",
+        tx("Section"),
+        tx("Doctor"),
+        tx("Total"),
+        tx("Completed"),
+        tx("No-shows"),
+        tx("Cancelled"),
+        tx("Fill Rate"),
       ],
       rows: appointmentRows.map((row) => [
         pt(String(row[0])),
@@ -595,7 +595,7 @@ function ServicesTab({ dateRange }: { dateRange: DateRange }) {
         from: data.range.startDate,
         to: data.range.endDate,
       }),
-      columns: ["Service", "Count", "Revenue"],
+      columns: [tx("Service"), tx("Count"), tx("Revenue")],
       rows: serviceRows.map(([name, count, revenue]) => [
         name,
         count,
@@ -710,12 +710,12 @@ function InventoryTab() {
       filename: reportFilename("inventory", undefined, "pdf"),
       title: tx("Inventory Alerts Report"),
       columns: [
-        "Section",
-        "Product",
+        tx("Section"),
+        tx("Product"),
         "SKU",
-        "Stock",
-        "Reorder Point",
-        "Expiration",
+        tx("Stock"),
+        tx("Reorder Point"),
+        tx("Expiration"),
       ],
       rows: inventoryRows.map(([section, ...rest]) => [
         pt(String(section)),

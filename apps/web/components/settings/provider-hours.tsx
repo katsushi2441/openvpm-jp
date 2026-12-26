@@ -15,13 +15,13 @@ type ProviderWindow = {
 };
 
 const DAYS = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
+  tx("Sunday"),
+  tx("Monday"),
+  tx("Tuesday"),
+  tx("Wednesday"),
+  tx("Thursday"),
+  tx("Friday"),
+  tx("Saturday"),
 ] as const;
 
 function weekdayPreset(): ProviderWindow[] {
@@ -37,14 +37,14 @@ function scheduleError(windows: ProviderWindow[]): string | null {
     const day = windows
       .filter((window) => window.dayOfWeek === dayOfWeek)
       .sort((left, right) => left.startTime.localeCompare(right.startTime));
-    if (day.length > 3) return "Use at most three working windows per day.";
+    if (day.length > 3) return tx("Use at most three working windows per day.");
     for (let index = 0; index < day.length; index += 1) {
       const window = day[index]!;
       if (window.startTime >= window.endTime) {
-        return `${DAYS[dayOfWeek]} hours must end after they start.`;
+        return tx("{DAYS} hours must end after they start.", { DAYS: DAYS[dayOfWeek] });
       }
       if (index > 0 && window.startTime < day[index - 1]!.endTime) {
-        return `${DAYS[dayOfWeek]} working windows cannot overlap.`;
+        return tx("{DAYS} working windows cannot overlap.", { DAYS: DAYS[dayOfWeek] });
       }
     }
   }
@@ -170,8 +170,8 @@ export function ProviderHours() {
                     <p className="text-sm font-medium">{provider.name}</p>
                     <p className="text-xs text-muted-foreground">
                       {windows.length === 0
-                        ? `No hours set at ${selectedLocation.name}`
-                        : `${dayCount} day${dayCount === 1 ? "" : tx("s")} · ${windows.length} working window${windows.length === 1 ? "" : tx("s")}`}
+                        ? tx("No hours set at {name}", { name: selectedLocation.name })
+                        : tx("{dayCount} day{dayCount2} · {windows} working window{windows2}", { dayCount: dayCount, dayCount2: dayCount === 1 ? "" : tx("s"), windows: windows.length, windows2: windows.length === 1 ? "" : tx("s") })}
                     </p>
                     {homeLocation ? (
                       <p className="text-xs text-muted-foreground">{tx("Home base:")}{" "}{homeLocation.name}
@@ -179,10 +179,9 @@ export function ProviderHours() {
                     ) : null}
                     {provider.unspecifiedWindowCount > 0 ? (
                       <p className="text-xs text-amber-700">
-                        {provider.unspecifiedWindowCount}{" "}{tx("legacy practice-wide working")}{" "}
                         {provider.unspecifiedWindowCount === 1
-                          ? tx("window")
-                          : tx("windows")}
+                          ? tx("1 legacy practice-wide working window")
+                          : tx("{count} legacy practice-wide working windows", { count: provider.unspecifiedWindowCount })}
                       </p>
                     ) : null}
                   </div>
@@ -250,7 +249,7 @@ export function ProviderHours() {
                                   className="flex items-center gap-2"
                                 >
                                   <Input
-                                    aria-label={`${dayName} start time`}
+                                    aria-label={tx("{dayName} start time", { dayName: dayName })}
                                     className="h-8 w-32"
                                     type="time"
                                     value={window.startTime}
@@ -270,7 +269,7 @@ export function ProviderHours() {
                                   />
                                   <span className="text-xs text-muted-foreground">{tx("to")}</span>
                                   <Input
-                                    aria-label={`${dayName} end time`}
+                                    aria-label={tx("{dayName} end time", { dayName: dayName })}
                                     className="h-8 w-32"
                                     type="time"
                                     value={window.endTime}
@@ -289,7 +288,7 @@ export function ProviderHours() {
                                     }
                                   />
                                   <Button
-                                    aria-label={`Remove ${dayName} working window`}
+                                    aria-label={tx("Remove {dayName} working window", { dayName: dayName })}
                                     size="sm"
                                     variant="ghost"
                                     onClick={() =>

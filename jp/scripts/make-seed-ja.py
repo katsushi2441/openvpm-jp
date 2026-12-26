@@ -41,6 +41,13 @@ STAFF = {
     '"Morgan Bailey"': '"山本 あおい"',
     '"Casey Reed"': '"中村 蓮"',
 }
+# 埋め込みのある文（そのまま置き換える）
+TEMPLATES = {
+    '`Hi ${someClients[i]!.firstName}, this is Neighborhood Veterinary reminding you of your appointment tomorrow. Reply C to confirm or R to reschedule.`':
+        '`${someClients[i]!.lastName} ${someClients[i]!.firstName} 様\u3000みほん動物病院です。明日のご予約のお知らせです。ご都合が変わったときは、このメッセージへの返信かお電話でお知らせください。`',
+    '`Patient recovered well. Post-op monitoring for ${Math.floor(proc.durationMinutes / 2)} minutes. Discharged with standard post-operative instructions.`':
+        '`術後の経過は良好。${Math.floor(proc.durationMinutes / 2)}分間の経過観察のあと、術後の過ごし方を説明して退院。`',
+}
 # 飼い主（姓・名・住所・市区町村・都道府県・郵便番号・電話）
 OWNERS = [
     ('鈴木', '一郎'), ('田中', '恵子'), ('佐藤', '誠'), ('小林', '由美'), ('加藤', '大輔'),
@@ -96,7 +103,7 @@ def yen(m):
 
 def main():
     s = open(SRC, encoding='utf-8').read()
-    for a, b in {**PRACTICE, **STAFF}.items():
+    for a, b in {**PRACTICE, **STAFF, **TEMPLATES}.items():
         s = s.replace(a, b)
     # 医院の国・通貨・税率
     s = s.replace('      timezone: "Asia/Tokyo",\n      subscriptionTier: "cloud",',

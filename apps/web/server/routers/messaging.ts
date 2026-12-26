@@ -65,6 +65,7 @@ import {
 import { alertOps } from "@/lib/alerts";
 import { envFlagEnabled } from "@/lib/env-bool";
 import { loadSmsProviderEventGateSummaryInTransaction } from "@/lib/messaging/sms-provider-event-operations";
+import { tx as txUi } from "@/lib/i18n";
 
 const adminOnly = protectedProcedure.use(requireRole("admin"));
 const MESSAGING_NUMBER_ORDERED_DETAIL =
@@ -106,11 +107,11 @@ const messagingPhoneInput = z
   .trim()
   .min(
     MESSAGING_PHONE_MIN_LENGTH,
-    `Phone number must be at least ${MESSAGING_PHONE_MIN_LENGTH} characters.`,
+    txUi("Phone number must be at least {MESSAGING_PHONE_MIN_LENGTH} characters.", { MESSAGING_PHONE_MIN_LENGTH: MESSAGING_PHONE_MIN_LENGTH }),
   )
   .max(
     MESSAGING_PHONE_MAX_LENGTH,
-    `Phone number must be at most ${MESSAGING_PHONE_MAX_LENGTH} characters.`,
+    txUi("Phone number must be at most {MESSAGING_PHONE_MAX_LENGTH} characters.", { MESSAGING_PHONE_MAX_LENGTH: MESSAGING_PHONE_MAX_LENGTH }),
   )
   .transform((value, ctx) => {
     const e164 = normalizeE164(value);
@@ -955,7 +956,7 @@ export const messagingRouter = createRouter({
           .string()
           .regex(
             new RegExp(`^\\d{${MESSAGING_AREA_CODE_LENGTH}}$`),
-            `Area code must be ${MESSAGING_AREA_CODE_LENGTH} digits`,
+            txUi("Area code must be {MESSAGING_AREA_CODE_LENGTH} digits", { MESSAGING_AREA_CODE_LENGTH: MESSAGING_AREA_CODE_LENGTH }),
           )
           .optional(),
         limit: z
@@ -1321,12 +1322,12 @@ export const messagingRouter = createRouter({
           });
           if (profileIssues.length > 0 || verifiedProfile.enabled !== false) {
             throw new TelnyxError(
-              `The provider messaging profile is not safe for number purchase: ${[
+              txUi("The provider messaging profile is not safe for number purchase: {profileIssues}.", { profileIssues: [
                 ...profileIssues,
                 ...(verifiedProfile.enabled === false
                   ? []
                   : ["profile is not disabled"]),
-              ].join("; ")}.`,
+              ].join("; ") }),
               409,
             );
           }
@@ -1664,7 +1665,7 @@ export const messagingRouter = createRouter({
         if (providerEventGate.total > 0) {
           throw new TRPCError({
             code: "PRECONDITION_FAILED",
-            message: `${providerEventGate.total} provider event${providerEventGate.total === 1 ? "" : "s"} must be projected or reconciled before clinic SMS sending can be enabled.`,
+            message: txUi("{total} provider event{providerEventGate} must be projected or reconciled before clinic SMS sending can be enabled.", { total: providerEventGate.total, providerEventGate: providerEventGate.total === 1 ? "" : txUi("s") }),
           });
         }
         assertHostedSendingAllowed(ctx.practiceId, input.locationId);

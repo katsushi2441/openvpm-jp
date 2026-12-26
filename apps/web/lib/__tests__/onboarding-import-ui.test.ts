@@ -82,7 +82,7 @@ describe("onboarding import UI", () => {
     );
     expect(source).toContain("? activePreview.errors");
     expect(source).not.toContain("if (activePreview.total === 0) {");
-    expect(source).toContain("`all ${errors.length} issues`");
+    expect(source).toContain("`Download all ${errors.length} issues`");
     expect(source).not.toContain("clientCsv:");
     expect(source).not.toContain("function parseCSV");
     expect(source).not.toContain("row.first_name");

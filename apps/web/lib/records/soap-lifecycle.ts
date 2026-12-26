@@ -15,6 +15,7 @@ import {
 } from "@/lib/records/soap-content";
 import { hasUnresolvedSoapTemplatePrompts } from "@/lib/records/soap-templates";
 import { lockOpenVisitForClinicalAppend } from "@/lib/records/visit-integrity";
+import { tx } from "@/lib/i18n";
 
 export interface SoapSections {
   subjective?: string | null;
@@ -70,12 +71,12 @@ async function assertOpenSoapVisit(
 ) {
   const visit = await lockOpenVisitForClinicalAppend(db, input);
   if (!visit.ok && visit.reason === "appointment_not_found") {
-    throw new SoapLifecycleError("NOT_FOUND", "Appointment not found");
+    throw new SoapLifecycleError("NOT_FOUND", tx("Appointment not found"));
   }
   if (!visit.ok) {
     throw new SoapLifecycleError(
       "PRECONDITION_FAILED",
-      "SOAP documentation can only be changed while the visit is in exam.",
+      tx("SOAP documentation can only be changed while the visit is in exam."),
     );
   }
   return visit.appointment;
@@ -204,7 +205,7 @@ export async function saveAppointmentSoapDraft(
     }
     throw new SoapLifecycleError(
       "CONFLICT",
-      "This encounter already has finalized SOAP documentation.",
+      tx("This encounter already has finalized SOAP documentation."),
     );
   }
   const sections = normalizeSoapSections(input.sections);
@@ -244,7 +245,7 @@ export async function saveAppointmentSoapDraft(
           return { outcome: "already_finalized", note: finalizedNote };
         }
       }
-      throw new SoapLifecycleError("NOT_FOUND", "SOAP draft not found");
+      throw new SoapLifecycleError("NOT_FOUND", tx("SOAP draft not found"));
     }
     const [finalized] = await db
       .select()
@@ -290,7 +291,7 @@ export async function saveAppointmentSoapDraft(
     if (!concurrent) {
       throw new SoapLifecycleError(
         "CONFLICT",
-        "SOAP draft changed while saving.",
+        tx("SOAP draft changed while saving."),
       );
     }
     return sectionsMatch(concurrent, sections)
@@ -347,7 +348,7 @@ export async function saveAppointmentSoapDraft(
       }
       throw new SoapLifecycleError(
         "CONFLICT",
-        "SOAP draft changed while saving.",
+        tx("SOAP draft changed while saving."),
       );
     }
     return { outcome: "conflict", draft: latest };
@@ -398,7 +399,7 @@ export async function finalizeAppointmentSoapDraft(
     .limit(1)
     .for("update");
   if (!note) {
-    throw new SoapLifecycleError("NOT_FOUND", "SOAP draft not found");
+    throw new SoapLifecycleError("NOT_FOUND", tx("SOAP draft not found"));
   }
   if (note.status === "finalized") {
     return note.revision === input.expectedRevision
@@ -412,13 +413,13 @@ export async function finalizeAppointmentSoapDraft(
   if (!hasSoapContent(storedSections)) {
     throw new SoapLifecycleError(
       "BAD_REQUEST",
-      "SOAP note must include at least one section before finalization.",
+      tx("SOAP note must include at least one section before finalization."),
     );
   }
   if (hasUnresolvedSoapTemplatePrompts(storedSections)) {
     throw new SoapLifecycleError(
       "BAD_REQUEST",
-      "Replace or delete every SOAP template prompt before finalization.",
+      tx("Replace or delete every SOAP template prompt before finalization."),
     );
   }
 
@@ -455,7 +456,7 @@ export async function finalizeAppointmentSoapDraft(
     if (!latest) {
       throw new SoapLifecycleError(
         "CONFLICT",
-        "SOAP draft changed while finalizing.",
+        tx("SOAP draft changed while finalizing."),
       );
     }
     if (latest.status === "finalized") {
@@ -523,7 +524,7 @@ export async function discardAppointmentSoapDraft(
     if (finalizedNote) {
       return { outcome: "already_finalized", note: finalizedNote };
     }
-    throw new SoapLifecycleError("NOT_FOUND", "SOAP draft not found");
+    throw new SoapLifecycleError("NOT_FOUND", tx("SOAP draft not found"));
   }
   if (draft.revision !== input.expectedRevision) {
     return { outcome: "conflict", draft };
@@ -559,7 +560,7 @@ export async function discardAppointmentSoapDraft(
     }
     throw new SoapLifecycleError(
       "CONFLICT",
-      "SOAP draft changed while discarding.",
+      tx("SOAP draft changed while discarding."),
     );
   }
   return { outcome: "discarded", noteId: deleted.id };
@@ -579,13 +580,13 @@ export async function createFinalizedAppointmentSoapNote(
   if (!hasSoapContent(sections)) {
     throw new SoapLifecycleError(
       "BAD_REQUEST",
-      "SOAP note must include at least one section.",
+      tx("SOAP note must include at least one section."),
     );
   }
   if (hasUnresolvedSoapTemplatePrompts(sections)) {
     throw new SoapLifecycleError(
       "BAD_REQUEST",
-      "Replace or delete every SOAP template prompt before finalization.",
+      tx("Replace or delete every SOAP template prompt before finalization."),
     );
   }
   await assertOpenSoapVisit(db, input);
@@ -593,7 +594,7 @@ export async function createFinalizedAppointmentSoapNote(
   if (draft) {
     throw new SoapLifecycleError(
       "CONFLICT",
-      "A SOAP draft already exists. Resume and finalize it instead.",
+      tx("A SOAP draft already exists. Resume and finalize it instead."),
     );
   }
   const [existingFinalized] = await db
@@ -617,7 +618,7 @@ export async function createFinalizedAppointmentSoapNote(
   if (existingFinalized) {
     throw new SoapLifecycleError(
       "CONFLICT",
-      "This encounter already has finalized SOAP documentation.",
+      tx("This encounter already has finalized SOAP documentation."),
     );
   }
   const [note] = await db
@@ -654,13 +655,13 @@ export async function replaceFinalizedSoapNote(
   if (!hasSoapContent(sections)) {
     throw new SoapLifecycleError(
       "BAD_REQUEST",
-      "Replacement SOAP note must include at least one section.",
+      tx("Replacement SOAP note must include at least one section."),
     );
   }
   if (hasUnresolvedSoapTemplatePrompts(sections)) {
     throw new SoapLifecycleError(
       "BAD_REQUEST",
-      "Replace or delete every SOAP template prompt before finalization.",
+      tx("Replace or delete every SOAP template prompt before finalization."),
     );
   }
 
@@ -723,7 +724,7 @@ export async function replaceFinalizedSoapNote(
     ) {
       throw new SoapLifecycleError(
         "CONFLICT",
-        "This replacement operation was already used for different SOAP details.",
+        tx("This replacement operation was already used for different SOAP details."),
       );
     }
     return { note: existing.replacementNote, replayed: true as const };
@@ -750,7 +751,7 @@ export async function replaceFinalizedSoapNote(
     .where(sourcePredicate)
     .limit(1);
   if (!sourceIdentity) {
-    throw new SoapLifecycleError("NOT_FOUND", "Finalized SOAP note not found.");
+    throw new SoapLifecycleError("NOT_FOUND", tx("Finalized SOAP note not found."));
   }
 
   // Closeout and correction both lock appointment first. Preserve that order
@@ -771,7 +772,7 @@ export async function replaceFinalizedSoapNote(
     if (!appointment) {
       throw new SoapLifecycleError(
         "PRECONDITION_FAILED",
-        "The source appointment is no longer available for a signed SOAP replacement.",
+        tx("The source appointment is no longer available for a signed SOAP replacement."),
       );
     }
   }
@@ -785,7 +786,7 @@ export async function replaceFinalizedSoapNote(
   if (!source) {
     throw new SoapLifecycleError(
       "CONFLICT",
-      "The source SOAP note changed. Refresh the chart and try again.",
+      tx("The source SOAP note changed. Refresh the chart and try again."),
     );
   }
 
@@ -802,7 +803,7 @@ export async function replaceFinalizedSoapNote(
   if (existingReplacement) {
     throw new SoapLifecycleError(
       "CONFLICT",
-      "This SOAP note already has a replacement. Refresh the chart.",
+      tx("This SOAP note already has a replacement. Refresh the chart."),
     );
   }
 
@@ -822,7 +823,7 @@ export async function replaceFinalizedSoapNote(
     if (competingDraft) {
       throw new SoapLifecycleError(
         "CONFLICT",
-        "This encounter has a SOAP draft. Review or discard it before creating a signed replacement.",
+        tx("This encounter has a SOAP draft. Review or discard it before creating a signed replacement."),
       );
     }
     const [competingFinal] = await db
@@ -846,7 +847,7 @@ export async function replaceFinalizedSoapNote(
     if (competingFinal) {
       throw new SoapLifecycleError(
         "CONFLICT",
-        "This encounter already has current finalized SOAP documentation.",
+        tx("This encounter already has current finalized SOAP documentation."),
       );
     }
   }
@@ -864,7 +865,7 @@ export async function replaceFinalizedSoapNote(
   if (correction && correction.reason !== reason) {
     throw new SoapLifecycleError(
       "CONFLICT",
-      "Use the existing permanent correction reason when replacing this SOAP note.",
+      tx("Use the existing permanent correction reason when replacing this SOAP note."),
     );
   }
   if (!correction) {
@@ -886,7 +887,7 @@ export async function replaceFinalizedSoapNote(
   if (!correction) {
     throw new SoapLifecycleError(
       "CONFLICT",
-      "The SOAP correction could not be recorded. Refresh and try again.",
+      tx("The SOAP correction could not be recorded. Refresh and try again."),
     );
   }
 
@@ -907,7 +908,7 @@ export async function replaceFinalizedSoapNote(
   if (!replacement) {
     throw new SoapLifecycleError(
       "CONFLICT",
-      "The replacement SOAP note could not be finalized.",
+      tx("The replacement SOAP note could not be finalized."),
     );
   }
 
@@ -939,13 +940,13 @@ export async function addFinalizedSoapAddendum(
   if (!content) {
     throw new SoapLifecycleError(
       "BAD_REQUEST",
-      "Addendum content is required.",
+      tx("Addendum content is required."),
     );
   }
   if (content.length > 10_000) {
     throw new SoapLifecycleError(
       "BAD_REQUEST",
-      "Addendum content must be 10,000 characters or fewer.",
+      tx("Addendum content must be 10,000 characters or fewer."),
     );
   }
   const payloadHash = createHash("sha256")
@@ -972,7 +973,7 @@ export async function addFinalizedSoapAddendum(
     if (existing.operationPayloadHash === payloadHash) return existing;
     throw new SoapLifecycleError(
       "CONFLICT",
-      "This addendum operation was already used for different content.",
+      tx("This addendum operation was already used for different content."),
     );
   }
 
@@ -998,7 +999,7 @@ export async function addFinalizedSoapAddendum(
   if (!note) {
     throw new SoapLifecycleError(
       "PRECONDITION_FAILED",
-      "Addenda require an active finalized SOAP note.",
+      tx("Addenda require an active finalized SOAP note."),
     );
   }
 
@@ -1029,6 +1030,6 @@ export async function addFinalizedSoapAddendum(
   if (concurrent?.operationPayloadHash === payloadHash) return concurrent;
   throw new SoapLifecycleError(
     "CONFLICT",
-    "This addendum operation was already used for different content.",
+    tx("This addendum operation was already used for different content."),
   );
 }

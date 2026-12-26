@@ -438,7 +438,7 @@ function NewInvoiceForm() {
             {patientResults.error || patientResultsMissing ? (
               <InlineQueryMessage kind="error">
                 {patientResults.error
-                  ? `Unable to load client patients. ${patientResults.error.message}`
+                  ? tx("Unable to load client patients. {message}", { message: patientResults.error.message })
                   : tx("Unable to load client patients. Please retry.")}
               </InlineQueryMessage>
             ) : patientResults.isLoading ? (
@@ -456,7 +456,7 @@ function NewInvoiceForm() {
             {servicesQuery.error || servicesMissing ? (
               <InlineQueryMessage kind="error">
                 {servicesQuery.error
-                  ? `Unable to load billing services. ${servicesQuery.error.message}`
+                  ? tx("Unable to load billing services. {message}", { message: servicesQuery.error.message })
                   : tx("Unable to load billing services. Please retry.")}
               </InlineQueryMessage>
             ) : servicesQuery.isLoading ? (

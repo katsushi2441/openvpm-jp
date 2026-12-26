@@ -139,7 +139,7 @@ import {
   isValidSettingsTaxRate,
   isSupportedPracticeTimezone,
 } from "@/lib/settings-policy";
-import { tx, uiLocale, txv } from "@/lib/i18n";
+import { tx, uiLocale, txv, txc } from "@/lib/i18n";
 import { readCsvAsText } from "@/lib/csv/read-file";
 
 // ── Types ───────────────────────────────────────────────────
@@ -283,7 +283,7 @@ function requireSettingsExportData<T>(
 
 function SettingsLoadError({
   message,
-  title = "Could not load settings",
+  title = tx("Could not load settings"),
   onRetry,
 }: {
   message: string;
@@ -462,8 +462,8 @@ function PracticeInfoTab() {
         utils.settings.getMarketingEmailPreference.invalidate();
         toast.success(
           preference.enabled
-            ? "Optional OpenVPM emails turned on"
-            : "Optional OpenVPM emails turned off",
+            ? tx("Optional OpenVPM emails turned on")
+            : tx("Optional OpenVPM emails turned off"),
         );
       },
       onError: (err) => toast.error(err.message),
@@ -512,7 +512,7 @@ function PracticeInfoTab() {
           kind: "response",
           status: res.status,
         });
-        throw new Error(json.error ?? "Upload failed");
+        throw new Error(json.error ?? tx("Upload failed"));
       }
       logoUploadAttemptRef.current = settleManagedUploadAttempt(attempt, {
         kind: "success",
@@ -528,7 +528,7 @@ function PracticeInfoTab() {
           kind: "ambiguous",
         });
       }
-      const message = err instanceof Error ? err.message : "Upload failed";
+      const message = err instanceof Error ? err.message : tx("Upload failed");
       setLogoUploadError(message);
       toast.error(message);
     } finally {
@@ -870,9 +870,9 @@ function PracticeInfoTab() {
                     id="marketing-email-preference-description"
                     className="mt-1 block text-xs leading-5 text-muted-foreground"
                   >{tx("Occasional setup tips, product updates, trial guidance, and requests for feedback. Turn this off to stop marketing and research email")}{marketingEmailPreference?.recipientEmail
-                      ? ` to ${marketingEmailPreference.recipientEmail}`
+                      ? tx(" to {email}", { email: marketingEmailPreference.recipientEmail })
                       : ""}
-                    .
+                    {txc(".", "end")}
                   </span>
                 </span>
                 {marketingEmailPreferenceLoading ||
@@ -1035,7 +1035,7 @@ function LocationsTab() {
     return (
       <SettingsLoadError
         title={tx("Could not load locations")}
-        message="The locations request finished without returning data. Try loading it again before editing practice locations."
+        message={tx("The locations request finished without returning data. Try loading it again before editing practice locations.")}
         onRetry={() => void refetchLocations()}
       />
     );
@@ -1309,12 +1309,12 @@ function LocationsTab() {
 
 // ── Plan & Billing ──────────────────────────────────────────
 const FEATURE_LABELS: Record<string, string> = {
-  agent: "OpenVPM Agent (AI)",
-  sms: "SMS sending",
-  advancedReporting: "Advanced reporting",
-  apiAccess: "API access + webhooks",
-  multiLocation: "Multi-location",
-  integrations: "Supported integrations",
+  agent: tx("OpenVPM Agent (AI)"),
+  sms: tx("SMS sending"),
+  advancedReporting: tx("Advanced reporting"),
+  apiAccess: tx("API access + webhooks"),
+  multiLocation: tx("Multi-location"),
+  integrations: tx("Supported integrations"),
 };
 
 function redirectToHostedBillingUrl(url: unknown) {
@@ -1406,7 +1406,7 @@ function BillingTab() {
     return (
       <SettingsLoadError
         title={tx("Could not load billing details")}
-        message="The billing details request finished without returning data. Try loading it again."
+        message={tx("The billing details request finished without returning data. Try loading it again.")}
         onRetry={() => void refetchBilling()}
       />
     );
@@ -1489,8 +1489,8 @@ function BillingTab() {
                   variant={data.billingStatus === "active" ? "success" : "info"}
                 >
                   {data.billingStatus === "trialing"
-                    ? `${daysLeft} trial day${daysLeft === 1 ? "" : tx("s")} left`
-                    : data.billingStatus.replace("_", " ")}
+                    ? tx("{daysLeft} trial day{daysLeft2} left", { daysLeft: daysLeft, daysLeft2: daysLeft === 1 ? "" : tx("s") })
+                    : txv(data.billingStatus.replace("_", " "))}
                 </Badge>
               </div>
               <h3 className="mt-2 font-heading text-2xl font-semibold tracking-tight">
@@ -1501,7 +1501,7 @@ function BillingTab() {
               <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
                 {firstActivation
                   ? tx("Choose a billing schedule, then add your payment details in secure Stripe Checkout. Your workspace and trial stay exactly as they are.")
-                  : `${currentPlan?.name ?? "Cloud"} keeps your clinic workspace active with unlimited staff.`}
+                  : tx("{currentPlan} keeps your clinic workspace active with unlimited staff.", { currentPlan: currentPlan?.name ?? tx("Cloud") })}
               </p>
             </div>
           </div>
@@ -1536,12 +1536,12 @@ function BillingTab() {
                 <div>
                   <p className="text-sm font-medium">
                     {selectedCadence === "year"
-                      ? `$${data.estimatedAnnualBase} billed once per year`
-                      : `$${data.estimatedMonthlyBase} billed monthly`}
+                      ? tx("${estimatedAnnualBase} billed once per year", { estimatedAnnualBase: data.estimatedAnnualBase })
+                      : tx("${estimatedMonthlyBase} billed monthly", { estimatedMonthlyBase: data.estimatedMonthlyBase })}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {data.billingStatus === "trialing"
-                      ? `No charge today. ${daysLeft} trial day${daysLeft === 1 ? "" : tx("s")} remaining.`
+                      ? tx("No charge today. {daysLeft} trial day{daysLeft2} remaining.", { daysLeft: daysLeft, daysLeft2: daysLeft === 1 ? "" : tx("s") })
                       : tx("Stripe securely collects and stores your payment method.")}
                   </p>
                 </div>
@@ -1570,8 +1570,8 @@ function BillingTab() {
               <div>
                 <p className="text-sm font-medium">
                   {data.currentBillingCadence === "year"
-                    ? `$${data.estimatedAnnualBase} per year`
-                    : `$${data.estimatedMonthlyBase} per month`}
+                    ? tx("${estimatedAnnualBase} per year", { estimatedAnnualBase: data.estimatedAnnualBase })
+                    : tx("${estimatedMonthlyBase} per month", { estimatedMonthlyBase: data.estimatedMonthlyBase })}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">{tx("Update payment details, invoices, or cancellation securely in Stripe.")}</p>
               </div>
@@ -1590,9 +1590,9 @@ function BillingTab() {
 
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
             {[
-              "Powered by Stripe",
-              "Cancel anytime",
-              "Unlimited staff included",
+              tx("Powered by Stripe"),
+              tx("Cancel anytime"),
+              tx("Unlimited staff included"),
             ].map((item) => (
               <span key={item} className="inline-flex items-center gap-1.5">
                 <Check className="size-3.5 text-primary" aria-hidden="true" />
@@ -1603,9 +1603,7 @@ function BillingTab() {
 
           {(currentPlan?.includedSmsPerMonth != null ||
             currentPlan?.includedAiRunsPerMonth != null) && (
-            <p className="mt-5 border-t border-border pt-4 text-xs text-muted-foreground">{tx("This month:")}{" "}{data.usage.sms}{" "}{tx("of")}{" "}
-              {currentPlan?.includedSmsPerMonth?.toLocaleString()}{" "}{tx("included texts ·")}{" "}{data.usage.aiRuns}{" "}{tx("of")}{" "}
-              {currentPlan?.includedAiRunsPerMonth?.toLocaleString()}{" "}{tx("included AI actions")}</p>
+            <p className="mt-5 border-t border-border pt-4 text-xs text-muted-foreground">{tx("This month:")}{" "}{tx("{used} of {included} included texts", { used: data.usage.sms, included: currentPlan?.includedSmsPerMonth?.toLocaleString() ?? "" })}{" · "}{tx("{used} of {included} included AI actions", { used: data.usage.aiRuns, included: currentPlan?.includedAiRunsPerMonth?.toLocaleString() ?? "" })}</p>
           )}
 
           {showSyncNote ? (
@@ -1683,12 +1681,12 @@ function ClientPaymentProcessingSection({
   const status = data?.enabled
     ? "ready"
     : data?.status === "action_required" || data?.status === "disabled"
-      ? "action required"
+      ? tx("action required")
       : data?.connectRequired
-        ? "setup needed"
+        ? tx("setup needed")
         : data?.stripeConfigured
-          ? "configured"
-          : "not configured";
+          ? tx("configured")
+          : tx("not configured");
   const statusClass = data?.enabled
     ? "bg-green-100 text-green-700"
     : data?.status === "action_required" || data?.status === "disabled"
@@ -1799,7 +1797,7 @@ function ClientPaymentProcessingSection({
             <div className="sm:col-span-3">
               <p className="text-muted-foreground">{tx("Stripe requirements")}</p>
               <p className="font-medium">
-                {data.requirementsCurrentlyDue.length}{" "}{tx("item")}{data.requirementsCurrentlyDue.length === 1 ? "" : tx("s")}{" "}{tx("due")}</p>
+                {data.requirementsCurrentlyDue.length}{" "}{txc("item", "due")}{data.requirementsCurrentlyDue.length === 1 ? "" : tx("s")}{" "}{txc("due", "items")}</p>
             </div>
           ) : null}
           {data.requirementsDisabledReason ? (
@@ -1868,7 +1866,7 @@ function PlanGrid({
                 <>
                   ${p.locationUnitPriceMonthlyUsd}
                   <span className="text-sm font-normal text-muted-foreground">
-                    /location
+                    {tx("/location")}
                   </span>
                   <span className="block text-sm font-normal text-muted-foreground">
                     {p.seatUnitPriceMonthlyUsd && p.seatUnitPriceMonthlyUsd > 0
@@ -1888,14 +1886,14 @@ function PlanGrid({
               {p.includedSmsPerMonth ? (
                 <li>
                   {p.includedSmsPerMonth.toLocaleString()}{" "}{tx("SMS/mo included")}{p.smsOveragePriceUsd
-                    ? `, then $${p.smsOveragePriceUsd}/SMS`
+                    ? tx(", then ${smsOveragePriceUsd}/SMS", { smsOveragePriceUsd: p.smsOveragePriceUsd })
                     : ""}
                 </li>
               ) : null}
               {p.includedAiRunsPerMonth ? (
                 <li>
                   {p.includedAiRunsPerMonth.toLocaleString()}{" "}{tx("AI actions/mo included")}{p.aiOveragePriceUsd
-                    ? `, then $${p.aiOveragePriceUsd}/action`
+                    ? tx(", then ${aiOveragePriceUsd}/action", { aiOveragePriceUsd: p.aiOveragePriceUsd })
                     : ""}
                 </li>
               ) : null}
@@ -2086,7 +2084,7 @@ function StaffTab() {
     return (
       <SettingsLoadError
         title={tx("Could not load staff")}
-        message="The staff list request finished without returning data. Try loading it again before adding or editing staff."
+        message={tx("The staff list request finished without returning data. Try loading it again before adding or editing staff.")}
         onRetry={() => void refetchStaff()}
       />
     );
@@ -2226,7 +2224,7 @@ function StaffTab() {
               }
             />
             <Input
-              placeholder={`Password (min ${AUTH_PASSWORD_MIN_LENGTH} chars)`}
+              placeholder={tx("Password (min {AUTH_PASSWORD_MIN_LENGTH} chars)", { AUTH_PASSWORD_MIN_LENGTH: AUTH_PASSWORD_MIN_LENGTH })}
               type="password"
               maxLength={AUTH_PASSWORD_MAX_LENGTH}
               value={addForm.password}
@@ -2450,7 +2448,7 @@ function StaffTab() {
                           ROLE_BADGE[user.role] ?? ROLE_BADGE.front_desk,
                         )}
                       >
-                        {user.role.replace("_", " ")}
+                        {txv(user.role.replace("_", " "))}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">
@@ -2616,7 +2614,7 @@ function AppointmentTypesTab() {
     return (
       <SettingsLoadError
         title={tx("Could not load appointment types")}
-        message="The appointment type request finished without returning data. Try loading it again before editing scheduling defaults."
+        message={tx("The appointment type request finished without returning data. Try loading it again before editing scheduling defaults.")}
         onRetry={() => void refetchAppointmentTypes()}
       />
     );
@@ -2689,7 +2687,7 @@ function AppointmentTypesTab() {
             >
               {ROOM_TYPES.map((t) => (
                 <option key={t} value={t}>
-                  {t.charAt(0).toUpperCase() + t.slice(1)}
+                  {txv(t.charAt(0).toUpperCase() + t.slice(1))}
                 </option>
               ))}
             </select>
@@ -2789,7 +2787,7 @@ function AppointmentTypesTab() {
                       >
                         {ROOM_TYPES.map((t) => (
                           <option key={t} value={t}>
-                            {t.charAt(0).toUpperCase() + t.slice(1)}
+                            {txv(t.charAt(0).toUpperCase() + t.slice(1))}
                           </option>
                         ))}
                       </select>
@@ -2835,7 +2833,7 @@ function AppointmentTypesTab() {
                       />
                     </td>
                     <td className="px-4 py-3 text-muted-foreground capitalize">
-                      {type.defaultRoomType ?? "-"}
+                      {txv(type.defaultRoomType ?? "-")}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="flex justify-end gap-1">
@@ -2937,7 +2935,7 @@ type ImportPreview = {
   errors: string[];
 };
 type ImportMode = MigrationImportMode;
-const IMPORT_CSV_SIZE_MESSAGE = "CSV imports must be 5 MB or less.";
+const IMPORT_CSV_SIZE_MESSAGE = tx("CSV imports must be 5 MB or less.");
 function importPreviewRequestKey(
   mode: ImportMode,
   source: string,
@@ -3037,7 +3035,7 @@ function DataTab() {
         totalRows: data.totalRows,
       });
       setConfirmFreshPractice(false);
-      toast.success(`Restored ${data.totalRows} rows`);
+      toast.success(tx("Restored {totalRows} rows", { totalRows: data.totalRows }));
     },
     onError: (err) => {
       toast.error(err.message);
@@ -3068,7 +3066,7 @@ function DataTab() {
       importRequestKeyRef.current = null;
       setImportPreview(null);
       setImportRecoveryMessage(
-        "This preview expired or the clinic data changed. Nothing new was imported by this attempt. Check the same file again.",
+        tx("This preview expired or the clinic data changed. Nothing new was imported by this attempt. Check the same file again."),
       );
       toast.error(tx("Check the CSV again before importing."));
       return;
@@ -3263,26 +3261,26 @@ function DataTab() {
           const result = await exportClients.refetch();
           data = requireSettingsExportData(
             result,
-            "Could not export clients",
+            tx("Could not export clients"),
           ) as Record<string, unknown>[];
         } else if (type === "patients") {
           const result = await exportPatients.refetch();
           data = requireSettingsExportData(
             result,
-            "Could not export patients",
+            tx("Could not export patients"),
           ) as Record<string, unknown>[];
         } else if (type === "appointments") {
           const result = await exportAppointments.refetch();
           data = requireSettingsExportData(
             result,
-            "Could not export appointments",
+            tx("Could not export appointments"),
           ) as Record<string, unknown>[];
         } else if (type === "invoices") {
           const result = await exportInvoices.refetch();
           // Flatten items for CSV
           const raw = requireSettingsExportData(
             result,
-            "Could not export invoices",
+            tx("Could not export invoices"),
           );
           data = raw.map((inv) => {
             const { items, ...rest } = inv;
@@ -3297,7 +3295,7 @@ function DataTab() {
         downloadCSV(data, `${type}-export.csv`);
       } catch (err) {
         toast.error(
-          err instanceof Error ? err.message : "Could not export data",
+          err instanceof Error ? err.message : tx("Could not export data"),
         );
       } finally {
         setExportingType(null);
@@ -3310,18 +3308,18 @@ function DataTab() {
     setExportingType("full-backup");
     try {
       if (!verifiedPracticeSettings) {
-        throw new Error("Could not load practice settings for backup export");
+        throw new Error(tx("Could not load practice settings for backup export"));
       }
       const result = await exportFullBackup.refetch();
       const backup = requireSettingsExportData(
         result,
-        "Could not export full backup",
+        tx("Could not export full backup"),
       );
       const date = formatSettingsDateInput(new Date(), settingsTimeZone);
       downloadJSON(backup, `openvpm-full-backup-${date}.json`);
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Could not export full backup",
+        err instanceof Error ? err.message : tx("Could not export full backup"),
       );
     } finally {
       setExportingType(null);
@@ -3361,7 +3359,7 @@ function DataTab() {
           }
           const parsed = JSON.parse(text);
           if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-            throw new Error("Backup JSON must be an object");
+            throw new Error(tx("Backup JSON must be an object"));
           }
           const backup = parsed as Record<string, unknown>;
           setBackupPayload(backup);
@@ -3370,7 +3368,7 @@ function DataTab() {
           setBackupFileName("");
           setBackupPayload(null);
           toast.error(
-            err instanceof Error ? err.message : "Could not read backup JSON",
+            err instanceof Error ? err.message : tx("Could not read backup JSON"),
           );
         }
       };
@@ -3602,7 +3600,7 @@ function DataTab() {
     accountDeletionRequest.error ??
     (deletionRequest?.requestedAt ? practiceSettingsError : null) ??
     (deletionSettingsMissing
-      ? new Error("Could not load practice settings. Please retry.")
+      ? new Error(tx("Could not load practice settings. Please retry."))
       : null);
   const isDeletionContactEmailValid = (email: string) =>
     email.trim().length <= SETTINGS_EMAIL_MAX_LENGTH &&
@@ -3685,20 +3683,20 @@ function DataTab() {
         <div className="grid grid-cols-2 gap-3 max-w-2xl">
           {(
             [
-              { key: "clients", label: "Export Clients", icon: Users },
+              { key: "clients", label: tx("Export Clients"), icon: Users },
               {
                 key: "patients",
-                label: "Export Patients",
+                label: tx("Export Patients"),
                 icon: FileSpreadsheet,
               },
               {
                 key: "appointments",
-                label: "Export Appointments",
+                label: tx("Export Appointments"),
                 icon: Calendar,
               },
               {
                 key: "invoices",
-                label: "Export Invoices",
+                label: tx("Export Invoices"),
                 icon: FileSpreadsheet,
               },
             ] as const
@@ -3809,7 +3807,7 @@ function DataTab() {
                             className="rounded-md bg-muted/60 px-2 py-1"
                           >
                             <p className="truncate text-[11px] text-muted-foreground">
-                              {section}
+                              {txv(section)}
                             </p>
                             <p className="text-sm font-semibold">
                               {count.toLocaleString()}
@@ -4213,7 +4211,7 @@ function DataTab() {
                 <div className="flex items-center gap-2 text-sm font-medium text-green-600 dark:text-green-400">
                   <Check className="h-4 w-4" />
                   {importResult.imported}{" "}{tx("records imported successfully")}{(importResult.reconciled ?? 0) > 0
-                    ? `; ${importResult.reconciled} existing record IDs connected`
+                    ? tx("; {reconciled} existing record IDs connected", { reconciled: importResult.reconciled })
                     : ""}
                 </div>
                 {importResult.errors && importResult.errors.length > 0 && (
@@ -4332,7 +4330,7 @@ function RoomsTab() {
     return (
       <SettingsLoadError
         title={tx("Could not load rooms")}
-        message="The room list request finished without returning data. Try loading it again before editing rooms."
+        message={tx("The room list request finished without returning data. Try loading it again before editing rooms.")}
         onRetry={() => void refetchRooms()}
       />
     );
@@ -4367,7 +4365,7 @@ function RoomsTab() {
             >
               {ROOM_TYPES.map((t) => (
                 <option key={t} value={t}>
-                  {t.charAt(0).toUpperCase() + t.slice(1)}
+                  {txv(t.charAt(0).toUpperCase() + t.slice(1))}
                 </option>
               ))}
             </select>
@@ -4424,7 +4422,7 @@ function RoomsTab() {
               >
                 <td className="px-4 py-3 font-medium">{room.name}</td>
                 <td className="px-4 py-3 text-muted-foreground capitalize">
-                  {room.type}
+                  {txv(room.type)}
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">
                   {roomLocations.find(
@@ -4493,8 +4491,8 @@ function WellnessPlansTab() {
       utils.wellness.listDue.invalidate();
       toast.success(
         variables.active
-          ? "Wellness plan reactivated"
-          : "Wellness plan deactivated",
+          ? tx("Wellness plan reactivated")
+          : tx("Wellness plan deactivated"),
       );
     },
     onError: (err) => {
@@ -4537,7 +4535,7 @@ function WellnessPlansTab() {
     return (
       <SettingsLoadError
         title={tx("Could not load wellness plans")}
-        message="The wellness plan request finished without returning data. Try loading it again before editing membership plans."
+        message={tx("The wellness plan request finished without returning data. Try loading it again before editing membership plans.")}
         onRetry={() => void refetchWellnessPlans()}
       />
     );
@@ -4937,7 +4935,7 @@ function TemplatesTab() {
     return (
       <SettingsLoadError
         title={tx("Could not load templates")}
-        message="The template list request finished without returning data. Try loading it again before editing treatment templates."
+        message={tx("The template list request finished without returning data. Try loading it again before editing treatment templates.")}
         onRetry={() => void refetchTemplates()}
       />
     );
@@ -5021,7 +5019,7 @@ function TemplatesTab() {
                   <td colSpan={4} className="p-4">
                     <SettingsLoadError
                       title={tx("Could not load template items")}
-                      message="The template detail request finished without returning data. Try loading it again before using this treatment template."
+                      message={tx("The template detail request finished without returning data. Try loading it again before using this treatment template.")}
                       onRetry={() => void refetchSelectedTemplate()}
                     />
                   </td>
@@ -5033,7 +5031,7 @@ function TemplatesTab() {
                       {item.description}
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">
-                      <span className="capitalize">{item.itemType}</span>
+                      <span className="capitalize">{txv(item.itemType)}</span>
                       {item.itemType === "product" &&
                       item.hasActiveProductLink !== true ? (
                         <p className="mt-1 max-w-xs text-xs text-amber-700 dark:text-amber-400">{tx("Missing or archived inventory product — recreate this template before use.")}</p>
@@ -5101,7 +5099,7 @@ function TemplatesTab() {
             >
               {TEMPLATE_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
-                  {c.charAt(0).toUpperCase() + c.slice(1)}
+                  {txv(c.charAt(0).toUpperCase() + c.slice(1))}
                 </option>
               ))}
             </select>
@@ -5143,7 +5141,7 @@ function TemplatesTab() {
                   />
                 </div>
                 <select
-                  aria-label={`Item type ${index + 1}`}
+                  aria-label={tx("Item type {index}", { index: index + 1 })}
                   className="h-10 rounded-md border border-input bg-background px-2 text-sm"
                   value={item.itemType}
                   onChange={(e) =>
@@ -5187,7 +5185,7 @@ function TemplatesTab() {
                 <Button
                   size="sm"
                   variant="ghost"
-                  aria-label={`Remove item ${index + 1}`}
+                  aria-label={tx("Remove item {index}", { index: index + 1 })}
                   disabled={addItems.length <= 1}
                   onClick={() => removeItemRow(index)}
                 >
@@ -5260,7 +5258,7 @@ function TemplatesTab() {
                         CATEGORY_BADGE.other,
                     )}
                   >
-                    {template.category}
+                    {txv(template.category)}
                   </span>
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">—</td>

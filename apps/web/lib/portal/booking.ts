@@ -5,6 +5,7 @@
  */
 
 import { dateInputTimeUtcInstant } from "@/lib/date-input";
+import { tx } from "@/lib/i18n";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -121,10 +122,10 @@ export function assertSlotWithinPortalBookingHours(
   const { dayStart, dayEnd } = portalBookingWindow(date, timeZone);
   if (slot.startTime < dayStart || slot.endTime > dayEnd) {
     throw new Error(
-      `Please choose a time between ${String(PORTAL_BOOKING_DAY_START_HOUR).padStart(
+      tx("Please choose a time between {PORTAL_BOOKING_DAY_START_HOUR}:00 and {PORTAL_BOOKING_DAY_END_HOUR}:00.", { PORTAL_BOOKING_DAY_START_HOUR: String(PORTAL_BOOKING_DAY_START_HOUR).padStart(
         2,
         "0"
-      )}:00 and ${String(PORTAL_BOOKING_DAY_END_HOUR).padStart(2, "0")}:00.`
+      ), PORTAL_BOOKING_DAY_END_HOUR: String(PORTAL_BOOKING_DAY_END_HOUR).padStart(2, "0") })
     );
   }
 }

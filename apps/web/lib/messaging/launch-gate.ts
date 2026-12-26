@@ -1,4 +1,5 @@
 import { envFlagEnabled } from "@/lib/env-bool";
+import { tx } from "@/lib/i18n";
 
 export const MESSAGING_SENDING_ENABLED_ENV = "MESSAGING_SENDING_ENABLED";
 export const MESSAGING_SENDING_PRACTICE_IDS_ENV =
@@ -56,7 +57,7 @@ export function hostedMessagingLaunchBlockMessage(
   reason: HostedMessagingLaunchBlock
 ): string {
   if (reason === "missing_scope") {
-    return "Hosted SMS requires an explicit clinic practice and location.";
+    return tx("Hosted SMS requires an explicit clinic practice and location.");
   }
-  return "Texting is not enabled for this clinic pilot. Contact OpenVPM support.";
+  return tx("Texting is not enabled for this clinic pilot. Contact OpenVPM support.");
 }

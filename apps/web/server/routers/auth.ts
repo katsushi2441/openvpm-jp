@@ -48,6 +48,7 @@ import {
   FIRST_GOALS,
   onboardingIntentForGoal,
 } from "@/lib/onboarding/clinic-profile";
+import { tx as txUi } from "@/lib/i18n";
 
 /** Display name from explicit input, else derived from the email local-part. */
 function deriveName(name: string | undefined, email: string): string {
@@ -100,8 +101,8 @@ const authTextInput = (label: string, min: number, max: number) =>
   z
     .string()
     .trim()
-    .min(min, `${label} must be at least ${min} characters.`)
-    .max(max, `${label} must be at most ${max} characters.`);
+    .min(min, txUi("{label} must be at least {min} characters.", { label: txUi(label), min: min }))
+    .max(max, txUi("{label} must be at most {max} characters.", { label: txUi(label), max: max }));
 
 const onboardingTeamMemberSchema = z.object({
   name: authTextInput(

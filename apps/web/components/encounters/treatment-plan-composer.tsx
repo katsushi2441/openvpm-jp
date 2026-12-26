@@ -38,7 +38,7 @@ import { formatCurrency } from "@/lib/locale/format";
 import { TEMPLATE_CATALOG_SEARCH_MAX_LENGTH } from "@/lib/templates/catalog-search";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
-import { tx } from "@/lib/i18n";
+import { tx, txv, uiLocale } from "@/lib/i18n";
 
 type CatalogItem = {
   id: string;
@@ -373,15 +373,15 @@ export function TreatmentPlanComposer({
         await createPlan.mutateAsync({
           operationId: operationIdFor(payloadFingerprint),
           ...context,
-          title: `${patientName} treatment plan`,
+          title: tx("{patientName} treatment plan", { patientName: patientName }),
           items,
         });
       }
       operation.current = null;
       await utils.visitTreatmentPlans.getForAppointment.invalidate(context);
-      toast.success(plan ? "Treatment plan updated" : "Treatment plan saved");
+      toast.success(plan ? tx("Treatment plan updated") : tx("Treatment plan saved"));
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Save failed";
+      const message = error instanceof Error ? error.message : tx("Save failed");
       toast.error(message);
       if (/changed in another session/i.test(message)) {
         await planQuery.refetch();
@@ -405,7 +405,7 @@ export function TreatmentPlanComposer({
       toast.success(tx("Client link created and copied"));
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Could not create client link",
+        error instanceof Error ? error.message : tx("Could not create client link"),
       );
     }
   };
@@ -466,7 +466,7 @@ export function TreatmentPlanComposer({
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{line.name}</p>
                     <p className="text-xs capitalize text-muted-foreground">
-                      {line.itemType}
+                      {txv(line.itemType)}
                     </p>
                   </div>
                   <div>
@@ -476,7 +476,7 @@ export function TreatmentPlanComposer({
                     >{tx("Quantity")}</label>
                     <Input
                       id={`treatment-plan-quantity-${line.itemType}-${line.id}`}
-                      aria-label={`Quantity for ${line.name}`}
+                      aria-label={tx("Quantity for {name}", { name: line.name })}
                       inputMode="decimal"
                       value={line.quantity}
                       aria-invalid={!validQuantity(line.quantity)}
@@ -507,7 +507,7 @@ export function TreatmentPlanComposer({
                           variant="ghost"
                           size="icon"
                           className="h-9 w-9"
-                          aria-label={`Move ${line.name} up`}
+                          aria-label={tx("Move {name} up", { name: line.name })}
                           disabled={completed || index === 0}
                           onClick={() =>
                             setLines((current) => {
@@ -528,7 +528,7 @@ export function TreatmentPlanComposer({
                           variant="ghost"
                           size="icon"
                           className="h-9 w-9"
-                          aria-label={`Move ${line.name} down`}
+                          aria-label={tx("Move {name} down", { name: line.name })}
                           disabled={completed || index === lines.length - 1}
                           onClick={() =>
                             setLines((current) => {
@@ -552,7 +552,7 @@ export function TreatmentPlanComposer({
                       size="icon"
                       className="h-9 w-9 text-muted-foreground hover:text-destructive"
                       disabled={completed}
-                      aria-label={`Remove ${line.name}`}
+                      aria-label={tx("Remove {name}", { name: line.name })}
                       onClick={() =>
                         setLines((current) =>
                           current.filter((_, row) => row !== index),
@@ -621,8 +621,7 @@ export function TreatmentPlanComposer({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-sm font-medium">{tx("Client review and signature")}</p>
-                <p className="text-xs text-muted-foreground">{tx("The link expires in one hour and is locked to revision")}{" "}
-                  {plan.revision.revisionNumber}.
+                <p className="text-xs text-muted-foreground">{tx("The link expires in one hour and is locked to revision {n}.", { n: plan.revision.revisionNumber })}
                 </p>
               </div>
               <Button
@@ -680,7 +679,7 @@ export function TreatmentPlanComposer({
                   <FileCheck2 className="h-4 w-4" />{" "}{tx("Client response signed")}</p>
                 <p className="mt-1 text-xs text-teal-900/70">
                   {plan.response.signerName} ·{" "}
-                  {new Date(plan.response.decidedAt).toLocaleString()}
+                  {new Date(plan.response.decidedAt).toLocaleString(uiLocale())}
                 </p>
               </div>
               <Button asChild type="button" variant="outline" size="sm">

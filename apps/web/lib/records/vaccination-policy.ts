@@ -7,7 +7,10 @@ export const VACCINATION_LICENSED_DURATION_MIN_MONTHS = 1;
 export const VACCINATION_LICENSED_DURATION_MAX_MONTHS = 120;
 
 export function isRabiesVaccineName(value: string): boolean {
-  return /(^|\s|[-_/])rabies($|\s|[-_/])/i.test(value.trim());
+  // In Japanese the word is written without spaces around it ("狂犬病ワクチン").
+  return (
+    /(^|\s|[-_/(（])rabies($|\s|[-_/)）])/i.test(value.trim()) || value.includes("狂犬病")
+  );
 }
 
 const DATE_INPUT_RE = /^\d{4}-\d{2}-\d{2}$/;

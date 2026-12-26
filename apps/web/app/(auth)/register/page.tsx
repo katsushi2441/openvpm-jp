@@ -59,7 +59,7 @@ import {
   type ClinicModel,
   type FirstGoal,
 } from "@/lib/onboarding/clinic-profile";
-import { tx, txv, UI_LANGUAGE } from "@/lib/i18n";
+import { tx, txv, UI_LANGUAGE, txc } from "@/lib/i18n";
 import { SourceNoticeJa } from "@/components/source-notice-ja";
 
 type RegistrationCountry = ClinicRegionCode | "OTHER" | "";
@@ -239,19 +239,19 @@ function RegisterPageInner() {
 
   function validate(): string | null {
     if (practiceName.trim().length < 2)
-      return "Add your practice name to continue.";
+      return tx("Add your practice name to continue.");
     if (practiceName.trim().length > AUTH_PRACTICE_NAME_MAX_LENGTH)
-      return `Practice name must be at most ${AUTH_PRACTICE_NAME_MAX_LENGTH} characters.`;
+      return tx("Practice name must be at most {AUTH_PRACTICE_NAME_MAX_LENGTH} characters.", { AUTH_PRACTICE_NAME_MAX_LENGTH: AUTH_PRACTICE_NAME_MAX_LENGTH });
     if (!isAuthEmailLengthValid(email))
-      return `Email must be at most ${AUTH_EMAIL_MAX_LENGTH} characters.`;
-    if (!isValidEmail(email)) return "Add a valid work email.";
-    if (!country) return "Choose your clinic country.";
+      return tx("Email must be at most {AUTH_EMAIL_MAX_LENGTH} characters.", { AUTH_EMAIL_MAX_LENGTH: AUTH_EMAIL_MAX_LENGTH });
+    if (!isValidEmail(email)) return tx("Add a valid work email.");
+    if (!country) return tx("Choose your clinic country.");
     if (country === "OTHER")
-      return "Hosted workspaces are not available in your country yet.";
+      return tx("Hosted workspaces are not available in your country yet.");
     if (password.length < AUTH_PASSWORD_MIN_LENGTH)
-      return `Use at least ${AUTH_PASSWORD_MIN_LENGTH} characters for the password.`;
+      return tx("Use at least {AUTH_PASSWORD_MIN_LENGTH} characters for the password.", { AUTH_PASSWORD_MIN_LENGTH: AUTH_PASSWORD_MIN_LENGTH });
     if (password.length > AUTH_PASSWORD_MAX_LENGTH)
-      return `Use at most ${AUTH_PASSWORD_MAX_LENGTH} characters for the password.`;
+      return tx("Use at most {AUTH_PASSWORD_MAX_LENGTH} characters for the password.", { AUTH_PASSWORD_MAX_LENGTH: AUTH_PASSWORD_MAX_LENGTH });
     return null;
   }
 
@@ -333,8 +333,8 @@ function RegisterPageInner() {
     if (!canContinueFromWorkflow) {
       setError(
         practiceName.trim().length < 2
-          ? "Add your practice name to continue."
-          : "Add a valid work email.",
+          ? tx("Add your practice name to continue.")
+          : tx("Add a valid work email."),
       );
       return;
     }
@@ -441,7 +441,7 @@ function RegisterPageInner() {
               onFirstGoalChange={selectFirstGoal}
               intro={null}
               showClinicModel={false}
-              goalLegend="Choose your first useful workflow"
+              goalLegend={tx("Choose your first useful workflow")}
               beforeChoices={
                 <div className="max-w-3xl">
                   <h1 className="font-heading text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{tx("What would you like to see?")}</h1>
@@ -546,7 +546,7 @@ function RegisterPageInner() {
           <section className="flex-1 px-5 py-6 sm:px-9 sm:py-7 lg:px-10">
             <div className="mb-6 max-w-3xl">
               <h1 className="font-heading text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{tx("Your first day is ready.")}</h1>
-              <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">{tx("Here’s a useful starting point for")}{" "}{practiceName.trim()}{tx(". You can change any of it once you’re inside.")}</p>
+              <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">{tx("Here’s a useful starting point for {name}. You can change any of it once you’re inside.", { name: practiceName.trim() })}</p>
             </div>
 
             <FirstDayRecommendations primaryGoal={firstGoal} />
@@ -668,7 +668,7 @@ function RegisterPageInner() {
                   href={UI_LANGUAGE === "ja" ? "https://github.com/katsushi2441/openvpm-jp" : "https://github.com/evangauer/openvpm"}
                   className="font-medium text-primary underline underline-offset-2"
                 >{tx("self-hosted project")}</a>
-                .
+                {txc(".", "end")}
               </div>
             ) : null}
 
@@ -676,7 +676,7 @@ function RegisterPageInner() {
               label={tx("Password")}
               htmlFor="password"
               className="min-w-0"
-              description={`At least ${AUTH_PASSWORD_MIN_LENGTH} characters.`}
+              description={tx("At least {AUTH_PASSWORD_MIN_LENGTH} characters.", { AUTH_PASSWORD_MIN_LENGTH: AUTH_PASSWORD_MIN_LENGTH })}
             >
               <Input
                 id="password"
@@ -725,7 +725,7 @@ function RegisterPageInner() {
                 href="/legal/privacy"
                 className="underline underline-offset-2 hover:text-slate-600"
               >{tx("Privacy Policy")}</Link>
-              .
+              {txc(".", "end")}
             </p>
           </form>
 
@@ -743,8 +743,7 @@ function RegisterPageInner() {
       <div className="relative hidden overflow-hidden bg-[linear-gradient(135deg,#fff7ed_0%,#fdf2f8_45%,#ecfdf5_100%)] lg:block">
         <div className="relative z-10 px-12 pt-16">
           <h2 className="max-w-md font-heading text-3xl font-bold tracking-tight text-slate-950">{tx("Your first day, already taking shape.")}</h2>
-          <p className="mt-3 max-w-md text-sm leading-6 text-slate-600">{tx("Built around")}{" "}
-            {clinicModelOption(clinicModel).shortLabel.toLowerCase()}{" "}{tx("care and the first outcome you chose. You can change any of it once you’re inside.")}</p>
+          <p className="mt-3 max-w-md text-sm leading-6 text-slate-600">{tx("Built around {model} care and the first outcome you chose. You can change any of it once you’re inside.", { model: clinicModelOption(clinicModel).shortLabel.toLowerCase() })}</p>
         </div>
 
         <div className="absolute bottom-0 right-0 left-16 top-52">
@@ -772,10 +771,10 @@ const KPIS = [
 
 // Appointment colors mirror the real schedule.
 const APPTS = [
-  { time: "9:00", title: tx("Wellness exam"), pet: "Biscuit", color: "#0d9488" },
-  { time: "10:30", title: tx("Vaccination"), pet: "Luna", color: "#2563eb" },
-  { time: "1:15", title: tx("Dental cleaning"), pet: "Mango", color: "#0891b2" },
-  { time: "3:00", title: tx("Sick visit"), pet: "Olive", color: "#dc2626" },
+  { time: "9:00", title: tx("Wellness exam"), pet: tx("Biscuit"), color: "#0d9488" },
+  { time: "10:30", title: tx("Vaccination"), pet: tx("Luna"), color: "#2563eb" },
+  { time: "1:15", title: tx("Dental cleaning"), pet: tx("Mango"), color: "#0891b2" },
+  { time: "3:00", title: tx("Sick visit"), pet: tx("Olive"), color: "#dc2626" },
 ];
 
 /**
@@ -784,7 +783,7 @@ const APPTS = [
  * Ask AI card. Rendered flush to the bottom-right edge of the pane.
  */
 function PlatformPreview({ practiceName }: { practiceName: string }) {
-  const clinic = practiceName.trim() || "Neighborhood Veterinary";
+  const clinic = practiceName.trim() || tx("Neighborhood Veterinary");
   return (
     <div className="h-full w-full overflow-hidden rounded-tl-2xl border-l border-t border-white/80 bg-white shadow-2xl shadow-rose-200/40">
       <div className="flex h-full">

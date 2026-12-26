@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { tx } from "@/lib/i18n";
 
 const activeGuards = new Map<symbol, string>();
-const HISTORY_SENTINEL_KEY = "__openvpmUnsavedGuard";
+const HISTORY_SENTINEL_KEY = tx("__openvpmUnsavedGuard");
 let listenersAttached = false;
 let originalPushState: History["pushState"] | null = null;
 let sentinelActive = false;
@@ -110,7 +111,7 @@ function replaceSentinelHash(targetHref: string) {
 function activeMessage(): string {
   return (
     activeGuards.values().next().value ??
-    "This page has changes that are not saved on the server. Leave and lose those changes?"
+    tx("This page has changes that are not saved on the server. Leave and lose those changes?")
   );
 }
 
@@ -284,7 +285,7 @@ export function useUnsavedChangesGuard(dirty: boolean, message?: string) {
     activeGuards.set(
       token,
       message ??
-        "This page has changes that are not saved on the server. Leave and lose those changes?",
+        tx("This page has changes that are not saved on the server. Leave and lose those changes?"),
     );
     attachListeners();
     return () => {

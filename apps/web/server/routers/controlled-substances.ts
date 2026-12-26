@@ -25,6 +25,7 @@ import {
 } from "@/lib/controlled-substances/policy";
 import { listOffsetInput } from "./pagination";
 import { dateInputDayUtcRange } from "@/lib/date-input";
+import { tx as txUi } from "@/lib/i18n";
 
 type ControlledSubstancesDb = Pick<Database, "execute" | "select">;
 
@@ -229,9 +230,9 @@ async function assertControlledSubstanceBalance(
   if (requested > available) {
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message: `Insufficient ${input.drugName} balance: ${formatControlledSubstanceQuantity(
+      message: txUi("Insufficient {drugName} balance: {formatControlledSubstanceQuantity} {unit} available.", { drugName: input.drugName, formatControlledSubstanceQuantity: formatControlledSubstanceQuantity(
         available
-      )} ${input.unit} available.`,
+      ), unit: input.unit }),
     });
   }
 }

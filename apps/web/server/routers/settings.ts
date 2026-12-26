@@ -105,6 +105,7 @@ import {
   ambulatoryWorkspaceRolloutEnabled,
   effectiveAmbulatoryWorkspaceSettings,
 } from "@/server/ambulatory-rollout";
+import { tx as txUi } from "@/lib/i18n";
 
 const adminProcedure = protectedProcedure.use(requireRole("admin"));
 
@@ -112,13 +113,13 @@ const requiredTrimmedString = (label: string, max: number) =>
   z
     .string()
     .trim()
-    .min(1, `${label} is required`)
-    .max(max, `${label} must be at most ${max} characters`);
+    .min(1, txUi("{label} is required", { label: txUi(label) }))
+    .max(max, txUi("{label} must be at most {max} characters", { label: txUi(label), max: max }));
 const optionalTrimmedString = (label: string, max: number) =>
   z
     .string()
     .trim()
-    .max(max, `${label} must be at most ${max} characters`)
+    .max(max, txUi("{label} must be at most {max} characters", { label: txUi(label), max: max }))
     .optional();
 const emailInput = z
   .string()
@@ -144,7 +145,7 @@ const timezoneInput = z
   .min(1, "Timezone is required")
   .max(
     SETTINGS_TIMEZONE_MAX_LENGTH,
-    `Timezone must be at most ${SETTINGS_TIMEZONE_MAX_LENGTH} characters`,
+    txUi("Timezone must be at most {SETTINGS_TIMEZONE_MAX_LENGTH} characters", { SETTINGS_TIMEZONE_MAX_LENGTH: SETTINGS_TIMEZONE_MAX_LENGTH }),
   )
   .refine(
     isSupportedPracticeTimezone,

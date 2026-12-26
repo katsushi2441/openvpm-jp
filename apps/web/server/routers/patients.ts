@@ -77,6 +77,7 @@ import {
   patientSearchTokens,
 } from "@/lib/patients/search";
 import { PATIENT_SPECIES } from "@/lib/patients/species";
+import { tx as txUi } from "@/lib/i18n";
 
 const patientSpeciesInput = z.enum(PATIENT_SPECIES);
 const patientSexInput = z.enum([
@@ -127,7 +128,7 @@ const optionalPatientString = (label: string, maxLength: number) =>
   z
     .string()
     .trim()
-    .max(maxLength, `${label} must be at most ${maxLength} characters.`)
+    .max(maxLength, txUi("{label} must be at most {maxLength} characters.", { label: txUi(label), maxLength: maxLength }))
     .optional()
     .transform((value) => value || undefined);
 const patientMutableInput = {
@@ -168,11 +169,11 @@ const patientMergeInput = patientMergePairInput.and(
       .trim()
       .min(
         PATIENT_MERGE_REASON_MIN_LENGTH,
-        `Merge reason must be at least ${PATIENT_MERGE_REASON_MIN_LENGTH} characters.`,
+        txUi("Merge reason must be at least {PATIENT_MERGE_REASON_MIN_LENGTH} characters.", { PATIENT_MERGE_REASON_MIN_LENGTH: PATIENT_MERGE_REASON_MIN_LENGTH }),
       )
       .max(
         PATIENT_MERGE_REASON_MAX_LENGTH,
-        `Merge reason must be at most ${PATIENT_MERGE_REASON_MAX_LENGTH} characters.`,
+        txUi("Merge reason must be at most {PATIENT_MERGE_REASON_MAX_LENGTH} characters.", { PATIENT_MERGE_REASON_MAX_LENGTH: PATIENT_MERGE_REASON_MAX_LENGTH }),
       ),
     operationId: z.string().uuid(),
   }),
@@ -1630,7 +1631,7 @@ export const patientsRouter = createRouter({
         if (!analysis.allowed) {
           throw new TRPCError({
             code: "PRECONDITION_FAILED",
-            message: `Patient merge blocked: ${analysis.reasons.join(" ")}`,
+            message: txUi("Patient merge blocked: {analysis}", { analysis: analysis.reasons.join(" ") }),
           });
         }
 

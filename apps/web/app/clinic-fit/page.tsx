@@ -24,24 +24,24 @@ export const metadata: Metadata = {
 };
 
 const READY_NOW = [
-  "Clients, patients, scheduling, whiteboard, records, SOAP notes, vitals, vaccines, manual labs, inventory, invoices, and manual payments",
-  "Client portal and clinic-reviewed appointment requests",
-  "Reviewed CSV imports for clients, patients, vaccine history, and visit notes, plus data export and backups",
-  "Connected browser use on computers, phones, and iPads",
+  tx("Clients, patients, scheduling, whiteboard, records, SOAP notes, vitals, vaccines, manual labs, inventory, invoices, and manual payments"),
+  tx("Client portal and clinic-reviewed appointment requests"),
+  tx("Reviewed CSV imports for clients, patients, vaccine history, and visit notes, plus data export and backups"),
+  tx("Connected browser use on computers, phones, and iPads"),
 ];
 
 const PILOT_OR_SETUP = [
-  "Client card payments after the clinic completes Stripe Connect setup",
-  "Hosted texting after carrier registration, consent review, and explicit clinic approval",
-  "Larger, unusual, appointment, invoice, attachment, or vendor-specific migrations",
+  tx("Client card payments after the clinic completes Stripe Connect setup"),
+  tx("Hosted texting after carrier registration, consent review, and explicit clinic approval"),
+  tx("Larger, unusual, appointment, invoice, attachment, or vendor-specific migrations"),
 ];
 
 const NOT_YET = [
-  "Offline charting or no-signal field use",
-  "Herd, group-treatment, or production-animal workflows",
-  "Production multi-location rollout; validate one location only during the current pilot",
-  "General IDEXX, Antech, Zoetis, Vetcove, Rhapsody, e-prescribing, or accounting integrations",
-  "Automated state or federal regulatory reporting",
+  tx("Offline charting or no-signal field use"),
+  tx("Herd, group-treatment, or production-animal workflows"),
+  tx("Production multi-location rollout; validate one location only during the current pilot"),
+  tx("General IDEXX, Antech, Zoetis, Vetcove, Rhapsody, e-prescribing, or accounting integrations"),
+  tx("Automated state or federal regulatory reporting"),
 ];
 
 type ClinicFitPageProps = {
@@ -116,21 +116,21 @@ export default async function ClinicFitPage({
           <div className="grid gap-5 lg:grid-cols-3">
             <CapabilityCard
               icon={<CheckCircle2 className="h-5 w-5" />}
-              eyebrow="Ready now"
+              eyebrow={tx("Ready now")}
               title={tx("Connected clinic-day work")}
               items={READY_NOW}
               tone="ready"
             />
             <CapabilityCard
               icon={<AlertTriangle className="h-5 w-5" />}
-              eyebrow="Setup or supported pilot"
+              eyebrow={tx("Setup or supported pilot")}
               title={tx("Validate before depending on it")}
               items={PILOT_OR_SETUP}
               tone="pilot"
             />
             <CapabilityCard
               icon={<CircleX className="h-5 w-5" />}
-              eyebrow="Not available yet"
+              eyebrow={tx("Not available yet")}
               title={tx("Keep another workflow in place")}
               items={NOT_YET}
               tone="later"
@@ -149,23 +149,23 @@ export default async function ClinicFitPage({
               {[
                 [
                   "1",
-                  "Confirm fit",
-                  "Name the workflow, location, devices, staff roles, and blockers.",
+                  tx("Confirm fit"),
+                  tx("Name the workflow, location, devices, staff roles, and blockers."),
                 ],
                 [
                   "2",
-                  "Bring a small sample",
-                  "Dry-run a few real clients and patients before a larger import.",
+                  tx("Bring a small sample"),
+                  tx("Dry-run a few real clients and patients before a larger import."),
                 ],
                 [
                   "3",
-                  "Complete a real visit",
-                  "Book, chart, close out, invoice or record no charge, and verify handoff.",
+                  tx("Complete a real visit"),
+                  tx("Book, chart, close out, invoice or record no charge, and verify handoff."),
                 ],
                 [
                   "4",
-                  "Run a pilot week",
-                  "Validate exports, roles, payments, communications, recovery, and support.",
+                  tx("Run a pilot week"),
+                  tx("Validate exports, roles, payments, communications, recovery, and support."),
                 ],
               ].map(([number, title, description]) => (
                 <li

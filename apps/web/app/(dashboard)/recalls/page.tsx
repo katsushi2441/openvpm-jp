@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EmptyState } from "@/components/common/empty-state";
-import { tx, uiLocale } from "@/lib/i18n";
+import { tx, uiLocale, txc } from "@/lib/i18n";
 
 const MAX_BATCH_SIZE = 100;
 
@@ -75,10 +75,10 @@ export default function VaccinationRecallsPage() {
       setSelected(new Set());
       await utils.notifications.getVaccinationRecallPreview.invalidate();
       const summary = [
-        `${result.sent} sent`,
-        result.deduped ? `${result.deduped} already handled` : null,
-        result.blocked ? `${result.blocked} blocked` : null,
-        result.failed ? `${result.failed} failed` : null,
+        tx("{count} sent", { count: result.sent }),
+        result.deduped ? tx("{deduped} already handled", { deduped: result.deduped }) : null,
+        result.blocked ? tx("{count} blocked", { count: result.blocked }) : null,
+        result.failed ? tx("{count} failed", { count: result.failed }) : null,
       ]
         .filter(Boolean)
         .join(" · ");
@@ -93,7 +93,7 @@ export default function VaccinationRecallsPage() {
     const count = patientIds.length;
     if (
       !window.confirm(
-        `Send vaccination reminders to ${count} ${count === 1 ? "patient" : "patients"} now? Delivery will use each client's eligible channel and will be logged in Communications.`
+        tx("Send vaccination reminders to {count} {count2} now? Delivery will use each client's eligible channel and will be logged in Communications.", { count: count, count2: count === 1 ? txc("patient", "count") : txc("patients", "count") })
       )
     ) {
       return;
@@ -238,7 +238,7 @@ export default function VaccinationRecallsPage() {
                       >
                         <td className="py-4 pr-3">
                           <Checkbox
-                            aria-label={`Select ${recipient.patientName}`}
+                            aria-label={tx("Select {patientName}", { patientName: recipient.patientName })}
                             checked={eligible && selected.has(recipient.patientId)}
                             disabled={!eligible || sendReminders.isPending}
                             onChange={(event) =>
@@ -300,7 +300,7 @@ export default function VaccinationRecallsPage() {
                               <Badge variant="outline">{tx("Already reminded")}</Badge>
                               {recipient.lastSentAt ? (
                                 <p className="mt-1 text-xs text-muted-foreground">
-                                  {new Date(recipient.lastSentAt).toLocaleString()}
+                                  {new Date(recipient.lastSentAt).toLocaleString(uiLocale())}
                                 </p>
                               ) : null}
                             </div>

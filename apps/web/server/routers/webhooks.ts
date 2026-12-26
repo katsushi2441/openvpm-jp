@@ -10,6 +10,7 @@ import {
   WEBHOOK_URL_MAX_LENGTH,
   isWebhookDeliveryUrl,
 } from "@/lib/webhook-urls";
+import { tx } from "@/lib/i18n";
 
 type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
 
@@ -22,7 +23,7 @@ const webhookUrlInput = z
   .min(1, "Webhook URL is required.")
   .max(
     WEBHOOK_URL_MAX_LENGTH,
-    `Webhook URL must be at most ${WEBHOOK_URL_MAX_LENGTH} characters.`
+    tx("Webhook URL must be at most {WEBHOOK_URL_MAX_LENGTH} characters.", { WEBHOOK_URL_MAX_LENGTH: WEBHOOK_URL_MAX_LENGTH })
   )
   .url("Webhook URL must be a valid URL.")
   .refine(
@@ -93,7 +94,7 @@ export const webhooksRouter = createRouter({
           .min(1)
           .max(
             WEBHOOK_EVENT_MAX_COUNT,
-            `Webhooks can subscribe to at most ${WEBHOOK_EVENT_MAX_COUNT} events.`
+            tx("Webhooks can subscribe to at most {WEBHOOK_EVENT_MAX_COUNT} events.", { WEBHOOK_EVENT_MAX_COUNT: WEBHOOK_EVENT_MAX_COUNT })
           )
           .refine(hasUniqueItems, "Webhook events must be unique."),
       })

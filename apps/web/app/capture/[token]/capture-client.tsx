@@ -10,7 +10,7 @@ import { isRetryableUploadStatus } from "@/lib/managed-upload-attempt";
 import { tx } from "@/lib/i18n";
 
 const EXPIRED_MESSAGE =
-  "This link has expired. Ask the front desk for a new code.";
+  tx("This link has expired. Ask the front desk for a new code.");
 
 type UploadStatus = "uploading" | "done" | "error";
 
@@ -28,11 +28,11 @@ interface UploadItem {
 function errorMessageForStatus(status: number): string {
   if (status === 404) return EXPIRED_MESSAGE;
   if (status === 429)
-    return "Too many uploads right now. Wait a minute and try again.";
+    return tx("Too many uploads right now. Wait a minute and try again.");
   if (status === 409)
-    return "This capture link cannot accept another photo. Ask the clinic for a new link.";
+    return tx("This capture link cannot accept another photo. Ask the clinic for a new link.");
   if (status === 400 || status === 413) return IMAGE_UPLOAD_POLICY_MESSAGE;
-  return "The upload failed. Please try again.";
+  return tx("The upload failed. Please try again.");
 }
 
 /** Upload one file with progress via XHR (fetch has no upload progress). */
@@ -243,7 +243,7 @@ export function CaptureClient({ token }: { token: string }) {
             <p className="text-sm text-emerald-700">
               {doneCount === 1
                 ? tx("Your photo was added to the visit record.")
-                : `Your ${doneCount} photos were added to the visit record.`}{" "}{tx("You can close this page or add more.")}</p>
+                : tx("Your {doneCount} photos were added to the visit record.", { doneCount: doneCount })}{" "}{tx("You can close this page or add more.")}</p>
           </div>
         </div>
       )}

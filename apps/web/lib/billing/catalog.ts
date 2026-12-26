@@ -1,3 +1,4 @@
+import { tx } from "@/lib/i18n";
 export const BILLING_CADENCES = ["month", "year"] as const;
 
 export type BillingCadence = (typeof BILLING_CADENCES)[number];
@@ -19,18 +20,18 @@ export const CLOUD_ANNUAL_SAVINGS_USD =
 export const CLOUD_BILLING_OPTIONS: readonly CloudBillingOption[] = [
   {
     cadence: "month",
-    name: "Monthly",
+    name: tx("Monthly"),
     priceUsd: CLOUD_MONTHLY_PRICE_USD,
     shortIntervalLabel: "/mo",
-    supportingText: "Pay month to month. Cancel anytime.",
+    supportingText: tx("Pay month to month. Cancel anytime."),
     savingsUsd: 0,
   },
   {
     cadence: "year",
-    name: "Annual",
+    name: tx("Annual"),
     priceUsd: CLOUD_ANNUAL_PRICE_USD,
     shortIntervalLabel: "/yr",
-    supportingText: "Two months free, billed once each year.",
+    supportingText: tx("Two months free, billed once each year."),
     savingsUsd: CLOUD_ANNUAL_SAVINGS_USD,
   },
 ] as const;

@@ -129,7 +129,7 @@ describe("portal booking UI", () => {
       'if (status === "scheduled" && isClientRequest)'
     );
     expect(appointmentsSource).toContain(
-      'return status.replace(/_/g, " ").replace(/\\b\\w/g, (c) => c.toUpperCase())'
+      'status.replace(/_/g, " ").replace(/\\b\\w/g, (c) => c.toUpperCase())'
     );
     expect(appointmentsSource).toContain(
       "formatStatusLabel(appt.status, appt.isClientRequest)"

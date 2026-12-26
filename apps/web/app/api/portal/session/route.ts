@@ -22,6 +22,7 @@ import {
   portalSessionExpiresAt,
   portalSessionTokenFromCookie,
 } from "@/lib/portal/session";
+import { tx as txUi } from "@/lib/i18n";
 
 const exchangeInput = z.object({
   token: z.string().trim().min(1).max(PORTAL_ACCESS_TOKEN_MAX_LENGTH),
@@ -63,7 +64,7 @@ export async function POST(req: NextRequest) {
   const ip = clientIpFromRequest(req);
   if (!(await allowExchange(ip, parsed.data.token))) {
     return json(
-      { error: "Too many attempts. Please wait and ask your clinic for help." },
+      { error: txUi("Too many attempts. Please wait and ask your clinic for help.") },
       429,
     );
   }
@@ -109,7 +110,7 @@ export async function POST(req: NextRequest) {
     });
   } catch {
     console.error("[portal-session] exchange failed");
-    return json({ error: "Portal access is temporarily unavailable." }, 500);
+    return json({ error: txUi("Portal access is temporarily unavailable.") }, 500);
   }
 
   if (!claimed) return json({ error: GENERIC_ERROR }, 404);
@@ -125,7 +126,7 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   if (!isSameOriginRequest(req)) {
-    return json({ error: "Invalid request origin" }, 403);
+    return json({ error: txUi("Invalid request origin") }, 403);
   }
 
   const rawSessionToken = portalSessionTokenFromCookie(

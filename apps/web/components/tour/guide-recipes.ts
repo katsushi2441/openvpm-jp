@@ -12,6 +12,7 @@
 import type { GuideId } from "@/lib/welcome/cards";
 import { GUIDE_SIGNALS } from "./guide-signals";
 import { TOUR_STEPS, type TourStep } from "./tour-steps";
+import { tx } from "@/lib/i18n";
 
 export interface GuideStep extends TourStep {
   /**
@@ -30,7 +31,7 @@ export interface GuideContext {
   agentConfigured?: boolean;
 }
 
-export const AGENT_GUIDE_QUESTION = "Which pets are overdue for vaccines?";
+export const AGENT_GUIDE_QUESTION = tx("Which pets are overdue for vaccines?");
 
 export function buildGuideSteps(
   recipe: GuideId,
@@ -47,10 +48,10 @@ export function buildGuideSteps(
           id: "ask",
           route: `/agent?ask=${encodeURIComponent(AGENT_GUIDE_QUESTION)}`,
           anchor: "agent-input",
-          title: "Ask about a pet",
+          title: tx("Ask about a pet"),
           body: ready
-            ? "Your question is ready to go. Press send and watch the AI check every chart for you."
-            : "Your AI helper turns on once your workspace key is set. Here is where you will ask it questions in plain words.",
+            ? tx("Your question is ready to go. Press send and watch the AI check every chart for you.")
+            : tx("Your AI helper turns on once your workspace key is set. Here is where you will ask it questions in plain words."),
           advanceOn: ready ? GUIDE_SIGNALS.agentRunSucceeded : undefined,
         },
         {
@@ -58,8 +59,8 @@ export function buildGuideSteps(
           // Spotlight the real answer so the win lands. requiresAnchor lets
           // the guide end quietly if the user never pressed send.
           ...(ready ? { anchor: "agent-reply", requiresAnchor: true } : {}),
-          title: "That easy",
-          body: "The AI just read your charts so you did not have to. Ask it anything about your clinic, any time.",
+          title: tx("That easy"),
+          body: tx("The AI just read your charts so you did not have to. Ask it anything about your clinic, any time."),
         },
       ];
     }
@@ -71,22 +72,22 @@ export function buildGuideSteps(
           id: "schedule",
           route: "/schedule",
           anchor: "schedule-calendar",
-          title: "Your day sheet",
+          title: tx("Your day sheet"),
           body: patient
-            ? `Every booked visit lives here. ${patient} is already on today's schedule.`
-            : "Every booked visit lives here, day by day. Click any open slot to book one.",
+            ? tx("Every booked visit lives here. {patient} is already on today's schedule.", { patient: patient })
+            : tx("Every booked visit lives here, day by day. Click any open slot to book one."),
         },
         {
           id: "whiteboard",
           route: "/whiteboard",
           anchor: "whiteboard-board",
-          title: "Who is here right now",
-          body: "When a pet checks in, the whole team sees it here. No sticky notes, no shouting down the hall.",
+          title: tx("Who is here right now"),
+          body: tx("When a pet checks in, the whole team sees it here. No sticky notes, no shouting down the hall."),
         },
         {
           id: "done",
-          title: "That is your whole day",
-          body: "Front desk to exam room on one screen. Book a visit, check the pet in, and everyone stays in the loop.",
+          title: tx("That is your whole day"),
+          body: tx("Front desk to exam room on one screen. Book a visit, check the pet in, and everyone stays in the loop."),
         },
       ];
     }
@@ -97,8 +98,8 @@ export function buildGuideSteps(
           {
             id: "empty",
             route: "/clients",
-            title: "Every client gets a portal",
-            body: "Add your first client and they get their own private link right away. Pet parents can see visits and bills without calling you.",
+            title: tx("Every client gets a portal"),
+            body: tx("Add your first client and they get their own private link right away. Pet parents can see visits and bills without calling you."),
           },
         ];
       }
@@ -108,14 +109,14 @@ export function buildGuideSteps(
           id: "copy",
           route: `/clients/${ctx.portalClient.id}`,
           anchor: "client-portal-link",
-          title: "A private link for every client",
-          body: `${first} has a private portal link. Copy it here, then share it by text or email.`,
+          title: tx("A private link for every client"),
+          body: tx("{first} has a private portal link. Copy it here, then share it by text or email.", { first: first }),
           advanceOn: GUIDE_SIGNALS.portalLinkCopied,
         },
         {
           id: "done",
-          title: "Fewer calls for you",
-          body: `Open the link to see what ${first} sees: pets, visits, and bills. Clients help themselves, and your phone rings less.`,
+          title: tx("Fewer calls for you"),
+          body: tx("Open the link to see what {first} sees: pets, visits, and bills. Clients help themselves, and your phone rings less.", { first: first }),
         },
       ];
     }
@@ -126,14 +127,14 @@ export function buildGuideSteps(
           id: "subscribe",
           route: "/schedule",
           anchor: "calendar-subscribe",
-          title: "Your schedule, in your calendar",
-          body: "Click this button to get your calendar link. Paste it into Google, Apple, or Outlook and it stays up to date on its own.",
+          title: tx("Your schedule, in your calendar"),
+          body: tx("Click this button to get your calendar link. Paste it into Google, Apple, or Outlook and it stays up to date on its own."),
           advanceOn: GUIDE_SIGNALS.calendarUrlCopied,
         },
         {
           id: "done",
-          title: "Set it and forget it",
-          body: "New visits now show up in your own calendar without any extra work.",
+          title: tx("Set it and forget it"),
+          body: tx("New visits now show up in your own calendar without any extra work."),
         },
       ];
   }

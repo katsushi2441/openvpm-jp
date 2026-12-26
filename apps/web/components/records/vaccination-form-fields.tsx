@@ -266,7 +266,7 @@ export function VaccinationFormFields({
                 <option key={provider.id} value={provider.id}>
                   {provider.name}
                   {provider.licenseNumber
-                    ? ` — License ${provider.licenseNumber}`
+                    ? tx(" — License {licenseNumber}", { licenseNumber: provider.licenseNumber })
                     : tx(" — license missing")}
                 </option>
               ))}

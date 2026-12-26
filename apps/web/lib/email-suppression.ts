@@ -1,3 +1,4 @@
+import { tx } from "@/lib/i18n";
 export type EmailSuppressionReason =
   | "manual"
   | "bounce"
@@ -19,11 +20,11 @@ export function emailSuppressionSendBlockMessage(
 ): string {
   const detail =
     reason === "complaint"
-      ? "a spam complaint"
+      ? tx("a spam complaint")
       : reason === "suppressed"
-        ? "provider suppression"
+        ? tx("provider suppression")
         : reason === "manual"
-          ? "manual suppression"
-          : "a delivery bounce";
-  return `Client email is suppressed after ${detail}. Update the client email before sending.`;
+          ? tx("manual suppression")
+          : tx("a delivery bounce");
+  return tx("Client email is suppressed after {detail}. Update the client email before sending.", { detail: detail });
 }

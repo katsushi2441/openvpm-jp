@@ -30,16 +30,16 @@ function EditPatientLoadingPanel() {
 const speciesOptions = PATIENT_SPECIES_OPTIONS;
 
 const sexOptions = [
-  { value: "male", label: "Male (Intact)" },
-  { value: "female", label: "Female (Intact)" },
-  { value: "male_neutered", label: "Male (Neutered)" },
-  { value: "female_spayed", label: "Female (Spayed)" },
+  { value: "male", label: tx("Male (Intact)") },
+  { value: "female", label: tx("Female (Intact)") },
+  { value: "male_neutered", label: tx("Male (Neutered)") },
+  { value: "female_spayed", label: tx("Female (Spayed)") },
 ] as const;
 
 const statusOptions = [
-  { value: "active", label: "Active" },
-  { value: "inactive", label: "Inactive" },
-  { value: "deceased", label: "Deceased" },
+  { value: "active", label: tx("Active") },
+  { value: "inactive", label: tx("Inactive") },
+  { value: "deceased", label: tx("Deceased") },
 ] as const;
 
 export default function EditPatientPage() {
@@ -163,15 +163,15 @@ function EditPatientForm() {
         ?.value ?? form.dob;
 
     if (!patient) {
-      setError("Load the patient before saving changes.");
+      setError(tx("Load the patient before saving changes."));
       return;
     }
     if (!form.name.trim()) {
-      setError("Patient name is required.");
+      setError(tx("Patient name is required."));
       return;
     }
     if (!canSubmit) {
-      setError("Check required fields and field lengths.");
+      setError(tx("Check required fields and field lengths."));
       return;
     }
 

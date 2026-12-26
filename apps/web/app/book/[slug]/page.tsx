@@ -16,7 +16,7 @@ import {
   PATIENT_SPECIES_OPTIONS,
   type PatientSpecies,
 } from "@/lib/patients/species";
-import { tx, txv } from "@/lib/i18n";
+import { tx, txv, txc } from "@/lib/i18n";
 
 function dateInputValue(d: Date): string {
   return d.toISOString().slice(0, 10);
@@ -183,7 +183,7 @@ export default function PublicBookingPage() {
             <div className="flex justify-between gap-4">
               <dt>{tx("Preferred time")}</dt>
               <dd className="font-medium text-gray-900">
-                {date}{" "}{tx("at")}{" "}{time}
+                {date}{" "}{txc("at", "time")}{" "}{time}
               </dd>
             </div>
             <div className="flex justify-between gap-4">
@@ -196,7 +196,7 @@ export default function PublicBookingPage() {
         </div>
         <p className="text-gray-500 text-sm mt-4">{tx("We sent the details to the clinic. Questions?")}{" "}
           {data.practice.phone
-            ? `Call ${data.practice.phone}.`
+            ? tx("Call {phone}.", { phone: data.practice.phone })
             : tx("Contact the clinic.")}
         </p>
       </div>
@@ -547,11 +547,11 @@ export default function PublicBookingPage() {
           {book.isPending
             ? tx("Sending request…")
             : selectedType
-              ? `Request ${selectedType.name}`
+              ? tx("Request {name}", { name: selectedType.name })
               : tx("Request appointment")}
         </button>
         <p className="text-center text-xs text-gray-400">{tx("Prefer to talk to a person?")}{data.practice.phone
-            ? ` Call ${data.practice.phone}.`
+            ? tx(" Call {phone}.", { phone: data.practice.phone })
             : tx(" Contact the clinic.")}
         </p>
       </form>

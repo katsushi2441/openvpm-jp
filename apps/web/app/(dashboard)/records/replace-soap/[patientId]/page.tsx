@@ -25,7 +25,7 @@ import {
 } from "@/lib/records/soap-content";
 import { hasUnresolvedSoapTemplatePrompts } from "@/lib/records/soap-templates";
 import { trpc } from "@/lib/trpc";
-import { tx } from "@/lib/i18n";
+import { tx, UI_LANGUAGE } from "@/lib/i18n";
 
 const SoapNoteEditor = dynamic(
   () =>
@@ -122,7 +122,7 @@ export default function ReplaceSoapNotePage() {
       ) {
         return;
       }
-      if (!window.confirm("Discard the replacement SOAP changes on this page?")) {
+      if (!window.confirm(tx("Discard the replacement SOAP changes on this page?"))) {
         event.preventDefault();
         event.stopPropagation();
       }
@@ -156,7 +156,7 @@ export default function ReplaceSoapNotePage() {
     if (
       initialized &&
       fingerprint(reason, sections) !== initialFingerprint.current &&
-      !window.confirm("Discard the replacement SOAP changes on this page?")
+      !window.confirm(tx("Discard the replacement SOAP changes on this page?"))
     ) {
       return;
     }
@@ -265,10 +265,10 @@ export default function ReplaceSoapNotePage() {
 
       {(
         [
-          ["Subjective", "subjective"],
-          ["Objective", "objective"],
-          ["Assessment", "assessment"],
-          ["Plan", "plan"],
+          [tx("Subjective"), "subjective"],
+          [tx("Objective"), "objective"],
+          [tx("Assessment"), "assessment"],
+          [tx("Plan"), "plan"],
         ] as const
       ).map(([label, key]) => (
         <section key={key}>
@@ -276,7 +276,7 @@ export default function ReplaceSoapNotePage() {
           <SoapNoteEditor
             value={sections[key]}
             onChange={(value) => updateSection(key, value)}
-            placeholder={`Enter corrected ${label.toLowerCase()} documentation...`}
+            placeholder={tx("Enter corrected {label} documentation...", { label: UI_LANGUAGE === "en" ? label.toLowerCase() : label })}
           />
         </section>
       ))}
@@ -292,7 +292,7 @@ export default function ReplaceSoapNotePage() {
           onClick={() => {
             if (
               !window.confirm(
-                "Finalize this replacement SOAP now? It cannot be edited after signing; later clarification requires an attributed addendum.",
+                tx("Finalize this replacement SOAP now? It cannot be edited after signing; later clarification requires an attributed addendum."),
               )
             ) {
               return;

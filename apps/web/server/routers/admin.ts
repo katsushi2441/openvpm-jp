@@ -114,6 +114,7 @@ import {
 } from "@/lib/recovery-hold";
 import { hostedSmsConfigurationDiagnostics } from "@/lib/messaging/hosted-sms-readiness";
 import { envFlagEnabled } from "@/lib/env-bool";
+import { tx as txUi } from "@/lib/i18n";
 
 /**
  * Platform-operator only. Crosses tenant boundaries deliberately, so it is
@@ -165,7 +166,7 @@ async function withMessagingProviderEffectsAllowed<T>(
       if (providerEventGate.total > 0) {
         throw new TRPCError({
           code: "PRECONDITION_FAILED",
-          message: `${providerEventGate.total} provider event${providerEventGate.total === 1 ? "" : "s"} must be projected or reconciled before the provider profile can be enabled.`,
+          message: txUi("{total} provider event{providerEventGate} must be projected or reconciled before the provider profile can be enabled.", { total: providerEventGate.total, providerEventGate: providerEventGate.total === 1 ? "" : "s" }),
         });
       }
     }
@@ -529,7 +530,7 @@ async function recordMessagingProfileReady(
     if (providerEventGate.total > 0) {
       throw new TRPCError({
         code: "PRECONDITION_FAILED",
-        message: `${providerEventGate.total} provider event${providerEventGate.total === 1 ? "" : "s"} must be projected or reconciled before provider readiness can be recorded.`,
+        message: txUi("{total} provider event{providerEventGate} must be projected or reconciled before provider readiness can be recorded.", { total: providerEventGate.total, providerEventGate: providerEventGate.total === 1 ? "" : "s" }),
       });
     }
     const [updated] = await tx
@@ -1821,9 +1822,9 @@ export const adminRouter = createRouter({
             if (preconfigurationInspection.blockers.length > 0) {
               throw new TRPCError({
                 code: "PRECONDITION_FAILED",
-                message: `Provider profile is not safe to configure: ${preconfigurationInspection.blockers.join(
+                message: txUi("Provider profile is not safe to configure: {preconfigurationInspection}.", { preconfigurationInspection: preconfigurationInspection.blockers.join(
                   "; ",
-                )}.`,
+                ) }),
               });
             }
             assertMessagingProviderMutationsEnabled();
@@ -1843,9 +1844,9 @@ export const adminRouter = createRouter({
             if (inspection.blockers.length > 0) {
               throw new TRPCError({
                 code: "PRECONDITION_FAILED",
-                message: `Provider profile is not safe to enable: ${inspection.blockers.join(
+                message: txUi("Provider profile is not safe to enable: {inspection}.", { inspection: inspection.blockers.join(
                   "; ",
-                )}.`,
+                ) }),
               });
             }
             let profile = inspection.profile;

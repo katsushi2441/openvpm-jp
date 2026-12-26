@@ -1,3 +1,4 @@
+import { tx } from "@/lib/i18n";
 export const CLINIC_REGION_CODES = ["US", "CA", "GB", "IE", "AU", "JP"] as const;
 
 export type ClinicRegionCode = (typeof CLINIC_REGION_CODES)[number];
@@ -10,12 +11,12 @@ export const CLINIC_REGION_OPTIONS: ReadonlyArray<{
   code: ClinicRegionCode;
   label: string;
 }> = [
-  { code: "US", label: "United States" },
-  { code: "CA", label: "Canada" },
-  { code: "GB", label: "United Kingdom" },
-  { code: "IE", label: "Ireland" },
-  { code: "AU", label: "Australia" },
-  { code: "JP", label: "Japan" },
+  { code: "US", label: tx("United States") },
+  { code: "CA", label: tx("Canada") },
+  { code: "GB", label: tx("United Kingdom") },
+  { code: "IE", label: tx("Ireland") },
+  { code: "AU", label: tx("Australia") },
+  { code: "JP", label: tx("Japan") },
 ];
 
 export function isClinicRegionCode(value: string): value is ClinicRegionCode {

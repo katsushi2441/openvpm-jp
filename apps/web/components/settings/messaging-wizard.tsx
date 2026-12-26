@@ -169,7 +169,7 @@ export function MessagingWizard({
       });
       setEligibility(result);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Eligibility check failed");
+      toast.error(e instanceof Error ? e.message : tx("Eligibility check failed"));
     } finally {
       setChecking(false);
     }
@@ -189,7 +189,7 @@ export function MessagingWizard({
       setSelectedNumber(result[0] ?? null);
       setHasSearched(true);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Number search failed");
+      toast.error(e instanceof Error ? e.message : tx("Number search failed"));
     } finally {
       setChecking(false);
     }
@@ -383,7 +383,7 @@ function ChooseStep({
             <p className="font-medium text-slate-950">{tx("Existing-number texting is not available yet")}</p>
             <p className="mt-1 text-sm text-slate-600">
               {existingPhone
-                ? `${existingPhone} will not be ported, hosted, or changed.`
+                ? tx("{existingPhone} will not be ported, hosted, or changed.", { existingPhone: existingPhone })
                 : tx("Your clinic phone line will not be ported, hosted, or changed.")}
             </p>
           </div>
@@ -526,8 +526,7 @@ function ConfirmStep({
               </span>
               <span className="flex items-center gap-2">
                 <span className="text-xs text-slate-500">
-                  {formatCost(n.upfrontCost, n.currency)}{" "}{tx("today ·")}{" "}
-                  {formatCost(n.monthlyCost, n.currency)}/mo
+                  {tx("{upfront} today · {monthly}/mo", { upfront: formatCost(n.upfrontCost, n.currency), monthly: formatCost(n.monthlyCost, n.currency) })}
                 </span>
                 {selectedNumber?.phoneNumber === n.phoneNumber ? (
                   <Badge variant="success">{tx("Selected")}</Badge>
@@ -560,7 +559,7 @@ function RegistrationStep({
 }) {
   const number =
     mode === "host"
-      ? (location.existingPhone ?? "your number")
+      ? (location.existingPhone ?? tx("your number"))
       : selectedNumber?.phoneNumber;
 
   return (
@@ -575,9 +574,7 @@ function RegistrationStep({
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
           <p className="text-sm font-medium text-amber-950">{tx("Provider charges")}</p>
           <p className="mt-2 text-sm text-amber-900">
-            {formatCost(selectedNumber.upfrontCost, selectedNumber.currency)}{" "}{tx("due now, then")}{" "}
-            {formatCost(selectedNumber.monthlyCost, selectedNumber.currency)}
-            /month for the number.
+            {tx("{upfront} due now, then {monthly}/month for the number.", { upfront: formatCost(selectedNumber.upfrontCost, selectedNumber.currency), monthly: formatCost(selectedNumber.monthlyCost, selectedNumber.currency) })}
           </p>
         </div>
       ) : null}
@@ -640,14 +637,14 @@ function continueLabel({
   eligibility: { eligible: boolean; detail?: string } | null;
   numbers: SearchNumber[];
 }) {
-  if (step === "choose") return "Continue";
+  if (step === "choose") return tx("Continue");
   if (step === "confirm" && mode === "host" && eligibility === null) {
-    return "Check eligibility";
+    return tx("Check eligibility");
   }
   if (step === "confirm" && mode === "buy" && numbers.length === 0) {
-    return "Search numbers";
+    return tx("Search numbers");
   }
-  if (step === "registration") return "Purchase number and start setup";
-  if (step === "done") return "Done";
-  return "Continue";
+  if (step === "registration") return tx("Purchase number and start setup");
+  if (step === "done") return tx("Done");
+  return tx("Continue");
 }

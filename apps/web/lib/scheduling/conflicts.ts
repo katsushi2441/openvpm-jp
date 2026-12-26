@@ -1,3 +1,4 @@
+import { tx } from "@/lib/i18n";
 /**
  * Pure appointment-conflict detection. No I/O — the router fetches candidate
  * bookings in the time window and this classifies real conflicts.
@@ -81,16 +82,16 @@ export function hasConflict(result: ConflictResult): boolean {
 /** Human-readable conflict message, or null if there's no conflict. */
 export function conflictMessage(result: ConflictResult): string | null {
   if (result.doctor.length > 0 && result.room.length > 0) {
-    return "This time conflicts with another appointment for both this doctor and this room.";
+    return tx("This time conflicts with another appointment for both this doctor and this room.");
   }
   if (result.doctor.length > 0) {
-    return "This time conflicts with another appointment for this doctor.";
+    return tx("This time conflicts with another appointment for this doctor.");
   }
   if (result.room.length > 0) {
-    return "This room is already booked for an overlapping appointment.";
+    return tx("This room is already booked for an overlapping appointment.");
   }
   if (result.location.length > 0) {
-    return "This clinic location already has an overlapping unassigned appointment.";
+    return tx("This clinic location already has an overlapping unassigned appointment.");
   }
   return null;
 }

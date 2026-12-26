@@ -19,7 +19,7 @@ interface SoapNoteEditorProps {
 export function SoapNoteEditor({
   value,
   onChange,
-  placeholder = "Enter text here...",
+  placeholder = tx("Enter text here..."),
   className,
 }: SoapNoteEditorProps) {
   const [isEmpty, setIsEmpty] = useState(!value);

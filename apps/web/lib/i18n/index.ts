@@ -37,7 +37,7 @@ export function uiLocale(): string {
  * Translate a UI message. `{name}` placeholders are filled from `vars`.
  * Falls back to the English message when no translation exists.
  */
-export function tx(message: string, vars?: Record<string, string | number>): string {
+export function tx(message: string, vars?: Record<string, unknown>): string {
   return txFrom({}, message, vars);
 }
 
@@ -45,7 +45,7 @@ export function tx(message: string, vars?: Record<string, string | number>): str
 export function txFrom(
   own: Catalog,
   message: string,
-  vars?: Record<string, string | number>,
+  vars?: Record<string, unknown>,
 ): string {
   // An explicitly empty translation is allowed (e.g. the English plural suffix "s" has no Japanese equivalent).
   const catalog = [own, CATALOGS[UI_LANGUAGE]].find(
@@ -59,12 +59,28 @@ export function txFrom(
 }
 
 /**
+ * Translate a message whose English text means different things in different
+ * places (e.g. "Open" as a status and as a button). The catalog key is
+ * "message|context"; without one, the plain message is used.
+ */
+export function txc(message: string, context: string): string {
+  const own = CATALOGS[UI_LANGUAGE]?.[`${message}|${context}`];
+  return own ?? tx(message);
+}
+
+/**
  * Translate a value that is displayed as-is but may not be a string
  * (e.g. `{tab.label}` from an `as const` array, or a status value).
  * Non-strings are returned unchanged.
  */
 export function txv<T>(value: T): T | string {
-  return typeof value === "string" ? tx(value) : value;
+  if (typeof value !== "string") return value;
+  const exact = tx(value);
+  if (exact !== value) return exact;
+  // "In exam" / "in exam" / "in_exam" / "inExam" are the same stored value shown in different ways.
+  const stored = value.trim().replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase().replace(/\s+/g, "_");
+  const known = tx(stored);
+  return known !== stored ? known : value;
 }
 
 /**
@@ -74,4 +90,24 @@ export function txv<T>(value: T): T | string {
 export function personName(first?: string | null, last?: string | null): string {
   const parts = UI_LANGUAGE === "ja" ? [last, first] : [first, last];
   return parts.filter((p) => p && p.trim().length > 0).join(" ");
+}
+
+/** An hour of the day on a schedule axis: "9 AM" in English, "9時" in Japanese. */
+export function hourLabel(hour: number): string {
+  if (UI_LANGUAGE === "ja") return `${hour}時`;
+  return `${hour % 12 === 0 ? 12 : hour % 12} ${hour < 12 ? "AM" : "PM"}`;
+}
+
+/** A time of the day: "1:30 PM" in English, "13:30" in Japanese. */
+export function timeLabel(hour: number, minute: number): string {
+  const mm = String(minute).padStart(2, "0");
+  if (UI_LANGUAGE === "ja") return `${hour}:${mm}`;
+  return `${hour % 12 === 0 ? 12 : hour % 12}:${mm} ${hour < 12 ? "AM" : "PM"}`;
+}
+
+/** "Dr. Chen" in English, "佐藤 先生" in Japanese (names already saved with 先生 are left alone). */
+export function doctorLabel(name?: string | null): string {
+  const bare = (name ?? "").trim();
+  if (UI_LANGUAGE !== "ja") return `Dr. ${bare}`;
+  return /先生$/.test(bare) ? bare : `${bare} 先生`;
 }

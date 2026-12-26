@@ -19,6 +19,7 @@ import {
 } from "@/lib/records/clinical-inputs";
 import { moneyToCents } from "@/lib/billing/invoice-balance";
 import { listOffsetInput } from "./pagination";
+import { tx, txv } from "@/lib/i18n";
 
 const claimStatuses = [
   "draft",
@@ -276,7 +277,7 @@ function assertClaimStatusTransition(current: ClaimStatus, next: ClaimStatus) {
 
   throw new TRPCError({
     code: "BAD_REQUEST",
-    message: `Cannot change insurance claim status from ${current} to ${next}.`,
+    message: tx("Cannot change insurance claim status from {current} to {next}.", { current: txv(current), next: txv(next) }),
   });
 }
 

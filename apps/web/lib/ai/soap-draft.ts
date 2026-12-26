@@ -1,3 +1,4 @@
+import { UI_LANGUAGE } from "@/lib/i18n";
 import { generateText } from "ai";
 import { configuredModel } from "@/lib/agent/runner";
 import { SOAP_SECTION_MAX_LENGTH } from "@/lib/records/soap-content";
@@ -17,7 +18,11 @@ Rules:
 - Return ONLY a JSON object with the string keys "subjective", "objective", "assessment", and "plan". No markdown fences, no commentary.
 - Ground every statement in the provided chart context. NEVER invent exam findings, vitals, doses, or owner reports.
 - Where information is missing, write a short prompt for the clinician instead (for example "Owner reports: [add]").
-- Keep each section short, factual, and clinical.`;
+- Keep each section short, factual, and clinical.${
+  UI_LANGUAGE === "ja"
+    ? "\n- Write every value in Japanese (for example \"飼い主の話: [記入]\"). Keep the JSON keys in English."
+    : ""
+}`;
 
 export interface SoapDraft {
   subjective: string;

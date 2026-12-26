@@ -5,6 +5,7 @@ import {
   type FormularyDrug,
   type SpeciesDose,
 } from "./formulary";
+import { tx, txv } from "@/lib/i18n";
 
 export interface DoseInput {
   drugId: string;
@@ -64,21 +65,21 @@ function doseForSpecies(
  */
 export function calculateDose(input: DoseInput): DoseResult {
   if (!Number.isFinite(input.weightKg) || input.weightKg <= 0) {
-    throw new Error("Weight must be a positive number of kilograms.");
+    throw new Error(tx("Weight must be a positive number of kilograms."));
   }
   if (input.weightKg > DOSING_WEIGHT_MAX_KG) {
-    throw new Error("Weight exceeds a plausible range (>200kg). Check units.");
+    throw new Error(tx("Weight exceeds a plausible range (>200kg). Check units."));
   }
 
   const drug = findDrug(input.drugId);
   if (!drug) {
-    throw new Error(`Unknown drug: ${input.drugId}`);
+    throw new Error(tx("Unknown drug: {drugId}", { drugId: input.drugId }));
   }
 
   const dose = doseForSpecies(drug, input.species);
   if (!dose) {
     throw new Error(
-      `No reference dose for ${drug.name} in ${input.species}. Do not extrapolate across species.`
+      tx("No reference dose for {name} in {species}. Do not extrapolate across species.", { name: drug.name, species: txv(input.species) })
     );
   }
 
@@ -103,7 +104,7 @@ export function calculateDose(input: DoseInput): DoseResult {
   const warnings = [...(drug.warnings ?? [])];
   if (dose.notes) warnings.push(dose.notes);
   if (cappedByMax) {
-    warnings.push(`Dose capped at the maximum single dose of ${dose.maxSingleDoseMg} mg.`);
+    warnings.push(tx("Dose capped at the maximum single dose of {maxSingleDoseMg} mg.", { maxSingleDoseMg: dose.maxSingleDoseMg }));
   }
 
   const result: DoseResult = {
@@ -124,7 +125,7 @@ export function calculateDose(input: DoseInput): DoseResult {
   const concentration = input.concentrationMgPerMl;
   if (concentration !== undefined) {
     if (!Number.isFinite(concentration) || concentration <= 0) {
-      throw new Error("Concentration must be a positive number (mg/mL).");
+      throw new Error(tx("Concentration must be a positive number (mg/mL)."));
     }
     result.volumeLowMl = round(doseLowMg / concentration, 2);
     result.volumeHighMl = round(doseHighMg / concentration, 2);

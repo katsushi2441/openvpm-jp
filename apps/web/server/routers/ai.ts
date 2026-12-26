@@ -1,3 +1,4 @@
+import { personName } from "@/lib/i18n";
 import { z } from "zod";
 import { eq, and, isNull, lt, gte, lte, sql, desc, inArray } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
@@ -506,9 +507,7 @@ export const aiRouter = createRouter({
       patientId: r.patientId,
       patientName: r.patientName,
       species: r.species,
-      clientName: [r.clientFirstName, r.clientLastName]
-        .filter(Boolean)
-        .join(" "),
+      clientName: personName(r.clientFirstName, r.clientLastName),
       vaccineName: r.vaccineName,
       nextDueDate: r.nextDueDate,
       daysOverdue: Math.floor(
@@ -614,9 +613,7 @@ export const aiRouter = createRouter({
         patientId: a.patientId,
         patientName: a.patientName,
         species: a.species,
-        clientName: [a.clientFirstName, a.clientLastName]
-          .filter(Boolean)
-          .join(" "),
+        clientName: personName(a.clientFirstName, a.clientLastName),
         lastVisit: a.checkedOutAt,
       }));
   }),

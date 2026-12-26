@@ -31,19 +31,19 @@ type AppliedFilters = {
 
 const recordTypeLabels: Record<PatientHistoryRecordType, string> = {
   soap_note: "SOAP",
-  prescription: "Medications",
-  vaccination: "Vaccines",
-  lab_result: "Labs",
-  procedure: "Procedures",
-  problem: "Problems",
-  vital_sign: "Vitals",
-  allergy: "Allergies",
+  prescription: tx("Medications"),
+  vaccination: tx("Vaccines"),
+  lab_result: tx("Labs"),
+  procedure: tx("Procedures"),
+  problem: tx("Problems"),
+  vital_sign: tx("Vitals"),
+  allergy: tx("Allergies"),
 };
 
 const stateLabels: Record<PatientHistoryStateFilter, string> = {
-  all: "All records",
-  current: "Current",
-  corrected: "Corrected / retained",
+  all: tx("All records"),
+  current: tx("Current"),
+  corrected: tx("Corrected / retained"),
 };
 
 function statusLabel(value: string): string {
@@ -97,7 +97,7 @@ export function PatientHistorySearch({
   function applyFilters(event: React.FormEvent) {
     event.preventDefault();
     if (fromDate && toDate && fromDate > toDate) {
-      setDateError("To date must be on or after From date.");
+      setDateError(tx("To date must be on or after From date."));
       return;
     }
     setDateError(null);
@@ -352,7 +352,7 @@ export function PatientHistorySearch({
               <p className="text-sm text-muted-foreground" aria-live="polite">
                 {search.data.total === 0
                   ? tx("No matching records")
-                  : `Showing ${pageStart}-${pageEnd} of ${search.data.total} matching records`}
+                  : tx("Showing {pageStart}-{pageEnd} of {total} matching records", { pageStart: pageStart, pageEnd: pageEnd, total: search.data.total })}
               </p>
 
               {search.data.items.length === 0 ? (
@@ -377,7 +377,7 @@ export function PatientHistorySearch({
                               ? ` · ${item.authorLabel} ${item.authorName}`
                               : ""}
                             {item.finalizerName
-                              ? ` · Finalized by ${item.finalizerName}`
+                              ? tx(" · Finalized by {finalizerName}", { finalizerName: item.finalizerName })
                               : ""}
                           </p>
                         </div>

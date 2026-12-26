@@ -26,6 +26,7 @@ import {
   WELLNESS_PLAN_PRICE_MIN,
   WELLNESS_PLAN_PRICE_SCALE,
 } from "@/lib/wellness/policy";
+import { tx } from "@/lib/i18n";
 
 const manageRole = requireRole("admin", "front_desk");
 const wellnessDateInput = clinicalDateInput("Wellness date");
@@ -473,7 +474,7 @@ export const wellnessRouter = createRouter({
             .array(z.string().uuid())
             .max(
               WELLNESS_INVOICE_BATCH_MAX_TARGETS,
-              `Wellness invoice runs can target at most ${WELLNESS_INVOICE_BATCH_MAX_TARGETS} enrollments.`
+              tx("Wellness invoice runs can target at most {WELLNESS_INVOICE_BATCH_MAX_TARGETS} enrollments.", { WELLNESS_INVOICE_BATCH_MAX_TARGETS: WELLNESS_INVOICE_BATCH_MAX_TARGETS })
             )
             .optional(),
         })

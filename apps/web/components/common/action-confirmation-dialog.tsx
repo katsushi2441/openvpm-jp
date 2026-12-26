@@ -138,7 +138,7 @@ export function ActionConfirmationDialog({
             />
             <p className="mt-1 text-xs text-muted-foreground">
               {reason.minLength
-                ? `${reason.minLength} characters minimum. `
+                ? tx("{minLength} characters minimum. ", { minLength: reason.minLength })
                 : null}
               {reason.maxLength
                 ? `${reason.value.length}/${reason.maxLength}`

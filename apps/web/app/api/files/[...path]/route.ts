@@ -21,6 +21,7 @@ import {
   checksumSha256Hex,
   schedulePrimaryRepair,
 } from "@/lib/file-replication";
+import { tx as txUi } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -119,23 +120,23 @@ export async function GET(
   const { path } = await params;
   const key = objectKeyFromPath(path);
   if (!key) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json({ error: txUi("Not found") }, { status: 404 });
   }
 
   const [practiceId, category] = key.split("/");
   if (!practiceId || !category || !isAllowedUploadCategory(category)) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json({ error: txUi("Not found") }, { status: 404 });
   }
 
   const isPublic = category === "branding";
   if (!isPublic) {
     if (hasBlankConfiguredNextAuthSecret()) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json({ error: txUi("Forbidden") }, { status: 403 });
     }
 
     const session = await getServerSession(authOptions);
     if (!session?.user || session.user.practiceId !== practiceId) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json({ error: txUi("Forbidden") }, { status: 403 });
     }
 
     const [activeUser] = await withSystem(db, (tx) =>
@@ -156,7 +157,7 @@ export async function GET(
         .limit(1),
     );
     if (!activeUser) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json({ error: txUi("Forbidden") }, { status: 403 });
     }
   }
 
@@ -166,17 +167,17 @@ export async function GET(
     category,
   });
   if (!metadata) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json({ error: txUi("Not found") }, { status: 404 });
   }
   if (isPublic && !metadata.mimeType?.toLowerCase().startsWith("image/")) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json({ error: txUi("Not found") }, { status: 404 });
   }
 
   if (
     metadata.storageStatus === "pending_upload" ||
     metadata.storageStatus === "cleanup_pending"
   ) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json({ error: txUi("Not found") }, { status: 404 });
   }
 
   const primary = await readPrimaryObject(key, {
@@ -252,13 +253,13 @@ export async function GET(
         replicaFallbackState === "missing");
     return NextResponse.json(
       {
-        error: definitiveMissing ? "Not found" : "File temporarily unavailable",
+        error: definitiveMissing ? txUi("Not found") : txUi("File temporarily unavailable"),
       },
       { status: definitiveMissing ? 404 : 503 },
     );
   }
   if (isPublic && !obj.contentType?.toLowerCase().startsWith("image/")) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json({ error: txUi("Not found") }, { status: 404 });
   }
 
   return new NextResponse(Buffer.from(obj.body), {

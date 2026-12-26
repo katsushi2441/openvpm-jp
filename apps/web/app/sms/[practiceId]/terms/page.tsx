@@ -41,7 +41,7 @@ export default async function SmsTermsPage({
           <>{tx("visit the clinic's")}{" "}<a href={program.website}>{tx("website")}</a>.
           </>
         ) : (
-          <>{tx("contact")}{" "}{program.displayName} directly.</>
+          <>{tx("contact {name} directly.", { name: program.displayName })}</>
         )}
       </p>
     </>

@@ -159,7 +159,7 @@ import {
 } from "../patient-history";
 import { effectiveAmbulatoryWorkspaceSettings } from "@/server/ambulatory-rollout";
 
-import { personName } from "@/lib/i18n";
+import { personName, tx as txUi, txv } from "@/lib/i18n";
 export { PRESCRIPTION_INSTRUCTIONS_MAX_LENGTH } from "@/lib/records/prescription-policy";
 export {
   PROCEDURE_ANESTHESIA_MAX_LENGTH,
@@ -764,13 +764,13 @@ async function lockOpenAppointmentForClinicalWork(
   if (!visit.ok && visit.reason === "visit_not_open") {
     throw new TRPCError({
       code: "PRECONDITION_FAILED",
-      message: `Start the exam before recording visit-linked ${workLabel}.`,
+      message: txUi("Start the exam before recording visit-linked {workLabel}.", { workLabel: txv(workLabel) }),
     });
   }
   if (!visit.ok) {
     throw new TRPCError({
       code: "PRECONDITION_FAILED",
-      message: `Clinical handoff is finalized. Use an attributed amendment before changing visit ${workLabel}.`,
+      message: txUi("Clinical handoff is finalized. Use an attributed amendment before changing visit {workLabel}.", { workLabel: txv(workLabel) }),
     });
   }
 }
@@ -1200,7 +1200,7 @@ async function transitionPrescription(
     if (effectiveStatus !== "active") {
       throw new TRPCError({
         code: "PRECONDITION_FAILED",
-        message: `Prescription is already ${effectiveStatus}.`,
+        message: txUi("Prescription is already {effectiveStatus}.", { effectiveStatus: txv(effectiveStatus) }),
       });
     }
 
@@ -1303,7 +1303,7 @@ function assertLabStatusTransition(current: LabStatus, next: LabStatus) {
 
   throw new TRPCError({
     code: "BAD_REQUEST",
-    message: `Cannot change lab result status from ${current} to ${next}.`,
+    message: txUi("Cannot change lab result status from {current} to {next}.", { current: txv(current), next: txv(next) }),
   });
 }
 
@@ -2984,7 +2984,7 @@ export const recordsRouter = createRouter({
         if (effectiveStatus !== "active") {
           throw new TRPCError({
             code: "PRECONDITION_FAILED",
-            message: `Prescription is ${effectiveStatus}; a refill cannot be recorded.`,
+            message: txUi("Prescription is {effectiveStatus}; a refill cannot be recorded.", { effectiveStatus: txv(effectiveStatus) }),
           });
         }
         if (prescription.refillsRemaining < 1) {

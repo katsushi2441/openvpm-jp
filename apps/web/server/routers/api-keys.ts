@@ -9,6 +9,7 @@ import {
   API_SCOPES,
   apiScopesHaveValidDependencies,
 } from "@/lib/api-auth";
+import { tx } from "@/lib/i18n";
 
 const adminProcedure = protectedProcedure.use(requireRole("admin"));
 
@@ -79,7 +80,7 @@ export const apiKeysRouter = createRouter({
           .min(1)
           .max(
             API_KEY_SCOPE_MAX_COUNT,
-            `API keys can include at most ${API_KEY_SCOPE_MAX_COUNT} scopes.`
+            tx("API keys can include at most {API_KEY_SCOPE_MAX_COUNT} scopes.", { API_KEY_SCOPE_MAX_COUNT: API_KEY_SCOPE_MAX_COUNT })
           )
           .refine(hasUniqueItems, "API key scopes must be unique.")
           .refine(

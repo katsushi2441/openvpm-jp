@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { AI_SOURCE_MAX_LENGTH } from "@/lib/ai/soap";
 import { SOAP_SECTION_MAX_LENGTH } from "@/lib/records/soap-content";
+import { tx } from "@/lib/i18n";
 
 /**
  * The PUBLIC, frozen contract for the OpenVPM v1 REST API. These shapes are
@@ -30,7 +31,7 @@ const ApiSoapSectionInputSchema = z
   .trim()
   .max(
     SOAP_SECTION_MAX_LENGTH,
-    `SOAP section must be at most ${SOAP_SECTION_MAX_LENGTH} characters.`
+    tx("SOAP section must be at most {SOAP_SECTION_MAX_LENGTH} characters.", { SOAP_SECTION_MAX_LENGTH: SOAP_SECTION_MAX_LENGTH })
   )
   .optional();
 

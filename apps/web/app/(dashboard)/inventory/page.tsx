@@ -53,20 +53,20 @@ import {
 import { tx, txv } from "@/lib/i18n";
 
 const CATEGORIES = [
-  { label: "All Categories", value: "" },
-  { label: "Medication", value: "medication" },
-  { label: "Preventive", value: "preventive" },
-  { label: "Supplement", value: "supplement" },
-  { label: "Food", value: "food" },
-  { label: "Supply", value: "supply" },
+  { label: tx("All Categories"), value: "" },
+  { label: tx("Medication"), value: "medication" },
+  { label: tx("Preventive"), value: "preventive" },
+  { label: tx("Supplement"), value: "supplement" },
+  { label: tx("Food"), value: "food" },
+  { label: tx("Supply"), value: "supply" },
 ] as const;
 
 const ALERT_FILTERS = [
-  { label: "All", value: "all" },
-  { label: "Needs Attention", value: "attention" },
-  { label: "Low Stock", value: "low_stock" },
-  { label: "Expired", value: "expired" },
-  { label: "Expiring Soon", value: "expiring_soon" },
+  { label: tx("All"), value: "all" },
+  { label: tx("Needs Attention"), value: "attention" },
+  { label: tx("Low Stock"), value: "low_stock" },
+  { label: tx("Expired"), value: "expired" },
+  { label: tx("Expiring Soon"), value: "expiring_soon" },
 ] as const;
 
 type AlertFilter = (typeof ALERT_FILTERS)[number]["value"];
@@ -418,7 +418,7 @@ function EditProductRow({
           <option value="">--</option>
           {form.category &&
             !CATEGORIES.some((category) => category.value === form.category) && (
-              <option value={form.category}>{form.category}</option>
+              <option value={form.category}>{txv(form.category)}</option>
             )}
           {CATEGORIES.slice(1).map((c) => (
             <option key={c.value} value={c.value}>
@@ -1240,7 +1240,7 @@ export default function InventoryPage() {
                         <td className="px-4 py-3 text-muted-foreground">
                           <span className="block">
                             {product.lotNumber
-                              ? `Lot ${product.lotNumber}`
+                              ? tx("Lot {lotNumber}", { lotNumber: product.lotNumber })
                               : "\u2014"}
                           </span>
                           {product.expirationDate && (
@@ -1300,8 +1300,8 @@ export default function InventoryPage() {
                                 }
                                 aria-label={
                                   product.inventoryTracked
-                                    ? `Adjust stock for ${product.name}`
-                                    : `Start stock tracking for ${product.name}`
+                                    ? tx("Adjust stock for {name}", { name: product.name })
+                                    : tx("Start stock tracking for {name}", { name: product.name })
                                 }
                               >
                                 <Plus className="h-3.5 w-3.5" />

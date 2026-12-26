@@ -50,7 +50,7 @@ export function DemoRoleSwitcherView({
             id="demo-role-switcher"
             value={currentRole}
             disabled={isSwitching}
-            aria-label={`Demo role. Current role: ${currentLabel}`}
+            aria-label={tx("Demo role. Current role: {currentLabel}", { currentLabel: currentLabel })}
             onChange={(event) => {
               const nextRole = event.currentTarget.value;
               if (isDemoSwitcherRole(nextRole)) onRoleChange(nextRole);
@@ -80,8 +80,8 @@ export function DemoRoleSwitcherView({
       </div>
       <span className="sr-only" aria-live="polite">
         {pendingRole
-          ? `Switching to ${demoRoleLabel(pendingRole)}`
-          : `Viewing demo as ${currentLabel}`}
+          ? tx("Switching to {demoRoleLabel}", { demoRoleLabel: demoRoleLabel(pendingRole) })
+          : tx("Viewing demo as {currentLabel}", { currentLabel: currentLabel })}
       </span>
       {error ? (
         <p role="alert" className="max-w-64 text-xs text-destructive">
@@ -116,7 +116,7 @@ export function DemoRoleSwitcher() {
     if (!switched) {
       setPendingRole(null);
       setError(
-        "We couldn't switch roles. Your current role is unchanged. Try again.",
+        tx("We couldn't switch roles. Your current role is unchanged. Try again."),
       );
       return;
     }
@@ -133,7 +133,7 @@ export function DemoRoleSwitcher() {
       window.location.assign(addDemoRoleSwitchMarker(destination));
     } catch {
       setPendingRole(null);
-      setError("Role changed. Refresh this page to finish switching views.");
+      setError(tx("Role changed. Refresh this page to finish switching views."));
     }
   }
 

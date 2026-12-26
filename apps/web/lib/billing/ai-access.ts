@@ -6,12 +6,13 @@ import {
   hasHostedFullAccess,
   isTrialActive,
 } from "@/lib/billing/plans";
+import { tx } from "@/lib/i18n";
 
 export const AI_TRIAL_BILLING_SETUP_MESSAGE =
-  "Add a card to your trial to try OpenVPM AI. The rest of your free trial stays available, and adding a card does not end it.";
+  tx("Add a card to your trial to try OpenVPM AI. The rest of your free trial stays available, and adding a card does not end it.");
 
 export const AI_SUBSCRIPTION_INACTIVE_MESSAGE =
-  "OpenVPM AI is available when your trial or subscription is active.";
+  tx("OpenVPM AI is available when your trial or subscription is active.");
 
 export type HostedAiAccessReason =
   | "allowed"

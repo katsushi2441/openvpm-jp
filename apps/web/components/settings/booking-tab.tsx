@@ -25,7 +25,7 @@ import {
 } from "@/lib/booking/page-config";
 import { tx, txv } from "@/lib/i18n";
 
-const WEEKDAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const WEEKDAY_LABELS = [tx("Sun"), tx("Mon"), tx("Tue"), tx("Wed"), tx("Thu"), tx("Fri"), tx("Sat")];
 
 const LEAD_TIME_OPTIONS = [
   { value: 0, label: tx("No notice needed") },
@@ -56,8 +56,8 @@ export function BookingTab() {
       setPublishError(null);
       toast.success(
         saved.published
-          ? "Appointment request page published"
-          : "Appointment request page saved"
+          ? tx("Appointment request page published")
+          : tx("Appointment request page saved")
       );
       utils.booking.getMyPage.invalidate();
     },
@@ -97,7 +97,7 @@ export function BookingTab() {
   const origin =
     typeof window !== "undefined" ? window.location.origin : "";
   const pageUrl = `${origin}/book/${slug}`;
-  const embedSnippet = `<a href="${pageUrl}">Request an appointment</a>`;
+  const embedSnippet = `<a href="${pageUrl}">${tx("Request an appointment")}</a>`;
   const isLive = Boolean(myPage.data?.page?.published);
   const liveUrl = myPage.data?.page
     ? `${origin}/book/${myPage.data.page.slug}`
@@ -150,7 +150,7 @@ export function BookingTab() {
     if (!slugValid || slugTaken) return;
     if (nextPublished && bookableSet.size === 0) {
       const message =
-        "Select at least one active visit type before publishing the appointment request page.";
+        tx("Select at least one active visit type before publishing the appointment request page.");
       setPublishError(message);
       toast.error(message);
       return;

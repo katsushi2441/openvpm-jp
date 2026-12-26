@@ -15,6 +15,7 @@ import {
   providerHttpErrorDiagnostic,
   sanitizeProviderDiagnostic,
 } from "./provider-diagnostics";
+import { tx } from "@/lib/i18n";
 
 const TELNYX_BASE = "https://api.telnyx.com/v2";
 
@@ -601,7 +602,7 @@ export async function ensureMessagingProfileAutoresponses(
     );
     if (existing.length > 1) {
       throw new TelnyxError(
-        `The provider has duplicate ${autoresponsePolicyLabel(expected.operation)} auto-response settings.`,
+        tx("The provider has duplicate {autoresponsePolicyLabel} auto-response settings.", { autoresponsePolicyLabel: autoresponsePolicyLabel(expected.operation) }),
         409,
       );
     }
@@ -611,7 +612,7 @@ export async function ensureMessagingProfileAutoresponses(
         !sameKeywords(existing[0]?.keywords ?? [], expected.keywords)
       ) {
         throw new TelnyxError(
-          `The provider ${autoresponsePolicyLabel(expected.operation)} auto-response does not match OpenVPM policy.`,
+          tx("The provider {autoresponsePolicyLabel} auto-response does not match OpenVPM policy.", { autoresponsePolicyLabel: autoresponsePolicyLabel(expected.operation) }),
           409,
         );
       }
@@ -631,7 +632,7 @@ export async function ensureMessagingProfileAutoresponses(
   );
   if (issues.length > 0) {
     throw new TelnyxMutationUncertainError(
-      `The provider auto-response readback is incomplete: ${issues.join("; ")}.`,
+      tx("The provider auto-response readback is incomplete: {issues}.", { issues: issues.join("; ") }),
     );
   }
   return verified;

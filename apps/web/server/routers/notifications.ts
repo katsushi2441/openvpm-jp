@@ -60,7 +60,7 @@ import {
 } from "@/lib/recovery-hold";
 import { assertOutboundEmailAllowed } from "@/lib/outbound-email-security";
 
-import { personName } from "@/lib/i18n";
+import { personName, tx as txUi } from "@/lib/i18n";
 const DEFAULT_PRACTICE_NAME = "your clinic";
 
 function assertStaffOutboundEmailAllowed(
@@ -816,7 +816,7 @@ export const notificationsRouter = createRouter({
           .array(z.string().uuid())
           .max(
             REMINDER_BATCH_MAX_TARGETS,
-            `Bulk reminders can target at most ${REMINDER_BATCH_MAX_TARGETS} appointments.`,
+            txUi("Bulk reminders can target at most {REMINDER_BATCH_MAX_TARGETS} appointments.", { REMINDER_BATCH_MAX_TARGETS: REMINDER_BATCH_MAX_TARGETS }),
           ),
       }),
     )
@@ -1241,7 +1241,7 @@ export const notificationsRouter = createRouter({
           .array(z.string().uuid())
           .max(
             REMINDER_BATCH_MAX_TARGETS,
-            `Vaccination reminders can target at most ${REMINDER_BATCH_MAX_TARGETS} patients.`,
+            txUi("Vaccination reminders can target at most {REMINDER_BATCH_MAX_TARGETS} patients.", { REMINDER_BATCH_MAX_TARGETS: REMINDER_BATCH_MAX_TARGETS }),
           ),
       }),
     )

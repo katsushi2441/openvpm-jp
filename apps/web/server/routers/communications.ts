@@ -1,5 +1,5 @@
 import { mt } from "@/lib/client-message";
-import { htmlLang } from "@/lib/i18n";
+import { htmlLang, tx as txUi } from "@/lib/i18n";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { eq, and, desc, sql, isNull, or, ne, isNotNull } from "drizzle-orm";
@@ -198,7 +198,7 @@ const createCommunicationInput = z
       .min(1, "Message content is required")
       .max(
         COMMUNICATION_CONTENT_MAX_LENGTH,
-        `Message content must be at most ${COMMUNICATION_CONTENT_MAX_LENGTH} characters.`,
+        txUi("Message content must be at most {COMMUNICATION_CONTENT_MAX_LENGTH} characters.", { COMMUNICATION_CONTENT_MAX_LENGTH: COMMUNICATION_CONTENT_MAX_LENGTH }),
       ),
     status: z
       .enum(["pending", "sent", "delivered", "read", "failed"])
@@ -213,7 +213,7 @@ const createCommunicationInput = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["content"],
-        message: `SMS messages must be at most ${SMS_COMMUNICATION_CONTENT_MAX_LENGTH} characters.`,
+        message: txUi("SMS messages must be at most {SMS_COMMUNICATION_CONTENT_MAX_LENGTH} characters.", { SMS_COMMUNICATION_CONTENT_MAX_LENGTH: SMS_COMMUNICATION_CONTENT_MAX_LENGTH }),
       });
     }
     if (

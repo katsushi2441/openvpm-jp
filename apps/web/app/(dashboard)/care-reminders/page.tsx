@@ -26,7 +26,7 @@ import { EmptyState } from "@/components/common/empty-state";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { careReminderMessage } from "@/lib/client-message";
-import { tx, uiLocale, txv } from "@/lib/i18n";
+import { tx, uiLocale, txv, txc, personName } from "@/lib/i18n";
 
 type ReminderStatusFilter = "open" | "completed" | "dismissed";
 type ReminderDueFilter = "all" | "overdue" | "upcoming";
@@ -95,7 +95,7 @@ export default function CareRemindersPage() {
     onSuccess: async (_, variables) => {
       await utils.careReminders.list.invalidate();
       toast.success(
-        variables.completed ? "Reminder completed" : "Reminder reopened",
+        variables.completed ? tx("Reminder completed") : tx("Reminder reopened"),
       );
     },
     onError: (error) => toast.error(error.message),
@@ -108,8 +108,8 @@ export default function CareRemindersPage() {
       await utils.careReminders.list.invalidate();
       toast.success(
         variables.dismissed
-          ? `${variables.items.length} invalid reminder${variables.items.length === 1 ? "" : tx("s")} dismissed`
-          : "Reminder restored",
+          ? tx("{items} invalid reminder{variables} dismissed", { items: variables.items.length, variables: variables.items.length === 1 ? "" : tx("s") })
+          : tx("Reminder restored"),
       );
     },
     onError: (error) => toast.error(error.message),
@@ -119,7 +119,7 @@ export default function CareRemindersPage() {
       outreachRequestId.current = null;
       setOutreachTarget(null);
       toast.success(
-        `Care reminder sent by ${variables.channel === "sms" ? "text" : "email"} and recorded in the inbox`,
+        tx("Care reminder sent by {variables} and recorded in the inbox", { variables: variables.channel === "sms" ? tx("text") : tx("email") }),
       );
       utils.communications.listConversations.invalidate();
     },
@@ -316,12 +316,7 @@ export default function CareRemindersPage() {
                                 id: patient.id,
                                 name: patient.name,
                                 clientName:
-                                  [
-                                    patient.clientFirstName,
-                                    patient.clientLastName,
-                                  ]
-                                    .filter(Boolean)
-                                    .join(" ") || "Client",
+                                  personName(patient.clientFirstName, patient.clientLastName) || tx("Client"),
                               })
                             }
                           >
@@ -329,9 +324,7 @@ export default function CareRemindersPage() {
                               {patient.name}
                             </span>
                             <span className="ml-2 text-xs text-muted-foreground">
-                              {[patient.clientFirstName, patient.clientLastName]
-                                .filter(Boolean)
-                                .join(" ")}
+                              {personName(patient.clientFirstName, patient.clientLastName)}
                             </span>
                           </button>
                         ))}
@@ -461,7 +454,7 @@ export default function CareRemindersPage() {
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   ) : (
                     <Trash2 className="mr-2 h-4 w-4" />
-                  )}{tx("Dismiss")}{" "}{selectedItems.length}
+                  )}{tx("Dismiss {count}", { count: selectedItems.length })}
                 </Button>
               </div>
             </form>
@@ -473,7 +466,7 @@ export default function CareRemindersPage() {
         <Card>
           <CardHeader className="flex-row items-start justify-between space-y-0">
             <div>
-              <CardTitle>{tx("Contact")}{" "}{outreachTarget.clientName}</CardTitle>
+              <CardTitle>{tx("Contact {name}", { name: outreachTarget.clientName })}</CardTitle>
               <p className="mt-1 text-sm text-muted-foreground">{tx("Sending is deliberate and separate from completing the internal reminder. Email suppression, SMS consent, sender, and quiet-hour protections are applied before delivery.")}</p>
             </div>
             <Button
@@ -555,7 +548,7 @@ export default function CareRemindersPage() {
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   ) : (
                     <Send className="mr-2 h-4 w-4" />
-                  )}{tx("Send")}{" "}{outreachChannel === "sms" ? tx("text") : tx("email")}
+                  )}{outreachChannel === "sms" ? tx("Send text") : tx("Send email")}
                 </Button>
               </div>
             </form>
@@ -564,7 +557,7 @@ export default function CareRemindersPage() {
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Metric label={tx("Open")} value={counts.open} icon={BellRing} />
+        <Metric label={txc("Open", "status")} value={counts.open} icon={BellRing} />
         <Metric label={tx("Due or overdue")} value={counts.overdue} icon={Clock3} />
         <Metric label={tx("Upcoming")} value={counts.upcoming} icon={CheckCircle2} />
         <Metric label={tx("Dismissed")} value={counts.dismissed} icon={Trash2} />
@@ -581,7 +574,7 @@ export default function CareRemindersPage() {
               size="sm"
               variant={status === "open" ? "default" : "outline"}
               onClick={() => setStatus("open")}
-            >{tx("Open")}</Button>
+            >{txc("Open", "status")}</Button>
             <Button
               size="sm"
               variant={status === "completed" ? "default" : "outline"}
@@ -608,7 +601,7 @@ export default function CareRemindersPage() {
                     onClick={() => setDue(value)}
                     className="capitalize"
                   >
-                    {value}
+                    {txc(value, "due")}
                   </Button>
                 ))}
               </>
@@ -621,7 +614,7 @@ export default function CareRemindersPage() {
               <span className="text-sm text-muted-foreground">
                 {selectedIds.size === 0
                   ? tx("Select up to 100 invalid reminders to dismiss them safely.")
-                  : `${selectedIds.size} reminder${selectedIds.size === 1 ? "" : tx("s")} selected`}
+                  : tx("{size} reminder{selectedIds} selected", { size: selectedIds.size, selectedIds: selectedIds.size === 1 ? "" : tx("s") })}
               </span>
               <Button
                 size="sm"
@@ -706,7 +699,7 @@ export default function CareRemindersPage() {
                           <td className="py-4 pr-3">
                             <input
                               type="checkbox"
-                              aria-label={`Select ${item.title} for ${item.patientName}`}
+                              aria-label={tx("Select {title} for {patientName}", { title: item.title, patientName: item.patientName })}
                               checked={selectedIds.has(item.id)}
                               disabled={
                                 !selectedIds.has(item.id) &&
@@ -770,7 +763,7 @@ export default function CareRemindersPage() {
                               <span className="mt-1 block">
                                 {item.dismissedByName ?? tx("Unknown staff member")}
                                 {item.dismissedAt
-                                  ? ` • ${item.dismissedAt.toLocaleString()}`
+                                  ? ` • ${item.dismissedAt.toLocaleString(uiLocale())}`
                                   : ""}
                               </span>
                             </div>

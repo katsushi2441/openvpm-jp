@@ -1,8 +1,9 @@
+import { tx } from "@/lib/i18n";
 export const DEMO_ROLE_OPTIONS = [
-  { value: "admin", label: "Practice Admin" },
-  { value: "veterinarian", label: "Veterinarian" },
-  { value: "technician", label: "Technician" },
-  { value: "front_desk", label: "Front Desk" },
+  { value: "admin", label: tx("Practice Admin") },
+  { value: "veterinarian", label: tx("Veterinarian") },
+  { value: "technician", label: tx("Technician") },
+  { value: "front_desk", label: tx("Front Desk") },
 ] as const;
 
 export type DemoSwitcherRole = (typeof DEMO_ROLE_OPTIONS)[number]["value"];

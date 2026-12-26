@@ -33,12 +33,12 @@ import { tx, uiLocale, txv } from "@/lib/i18n";
 const PAGE_SIZE = 50;
 
 const sections = [
-  { id: "contacts", label: "Co-owners", icon: Users },
-  { id: "appointments", label: "Appointments", icon: CalendarClock },
-  { id: "medications", label: "Medications", icon: Pill },
-  { id: "labs", label: "Labs", icon: FlaskConical },
-  { id: "financial", label: "Financial", icon: Receipt },
-  { id: "documents", label: "Documents", icon: FileText },
+  { id: "contacts", label: tx("Co-owners"), icon: Users },
+  { id: "appointments", label: tx("Appointments"), icon: CalendarClock },
+  { id: "medications", label: tx("Medications"), icon: Pill },
+  { id: "labs", label: tx("Labs"), icon: FlaskConical },
+  { id: "financial", label: tx("Financial"), icon: Receipt },
+  { id: "documents", label: tx("Documents"), icon: FileText },
 ] as const;
 
 type ArchiveSection = (typeof sections)[number]["id"];
@@ -58,9 +58,9 @@ function metric(value: number | undefined): string {
 }
 
 function titleCase(value: string): string {
-  return value
+  return txv(value
     .replaceAll("_", " ")
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+    .replace(/\b\w/g, (letter) => letter.toUpperCase()));
 }
 
 export default function MigrationArchivePage() {
@@ -98,34 +98,34 @@ export default function MigrationArchivePage() {
       {
         label: tx("Co-owners"),
         value: data?.contacts.total,
-        note: `${metric(data?.contacts.needsReview)} need matching`,
+        note: tx("{metric} need matching", { metric: metric(data?.contacts.needsReview) }),
       },
       {
         label: tx("Appointments"),
         value: data?.appointments.total,
-        note: "Reference history",
+        note: tx("Reference history"),
       },
       {
         label: tx("Prescriptions"),
         value: data?.medications.total,
-        note: `${metric(data?.medications.fills)} fills preserved`,
+        note: tx("{metric} fills preserved", { metric: metric(data?.medications.fills) }),
       },
       {
         label: tx("Lab reports"),
         value: data?.labs.total,
-        note: `${metric(data?.labs.needsReview)} need review`,
+        note: tx("{metric} need review", { metric: metric(data?.labs.needsReview) }),
       },
       {
         label: tx("Financial documents"),
         value: data?.financial.total,
         note: data
-          ? `${formatCurrency(data.financial.openBalance)} historical balance`
-          : "Historical reference",
+          ? tx("{formatCurrency} historical balance", { formatCurrency: formatCurrency(data.financial.openBalance) })
+          : tx("Historical reference"),
       },
       {
         label: tx("Documents"),
         value: data?.documents.total,
-        note: `${metric(data?.documents.needsReview)} need linking`,
+        note: tx("{metric} need linking", { metric: metric(data?.documents.needsReview) }),
       },
     ];
   }, [formatCurrency, summary.data]);
@@ -151,11 +151,11 @@ export default function MigrationArchivePage() {
           </div>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
             {[
-              ["Clients", summary.data.practiceData.clients],
-              ["Patients", summary.data.practiceData.patients],
-              ["Open reminders", summary.data.practiceData.openReminders],
-              ["Services", summary.data.practiceData.services],
-              ["Products", summary.data.practiceData.products],
+              [tx("Clients"), summary.data.practiceData.clients],
+              [tx("Patients"), summary.data.practiceData.patients],
+              [tx("Open reminders"), summary.data.practiceData.openReminders],
+              [tx("Services"), summary.data.practiceData.services],
+              [tx("Products"), summary.data.practiceData.products],
             ].map(([label, value]) => (
               <Card key={String(label)}>
                 <CardContent className="p-4">
@@ -246,10 +246,10 @@ export default function MigrationArchivePage() {
               aria-hidden="true"
             />
             <Input
-              aria-label={`Search ${activeSection.label.toLowerCase()}`}
+              aria-label={tx("Search {activeSection}", { activeSection: activeSection.label.toLowerCase() })}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder={`Search ${activeSection.label.toLowerCase()}`}
+              placeholder={tx("Search {activeSection}", { activeSection: activeSection.label.toLowerCase() })}
               className="pl-9"
             />
           </div>
@@ -276,7 +276,7 @@ export default function MigrationArchivePage() {
               ) : list.error ? (
                 <EmptyState
                   icon={AlertTriangle}
-                  title={`Could not load ${activeSection.label.toLowerCase()}`}
+                  title={tx("Could not load {activeSection}", { activeSection: activeSection.label.toLowerCase() })}
                   description={list.error.message}
                   action={{ label: tx("Retry"), onClick: () => list.refetch() }}
                 />
@@ -287,7 +287,7 @@ export default function MigrationArchivePage() {
                   description={
                     query
                       ? tx("Try a broader search term.")
-                      : `No ${activeSection.label.toLowerCase()} have been added to this archive.`
+                      : tx("No {activeSection} have been added to this archive.", { activeSection: activeSection.label.toLowerCase() })
                   }
                 />
               ) : (
@@ -533,7 +533,7 @@ function ArchiveDetail({
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {entry.quantity
-                      ? `Quantity ${entry.quantity}`
+                      ? tx("Quantity {quantity}", { quantity: entry.quantity })
                       : tx("Quantity unavailable")}
                     {entry.status ? ` · ${entry.status}` : ""}
                   </p>

@@ -129,7 +129,7 @@ export function AmbulatorySoapCard({
 
   useUnsavedChangesGuard(
     dirty,
-    "SOAP changes have not been saved on the server. Leave and lose these values?",
+    tx("SOAP changes have not been saved on the server. Leave and lose these values?"),
   );
 
   const saveDraft = trpc.records.saveSoapDraft.useMutation({

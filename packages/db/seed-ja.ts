@@ -1040,7 +1040,7 @@ async function seed() {
       performedBy: vet.id,
       anesthesiaUsed: proc.anesthesiaUsed,
       durationMinutes: proc.durationMinutes,
-      notes: `Patient recovered well. Post-op monitoring for ${Math.floor(proc.durationMinutes / 2)} minutes. Discharged with standard post-operative instructions.`,
+      notes: `術後の経過は良好。${Math.floor(proc.durationMinutes / 2)}分間の経過観察のあと、術後の過ごし方を説明して退院。`,
     });
   }
 
@@ -1306,7 +1306,7 @@ async function seed() {
       channel: "sms",
       direction: "outbound",
       subject: null,
-      content: `Hi ${someClients[i]!.firstName}, this is Neighborhood Veterinary reminding you of your appointment tomorrow. Reply C to confirm or R to reschedule.`,
+      content: `${someClients[i]!.lastName} ${someClients[i]!.firstName} 様　みほん動物病院です。明日のご予約のお知らせです。ご都合が変わったときは、このメッセージへの返信かお電話でお知らせください。`,
       status: "delivered",
       assignedTo: frontDeskUsers[i % frontDeskUsers.length]!.id,
       createdAt: daysAgo(Math.floor(Math.random() * 7)),

@@ -11,7 +11,7 @@ import { trpc } from "@/lib/trpc";
 import { PATIENT_SPECIES_EMOJI } from "@/lib/patients/species";
 import { EmptyState } from "@/components/common/empty-state";
 import { calculatePortalAge } from "@/lib/portal/date";
-import { tx } from "@/lib/i18n";
+import { tx, txv } from "@/lib/i18n";
 
 const speciesEmoji: Record<string, string> = PATIENT_SPECIES_EMOJI;
 
@@ -74,7 +74,7 @@ export default function PortalHomePage() {
                       {pet.name}
                     </h3>
                     <p className="text-sm text-gray-500">
-                      {pet.breed || pet.species}
+                      {pet.breed || txv(pet.species)}
                     </p>
                     <p className="text-xs text-gray-400 mt-1">
                       {calculatePortalAge(pet.dob)}

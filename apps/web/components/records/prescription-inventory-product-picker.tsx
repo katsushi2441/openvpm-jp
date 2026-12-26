@@ -228,7 +228,7 @@ export function PrescriptionInventoryProductPicker({
                   <span className="block truncate">{product.name}</span>
                   <span className="block text-xs text-muted-foreground">
                     {product.inventoryTracked
-                      ? `${product.stockQuantity} units on hand`
+                      ? tx("{stockQuantity} units on hand", { stockQuantity: product.stockQuantity })
                       : tx("Stock tracking not set up")}{" "}
                     · {product.unitPrice}{" "}{tx("each")}{product.sku ? ` · SKU ${product.sku}` : ""}
                   </span>
@@ -243,7 +243,7 @@ export function PrescriptionInventoryProductPicker({
                 ? tx("Inventory items could not be loaded.")
                 : products.isFetching || !searchSettled
                   ? tx("Loading inventory items.")
-                  : `${visibleProducts.length} of ${total} inventory items loaded.`}
+                  : tx("{visibleProducts} of {total} inventory items loaded.", { visibleProducts: visibleProducts.length, total: total })}
           </div>
           {catalogChanged ? (
             <div className="border-t border-border px-3 py-2 text-center">
@@ -270,7 +270,7 @@ export function PrescriptionInventoryProductPicker({
                 {products.isFetching || !searchSettled ? (
                   <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
                 ) : null}{tx("Load more inventory items")}</Button>
-              <p className="mt-1 text-center text-xs text-muted-foreground">{tx("Showing")}{" "}{visibleProducts.length}{" "}{tx("of")}{" "}{total}{tx(". Scroll for more or use search to jump to an item.")}</p>
+              <p className="mt-1 text-center text-xs text-muted-foreground">{tx("Showing {shown} of {total}. Scroll for more or use search to jump to an item.", { shown: visibleProducts.length, total })}</p>
             </div>
           ) : null}
         </Command>

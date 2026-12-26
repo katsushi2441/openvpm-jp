@@ -267,7 +267,7 @@ export function EncounterVitalsCard({
   );
   useUnsavedChangesGuard(
     hasContent,
-    "Vitals have not been recorded on the server. Leave and lose these values?",
+    tx("Vitals have not been recorded on the server. Leave and lose these values?"),
   );
   const vitalsReady = Boolean(vitalsQuery.data) && !vitalsQuery.error;
   const canonicalTemperature = canonicalMeasurementInput(
@@ -347,7 +347,7 @@ export function EncounterVitalsCard({
             ) : null}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <VitalNumberInput
-                label={`Temp (${measurementSystem === "us_customary" ? "F" : "C"})`}
+                label={tx("Temp ({measurementSystem})", { measurementSystem: measurementSystem === "us_customary" ? "F" : "C" })}
                 name="temperatureC"
                 min={
                   measurementSystem === "us_customary"
@@ -393,7 +393,7 @@ export function EncounterVitalsCard({
                 onChange={updateField}
               />
               <VitalNumberInput
-                label={`Weight (${measurementSystem === "us_customary" ? "lb" : "kg"})`}
+                label={tx("Weight ({measurementSystem})", { measurementSystem: measurementSystem === "us_customary" ? "lb" : "kg" })}
                 name="weightKg"
                 min={weightInputMinimum(measurementSystem)}
                 max={
@@ -547,8 +547,8 @@ export function EncounterVitalsCard({
                   </dl>
                   {vital.mucousMembrane || vital.capillaryRefillSec ? (
                     <p className="mt-2 text-xs text-muted-foreground">
-                      MM {vital.mucousMembrane ?? "—"}{" "}{tx("· CRT")}{" "}
-                      {displayMeasurement(vital.capillaryRefillSec, " sec")}
+                      {tx("MM")} {vital.mucousMembrane ?? "—"}{" "}{tx("· CRT")}{" "}
+                      {displayMeasurement(vital.capillaryRefillSec, tx(" sec"))}
                     </p>
                   ) : null}
                   {vital.notes ? (

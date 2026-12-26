@@ -108,8 +108,8 @@ with sync_playwright() as p:
     g.goto(f"{B}/reports", wait_until="networkidle")
     g.wait_for_timeout(2500)
     pdfb = lambda: g.get_by_role("button", name=re.compile("PDF")).first.click()
-    save("report-revenue", pdfb, ["収益レポート", "項目", "選んだ期間の合計"])
-    for tab, must in (("予約", ["獣医師別", "完了率"]), ("サービス|診療", ["件数"]), ("在庫", ["在庫アラートレポート", "作成日"])):
+    save("report-revenue", pdfb, ["売上レポート", "項目", "選んだ期間の合計"])
+    for tab, must in (("予約", ["獣医師別", "完了率"]), ("サービス|診療", ["件数"]), ("在庫", ["在庫の警告レポート", "作成日"])):
         g.get_by_role("button", name=re.compile(f"^({tab})")).or_(g.get_by_role("tab", name=re.compile(f"^({tab})"))).last.click()
         g.wait_for_timeout(3000)
         save("report-" + tab.split("|")[0], pdfb, must)

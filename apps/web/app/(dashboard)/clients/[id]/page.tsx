@@ -38,15 +38,15 @@ import {
   formatClinicalDateTime,
 } from "@/lib/records/clinical-dates";
 import { communicationStatusLabel } from "@/lib/communications/status";
-import { tx, personName, txv } from "@/lib/i18n";
+import { tx, personName, txv, txc } from "@/lib/i18n";
 
 const speciesEmoji: Record<string, string> = PATIENT_SPECIES_EMOJI;
 
 const communicationChannelLabels = {
-  phone: "Phone",
+  phone: tx("Phone"),
   sms: "SMS",
   email: "Email",
-  portal: "Portal",
+  portal: tx("Portal"),
 } as const;
 
 function canManageClientDetailsRole(role?: string | null): boolean {
@@ -320,8 +320,8 @@ export default function ClientDetailPage() {
                 </div>
                 <div className="mt-1 text-sm text-muted-foreground">
                   {patient.species &&
-                    patient.species.charAt(0).toUpperCase() +
-                      patient.species.slice(1)}
+                    txv(patient.species.charAt(0).toUpperCase() +
+                      patient.species.slice(1))}
                   {patient.breed ? ` \u00B7 ${patient.breed}` : ""}
                 </div>
                 <div className="mt-1">
@@ -416,7 +416,7 @@ function CommunicationLogPanel({ clientId }: { clientId: string }) {
             const channel =
               message.channel as keyof typeof communicationChannelLabels;
             const directionLabel =
-              message.direction === "outbound" ? "Outbound" : "Inbound";
+              message.direction === "outbound" ? tx("Outbound") : tx("Inbound");
             const statusLabel = communicationStatusLabel(message);
 
             return (
@@ -543,7 +543,7 @@ function WellnessEnrollmentPanel({
   });
 
   const handleCancelEnrollment = (enrollmentId: string) => {
-    if (!window.confirm("Cancel this wellness enrollment?")) return;
+    if (!window.confirm(tx("Cancel this wellness enrollment?"))) return;
     cancelEnrollment.mutate({ enrollmentId });
   };
   const canCreateEnrollment =
@@ -571,7 +571,7 @@ function WellnessEnrollmentPanel({
                 ? tx("Unable to load wellness plans. Please retry.")
                 : activePlans.length === 0
                 ? tx("No active wellness plans configured.")
-                : `${activePlans.length} active plan${activePlans.length === 1 ? "" : tx("s")}`}
+                : tx("{activePlans} active plan{activePlans2}", { activePlans: activePlans.length, activePlans2: activePlans.length === 1 ? "" : tx("s") })}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">{tx("Enrollment creates scheduled invoices; saved cards are not auto-charged.")}</p>
           </div>
@@ -638,7 +638,7 @@ function WellnessEnrollmentPanel({
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/50">
-                <th className="px-4 py-3 text-left font-medium">{tx("Plan")}</th>
+                <th className="px-4 py-3 text-left font-medium">{txc("Plan", "wellness")}</th>
                 <th className="px-4 py-3 text-left font-medium">{tx("Patient")}</th>
                 <th className="px-4 py-3 text-left font-medium">{tx("Next Invoice")}</th>
                 <th className="px-4 py-3 text-right font-medium">{tx("Price")}</th>

@@ -1,3 +1,4 @@
+import { tx } from "@/lib/i18n";
 export interface LabOrder {
   orderId: string;
   patientId: string;
@@ -30,7 +31,7 @@ export interface LabProvider {
 export class LabProviderNotConfiguredError extends Error {
   constructor(providerName: string) {
     super(
-      `${providerName} lab integration is not configured. Use in-house/manual lab results or connect a real provider adapter before submitting external lab orders.`
+      tx("{providerName} lab integration is not configured. Use in-house/manual lab results or connect a real provider adapter before submitting external lab orders.", { providerName: providerName })
     );
     this.name = "LabProviderNotConfiguredError";
   }
@@ -38,7 +39,7 @@ export class LabProviderNotConfiguredError extends Error {
 
 // In-house lab provider (for manual result entry)
 export const inHouseProvider: LabProvider = {
-  name: "In-House Lab",
+  name: tx("In-House Lab"),
   id: "in_house",
   async submitOrder(order) {
     return { success: true, externalOrderId: order.orderId };
@@ -85,9 +86,9 @@ function createUnconfiguredProvider(
 }
 
 export const labProviders: Record<string, LabProvider> = {
-  idexx: createUnconfiguredProvider("IDEXX VetConnect", "idexx"),
-  antech: createUnconfiguredProvider("Antech Diagnostics", "antech"),
-  zoetis: createUnconfiguredProvider("Zoetis Reference Labs", "zoetis"),
+  idexx: createUnconfiguredProvider(tx("IDEXX VetConnect"), "idexx"),
+  antech: createUnconfiguredProvider(tx("Antech Diagnostics"), "antech"),
+  zoetis: createUnconfiguredProvider(tx("Zoetis Reference Labs"), "zoetis"),
   in_house: inHouseProvider,
 };
 

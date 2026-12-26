@@ -44,7 +44,7 @@ export function ClinicalCorrectionControl({
     const dateLabel = formatClinicalDateTime(
       correction.correctedAt,
       timeZone,
-      "Unknown time",
+      tx("Unknown time"),
     );
     return (
       <div className="mt-3 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm">

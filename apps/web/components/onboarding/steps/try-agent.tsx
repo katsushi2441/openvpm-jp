@@ -13,11 +13,11 @@ import {
 } from "@/lib/agent/policy";
 import { tx } from "@/lib/i18n";
 
-const DEFAULT_QUESTION = "Which pets are overdue for vaccines?";
+const DEFAULT_QUESTION = tx("Which pets are overdue for vaccines?");
 
-const EXAMPLE_QUESTION = "Which pets are overdue for vaccines?";
+const EXAMPLE_QUESTION = tx("Which pets are overdue for vaccines?");
 const EXAMPLE_ANSWER =
-  "Two of your sample pets look overdue. Biscuit is past due for the DHPP shot, and Luna is coming up soon. Want me to draft a friendly reminder you can send to each owner?";
+  tx("Two of your sample pets look overdue. Biscuit is past due for the DHPP shot, and Luna is coming up soon. Want me to draft a friendly reminder you can send to each owner?");
 
 /** A short, clearly-labeled sample so users see the value even with no AI key. */
 function ExampleChat() {

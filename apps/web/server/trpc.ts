@@ -3,6 +3,8 @@ import type { Session } from "next-auth";
 import { getServerSession } from "next-auth";
 import superjson from "superjson";
 import { ZodError } from "zod";
+import { UI_LANGUAGE, tx, txv } from "@/lib/i18n";
+import "@/lib/i18n/zod";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { hasBlankConfiguredNextAuthSecret } from "@/lib/auth-secret";
@@ -27,6 +29,7 @@ import {
   resolvePortalSession,
   type PortalSessionClient,
 } from "@/lib/portal/session";
+import { tx as txUi } from "@/lib/i18n";
 
 type UserRole =
   | "admin"
@@ -160,11 +163,24 @@ export async function createTRPCContext(opts?: {
   };
 }
 
+/**
+ * The message people see in a toast or an error panel, in the UI language.
+ * English is returned exactly as it was thrown.
+ */
+function errorText(message: string, cause: unknown): string {
+  if (UI_LANGUAGE === "en") return message;
+  if (cause instanceof ZodError) {
+    return [...new Set(cause.issues.map((issue) => tx(issue.message)))].join(" ");
+  }
+  return tx(message);
+}
+
 const t = initTRPC.context<TRPCContext>().create({
   transformer: superjson,
   errorFormatter({ shape, error }) {
     return {
       ...shape,
+      message: errorText(shape.message, error.cause),
       data: {
         ...shape.data,
         zodError:
@@ -593,7 +609,7 @@ export function requireRole(...roles: UserRole[]) {
     if (!roles.includes(ctx.session.user.role)) {
       throw new TRPCError({
         code: "FORBIDDEN",
-        message: `Requires one of: ${roles.join(", ")}`,
+        message: txUi("Requires one of: {roles}", { roles: roles.map((role) => txv(role)).join(", ") }),
       });
     }
     return next({

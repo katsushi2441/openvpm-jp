@@ -42,7 +42,7 @@ import { rateLimit, rateLimitResponseHeaders } from "@/lib/rate-limit";
 import { clientIpFromRequest } from "@/lib/request-ip";
 import { readRequestBytesWithLimit } from "@/lib/request-body";
 import { withSystem, withTenant } from "@/lib/tenant-db";
-import { UI_LANGUAGE } from "@/lib/i18n";
+import { UI_LANGUAGE, tx as txUi } from "@/lib/i18n";
 import { sanitizedExceptionTelemetry } from "@/lib/sanitized-exception-telemetry";
 
 export const dynamic = "force-dynamic";
@@ -89,7 +89,7 @@ type PresentationLookup = {
 };
 
 function notFound(): NextResponse {
-  return NextResponse.json({ error: "Not found" }, { status: 404 });
+  return NextResponse.json({ error: txUi("Not found") }, { status: 404 });
 }
 
 function privateNoStore(response: NextResponse): NextResponse {
@@ -120,7 +120,7 @@ async function enforceRateLimits(
   });
   if (!ipResult.success) {
     return NextResponse.json(
-      { error: "Too many requests" },
+      { error: txUi("Too many requests") },
       { status: 429, headers: rateLimitResponseHeaders(IP_LIMIT, ipResult) },
     );
   }
@@ -132,7 +132,7 @@ async function enforceRateLimits(
   return tokenResult.success
     ? null
     : NextResponse.json(
-        { error: "Too many requests" },
+        { error: txUi("Too many requests") },
         {
           status: 429,
           headers: rateLimitResponseHeaders(TOKEN_LIMIT, tokenResult),
@@ -376,7 +376,7 @@ async function handlePost(
   );
   if (!body.ok) {
     return NextResponse.json(
-      { error: "Request exceeds maximum size" },
+      { error: txUi("Request exceeds maximum size") },
       { status: 413 },
     );
   }
@@ -384,11 +384,11 @@ async function handlePost(
   try {
     parsed = JSON.parse(Buffer.from(body.bytes).toString("utf8"));
   } catch {
-    return NextResponse.json({ error: "Invalid decisions" }, { status: 400 });
+    return NextResponse.json({ error: txUi("Invalid decisions") }, { status: 400 });
   }
   const validated = decisionsInput.safeParse(parsed);
   if (!validated.success) {
-    return NextResponse.json({ error: "Invalid decisions" }, { status: 400 });
+    return NextResponse.json({ error: txUi("Invalid decisions") }, { status: 400 });
   }
   const decisions = canonicalTreatmentPlanDecisions(
     validated.data.decisions,
@@ -396,7 +396,7 @@ async function handlePost(
   );
   if (!decisions) {
     return NextResponse.json(
-      { error: "Decide every line using a valid quantity" },
+      { error: txUi("Decide every line using a valid quantity") },
       { status: 400 },
     );
   }
@@ -406,7 +406,7 @@ async function handlePost(
   if (found.session.status === "awaiting_signature") {
     if (!treatmentPlanDecisionsEqual(found.session.decisions, decisions)) {
       return NextResponse.json(
-        { error: "These decisions do not match the saved response" },
+        { error: txUi("These decisions do not match the saved response") },
         { status: 409 },
       );
     }
@@ -506,7 +506,7 @@ async function handlePost(
         );
         const responseSha256 = hashRows[0]?.responseSha256;
         if (!responseSha256)
-          throw new Error("Response hash could not be computed");
+          throw new Error(txUi("Response hash could not be computed"));
         await tx
           .insert(consentForms)
           .values({
@@ -528,7 +528,7 @@ async function handlePost(
             ),
           )
           .limit(1);
-        if (!form) throw new Error("Consent form provenance is unavailable");
+        if (!form) throw new Error(txUi("Consent form provenance is unavailable"));
         const [consent] = await tx
           .insert(consentRequests)
           .values({
@@ -552,7 +552,7 @@ async function handlePost(
             ),
           })
           .returning({ id: consentRequests.id });
-        if (!consent) throw new Error("Consent request could not be created");
+        if (!consent) throw new Error(txUi("Consent request could not be created"));
         const [claimed] = await tx
           .update(visitTreatmentPlanPresentations)
           .set({
@@ -589,7 +589,7 @@ async function handlePost(
       sanitizedExceptionTelemetry(error),
     );
     return NextResponse.json(
-      { error: "Could not save decisions" },
+      { error: txUi("Could not save decisions") },
       { status: 500 },
     );
   }

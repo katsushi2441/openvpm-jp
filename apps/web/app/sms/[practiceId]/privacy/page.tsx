@@ -47,7 +47,7 @@ export default async function SmsPrivacyPage({
         ) : program.website ? (
           <>{tx("Visit the clinic's")}{" "}<a href={program.website}>{tx("website")}</a>{" "}{tx("for contact information.")}</>
         ) : (
-          <>{tx("Contact")}{" "}{program.displayName}{" "}{tx("directly with questions.")}</>
+          <>{tx("Contact {name} directly with questions.", { name: program.displayName })}</>
         )}
       </p>
     </>

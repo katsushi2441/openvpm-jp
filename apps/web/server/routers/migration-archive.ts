@@ -22,6 +22,7 @@ import {
   services,
 } from "@openpims/db";
 import { createRouter, protectedProcedure } from "../trpc";
+import { tx, personName } from "@/lib/i18n";
 
 const sectionInput = z.enum([
   "contacts",
@@ -40,9 +41,10 @@ const listInput = z.object({
 });
 
 function fullName(firstName: unknown, lastName: unknown): string {
-  return [firstName, lastName]
-    .filter((part): part is string => typeof part === "string" && !!part)
-    .join(" ");
+  return personName(
+    typeof firstName === "string" ? firstName : null,
+    typeof lastName === "string" ? lastName : null,
+  );
 }
 
 function searchPattern(query: string): string {
@@ -447,7 +449,7 @@ export const migrationArchiveRouter = createRouter({
         items: rows.map((row) => ({
           id: row.id,
           title: row.medicationName,
-          subtitle: `${row.patientName} · ${row.fillCount} fill${row.fillCount === 1 ? "" : "s"}`,
+          subtitle: tx("{name} · {count} fill{s}", { name: row.patientName, count: row.fillCount, s: row.fillCount === 1 ? "" : tx("s") }),
           date: (row.prescribedAt ?? row.createdAt).toISOString(),
           status: row.status,
           patientId: row.patientId,
@@ -619,7 +621,7 @@ export const migrationArchiveRouter = createRouter({
           balance: row.balance,
           fileUrl: null,
           needsReview: false,
-          meta: [`${row.lineCount} line${row.lineCount === 1 ? "" : "s"}`],
+          meta: [tx("{count} line{s}", { count: row.lineCount, s: row.lineCount === 1 ? "" : tx("s") })],
         })),
       };
     }

@@ -30,7 +30,7 @@ export default function ForgotPasswordPage() {
         </div>
 
         {sent ? (
-          <p className="text-center text-sm text-muted-foreground">{tx("If an account exists for")}{" "}<strong>{email}</strong>{tx(", we've sent a reset link. Check your inbox.")}</p>
+          <p className="text-center text-sm text-muted-foreground">{tx("If an account exists for {email}, we've sent a reset link. Check your inbox.", { email })}</p>
         ) : (
           <form
             onSubmit={(e) => {

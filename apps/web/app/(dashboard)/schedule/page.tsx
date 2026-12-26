@@ -60,7 +60,7 @@ import {
   layoutOverlaps,
   type OverlapPosition,
 } from "@/lib/scheduling/overlap-layout";
-import { tx, uiLocale, txv } from "@/lib/i18n";
+import { tx, uiLocale, txv, hourLabel, timeLabel, txc, doctorLabel, personName } from "@/lib/i18n";
 import { withBasePath } from "@/lib/base-path";
 
 // --- Constants ---
@@ -115,13 +115,13 @@ const STATUS_COLORS: Record<AppointmentStatus, string> = {
 };
 
 const STATUS_LABELS: Record<AppointmentStatus, string> = {
-  scheduled: "Scheduled",
-  confirmed: "Confirmed",
-  checked_in: "Checked In",
-  in_exam: "In Exam",
-  checked_out: "Checked Out",
-  no_show: "No Show",
-  cancelled: "Cancelled",
+  scheduled: tx("Scheduled"),
+  confirmed: tx("Confirmed"),
+  checked_in: tx("Checked In"),
+  in_exam: tx("In Exam"),
+  checked_out: tx("Checked Out"),
+  no_show: tx("No Show"),
+  cancelled: tx("Cancelled"),
 };
 
 function canCreateAppointmentsRole(role?: string | null): boolean {
@@ -227,7 +227,7 @@ function appointmentStatusLabel(appointment: Appointment): string {
     (appointment.notes?.startsWith("[Online request]") ||
       appointment.notes?.startsWith("[Portal request]"))
   ) {
-    return "Needs confirmation";
+    return tx("Needs confirmation");
   }
   return (
     STATUS_LABELS[appointment.status as AppointmentStatus] || appointment.status
@@ -270,7 +270,7 @@ function buildDayLanes(
       existing.appointments.push(appt);
     } else {
       byDoctor.set(key, {
-        label: appt.doctorId ? appt.doctorName ?? "Doctor" : "Team",
+        label: appt.doctorId ? appt.doctorName ?? tx("Doctor") : tx("Team"),
         appointments: [appt],
       });
     }
@@ -389,14 +389,7 @@ function StatusDot({ status }: { status: string }) {
 function TimeSlots() {
   const slots = [];
   for (let hour = START_HOUR; hour <= END_HOUR; hour++) {
-    const label =
-      hour === 0
-        ? "12 AM"
-        : hour < 12
-          ? `${hour} AM`
-          : hour === 12
-            ? "12 PM"
-            : `${hour - 12} PM`;
+    const label = hourLabel(hour);
     slots.push(
       <div
         key={hour}
@@ -621,7 +614,7 @@ function DayCalendar({
       {appointments.length > 0 && (
         <div className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
           {appointments.length}{" "}{tx("appointment")}{appointments.length !== 1 ? tx("s") : ""}
-          {showLanes && ` · ${lanes.length} lanes`}
+          {showLanes && tx(" · {lanes} lanes", { lanes: lanes.length })}
         </div>
       )}
     </div>
@@ -652,11 +645,11 @@ function PhoneAgenda({
   }
 
   const rangeLabel =
-    view === "day" ? "Day" : view === "week" ? "Week" : "Month";
+    view === "day" ? tx("Day") : view === "week" ? tx("Week") : tx("Month");
 
   return (
     <section
-      aria-label={`${rangeLabel} appointment agenda`}
+      aria-label={tx("{rangeLabel} appointment agenda", { rangeLabel: rangeLabel })}
       className="mt-4 max-w-full space-y-4 overflow-hidden sm:hidden"
     >
       <div className="flex items-center justify-between gap-3">
@@ -670,7 +663,7 @@ function PhoneAgenda({
         <div className="rounded-lg border border-border bg-card px-4 py-8 text-center">
           <Calendar className="mx-auto h-8 w-8 text-muted-foreground/40" />
           <p className="mt-2 text-sm font-medium">{tx("No appointments")}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{tx("The selected")}{" "}{view}{" "}{tx("is clear.")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{tx("The selected {view} is clear.", { view: txc(view, "period") })}</p>
         </div>
       ) : (
         Array.from(appointmentsByDay.entries()).map(
@@ -692,16 +685,11 @@ function PhoneAgenda({
                 const start = new Date(appointment.startTime);
                 const end = new Date(appointment.endTime);
                 const patientName =
-                  appointment.patientName || "Unknown Patient";
-                const clientName = [
-                  appointment.clientFirstName,
-                  appointment.clientLastName,
-                ]
-                  .filter(Boolean)
-                  .join(" ");
+                  appointment.patientName || tx("Unknown Patient");
+                const clientName = personName(appointment.clientFirstName, appointment.clientLastName);
                 const careTeam = appointment.doctorName
-                  ? `Dr. ${appointment.doctorName}`
-                  : "Team";
+                  ? doctorLabel(appointment.doctorName)
+                  : tx("Team");
                 const place = [
                   appointment.locationName,
                   appointment.roomName,
@@ -714,7 +702,7 @@ function PhoneAgenda({
                     key={appointment.id}
                     type="button"
                     onClick={() => onAppointmentClick(appointment)}
-                    aria-label={`Open ${patientName} appointment at ${formatTime(start, timeZone)}`}
+                    aria-label={tx("Open {patientName} appointment at {formatTime}", { patientName: patientName, formatTime: formatTime(start, timeZone) })}
                     className="min-h-11 w-full overflow-hidden rounded-lg border border-border bg-card p-3 text-left transition-colors hover:bg-muted/30 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                     style={{
                       borderLeftColor: getAppointmentColor(appointment),
@@ -992,9 +980,9 @@ function MonthCalendar({
                     type="button"
                     className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                     onClick={() => onCreateClick(day.date)}
-                    aria-label={`Create appointment on ${day.date.toLocaleDateString(
+                    aria-label={tx("Create appointment on {day}", { day: day.date.toLocaleDateString(
                       uiLocale()
-                    )}`}
+                    ) })}
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
@@ -1215,9 +1203,7 @@ function AppointmentDetailPopover({
     timeZone,
   ]);
 
-  const clientName = [appointment.clientFirstName, appointment.clientLastName]
-    .filter(Boolean)
-    .join(" ") || "Unknown Client";
+  const clientName = personName(appointment.clientFirstName, appointment.clientLastName) || tx("Unknown Client");
 
   const statusActions: {
     label: string;
@@ -1241,12 +1227,12 @@ function AppointmentDetailPopover({
 
   if (current === "scheduled") {
     statusActions.push({
-      label: tx("Confirm"),
+      label: txc("Confirm", "appointment"),
       status: "confirmed",
       variant: "default",
       disabled: doctorRequiredForAdvance,
       disabledReason: doctorRequiredForAdvance
-        ? "Assign a doctor before confirming this appointment."
+        ? tx("Assign a doctor before confirming this appointment.")
         : undefined,
     });
     statusActions.push({
@@ -1255,7 +1241,7 @@ function AppointmentDetailPopover({
       variant: "outline",
       disabled: doctorRequiredForAdvance,
       disabledReason: doctorRequiredForAdvance
-        ? "Assign a doctor before checking in this appointment."
+        ? tx("Assign a doctor before checking in this appointment.")
         : undefined,
     });
     statusActions.push({ label: tx("No Show"), status: "no_show", variant: "outline" });
@@ -1273,7 +1259,7 @@ function AppointmentDetailPopover({
       variant: "default",
       disabled: missingClinicalTarget,
       disabledReason: missingClinicalTarget
-        ? "Open the visit and attach a patient before starting the exam."
+        ? tx("Open the visit and attach a patient before starting the exam.")
         : undefined,
     });
     statusActions.push({ label: tx("No Show"), status: "no_show", variant: "outline" });
@@ -1358,7 +1344,7 @@ function AppointmentDetailPopover({
             {appointment.doctorName && (
               <div className="flex items-center gap-2 text-muted-foreground">
                 <User className="h-3.5 w-3.5" />
-                <span>{tx("Dr.")}{" "}{appointment.doctorName}</span>
+                <span>{doctorLabel(appointment.doctorName)}</span>
               </div>
             )}
             {appointment.locationName && (
@@ -1490,7 +1476,7 @@ function AppointmentDetailPopover({
                 >
                   <option value="">{tx("Unassigned")}</option>
                   {eligibleRescheduleDoctors.map((doctor) => (
-                    <option key={doctor.id} value={doctor.id}>{tx("Dr.")}{" "}{doctor.name}
+                    <option key={doctor.id} value={doctor.id}>{doctorLabel(doctor.name)}
                     </option>
                   ))}
                 </select>
@@ -1763,9 +1749,7 @@ function generateTimeSlots(): { label: string; value: string }[] {
   for (let hour = 8; hour <= 17; hour++) {
     for (const min of [0, 30]) {
       if (hour === 17 && min > 30) break;
-      const h12 = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
-      const ampm = hour < 12 ? "AM" : "PM";
-      const label = `${h12}:${String(min).padStart(2, "0")} ${ampm}`;
+      const label = timeLabel(hour, min);
       const value = `${String(hour).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
       slots.push({ label, value });
     }
@@ -1917,9 +1901,9 @@ function BookingForm({
   const createRecurringAppointment = trpc.appointments.createRecurring.useMutation({
     onSuccess: (result) => {
       const skippedMessage =
-        result.skipped > 0 ? `; skipped ${result.skipped} conflicts` : "";
+        result.skipped > 0 ? tx("; skipped {skipped} conflicts", { skipped: result.skipped }) : "";
       toast.success(
-        `Created ${result.created} recurring appointments${skippedMessage}`
+        tx("Created {created} recurring appointments{skippedMessage}", { created: result.created, skippedMessage: skippedMessage })
       );
       utils.appointments.list.invalidate();
       onClose();
@@ -2014,9 +1998,7 @@ function BookingForm({
   };
 
   const clientName = selectedPatient
-    ? [selectedPatient.clientFirstName, selectedPatient.clientLastName]
-        .filter(Boolean)
-        .join(" ")
+    ? personName(selectedPatient.clientFirstName, selectedPatient.clientLastName)
     : "";
 
   return (
@@ -2141,7 +2123,7 @@ function BookingForm({
                           <div className="text-xs text-muted-foreground">
                             {txv(p.species)}
                             {(p.clientFirstName || p.clientLastName) && (
-                              <>{" "}{tx("· Owner:")}{" "}{[p.clientFirstName, p.clientLastName].filter(Boolean).join(" ")}</>
+                              <>{" "}{tx("· Owner:")}{" "}{personName(p.clientFirstName, p.clientLastName)}</>
                             )}
                           </div>
                         </button>
@@ -2200,7 +2182,7 @@ function BookingForm({
                 {doctorsUnavailable ? tx("Doctors unavailable") : tx("Select doctor...")}
               </option>
               {eligibleDoctors?.map((doc) => (
-                <option key={doc.id} value={doc.id}>{tx("Dr.")}{" "}{doc.name}
+                <option key={doc.id} value={doc.id}>{doctorLabel(doc.name)}
                 </option>
               ))}
             </select>
@@ -2540,8 +2522,8 @@ function SchedulePageContent() {
     onSuccess: (result) => {
       toast.success(
         result.confirmationRequired
-          ? "Appointment moved; contact the client and confirm the new time"
-          : "Appointment updated"
+          ? tx("Appointment moved; contact the client and confirm the new time")
+          : tx("Appointment updated")
       );
       setSelectedAppointment(null);
       utils.appointments.list.invalidate();
@@ -2555,10 +2537,10 @@ function SchedulePageContent() {
     onSuccess: (result) => {
       const message =
         result.cancelledCount === 0
-          ? "Recurring series ended; no future appointments needed cancellation"
+          ? tx("Recurring series ended; no future appointments needed cancellation")
           : result.cancelledCount === 1
-            ? "Cancelled 1 future appointment in the recurring series"
-            : `Cancelled ${result.cancelledCount} future appointments in the recurring series`;
+            ? tx("Cancelled 1 future appointment in the recurring series")
+            : tx("Cancelled {cancelledCount} future appointments in the recurring series", { cancelledCount: result.cancelledCount });
       toast.success(message);
       setSelectedAppointment(null);
       utils.appointments.list.invalidate();
@@ -2597,7 +2579,7 @@ function SchedulePageContent() {
   const handleCancelRecurringSeries = (seriesId: string) => {
     if (
       !window.confirm(
-        "Cancel future appointments in this recurring series? Past, completed, and in-progress appointments will stay unchanged."
+        tx("Cancel future appointments in this recurring series? Past, completed, and in-progress appointments will stay unchanged.")
       )
     ) {
       return;
@@ -2787,7 +2769,7 @@ function SchedulePageContent() {
             >
               <option value="all">{tx("All Doctors")}</option>
               {doctors?.map((doc) => (
-                <option key={doc.id} value={doc.id}>{tx("Dr.")}{" "}{doc.name}
+                <option key={doc.id} value={doc.id}>{doctorLabel(doc.name)}
                 </option>
               ))}
             </select>

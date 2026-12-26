@@ -39,7 +39,7 @@ import {
   soapEditorNeedsLeaveGuard,
 } from "@/lib/records/soap-navigation";
 import { useOnlineStatus } from "@/lib/use-online-status";
-import { tx } from "@/lib/i18n";
+import { tx, txv, uiLocale } from "@/lib/i18n";
 
 const SoapNoteEditor = dynamic(
   () => import("@/components/SoapNoteEditor").then((mod) => mod.SoapNoteEditor),
@@ -96,10 +96,10 @@ function soapDraftFingerprint(sections: SoapEditorSections): string {
 
 function localSoapTextForClipboard(sections: SoapEditorSections): string {
   return [
-    ["Subjective", soapSectionText(sections.subjective)],
-    ["Objective", soapSectionText(sections.objective)],
-    ["Assessment", soapSectionText(sections.assessment)],
-    ["Plan", soapSectionText(sections.plan)],
+    [tx("Subjective"), soapSectionText(sections.subjective)],
+    [tx("Objective"), soapSectionText(sections.objective)],
+    [tx("Assessment"), soapSectionText(sections.assessment)],
+    [tx("Plan"), soapSectionText(sections.plan)],
   ]
     .filter((entry) => Boolean(entry[1]))
     .map(([label, content]) => `${label}\n${content}`)
@@ -123,7 +123,7 @@ async function copyTextToClipboard(text: string): Promise<void> {
   textarea.select();
   const copied = document.execCommand("copy");
   textarea.remove();
-  if (!copied) throw new Error("Clipboard access was denied");
+  if (!copied) throw new Error(tx("Clipboard access was denied"));
 }
 
 export default function NewSoapNotePage() {
@@ -315,7 +315,7 @@ export default function NewSoapNotePage() {
           toast.error(
             error instanceof Error
               ? error.message
-              : "SOAP draft could not be saved",
+              : tx("SOAP draft could not be saved"),
           );
         }
         return null;
@@ -414,7 +414,7 @@ export default function NewSoapNotePage() {
       return;
     if (
       canSave &&
-      !window.confirm("Replace what you typed with the AI draft?")
+      !window.confirm(tx("Replace what you typed with the AI draft?"))
     ) {
       return;
     }
@@ -443,7 +443,7 @@ export default function NewSoapNotePage() {
     if (!saved) return;
     if (
       !window.confirm(
-        "Finalize this SOAP note? The signed note cannot be edited; later clarification must be an attributed addendum.",
+        tx("Finalize this SOAP note? The signed note cannot be edited; later clarification must be an attributed addendum."),
       )
     ) {
       return;
@@ -474,7 +474,7 @@ export default function NewSoapNotePage() {
       toast.error(
         error instanceof Error
           ? error.message
-          : "SOAP note could not be finalized",
+          : tx("SOAP note could not be finalized"),
       );
     }
   }
@@ -505,7 +505,7 @@ export default function NewSoapNotePage() {
     if (finalizedElsewhereRef.current || !conflictDraft) return;
     if (
       !window.confirm(
-        "Replace the newer server draft with the version in this editor?",
+        tx("Replace the newer server draft with the version in this editor?"),
       )
     )
       return;
@@ -528,7 +528,7 @@ export default function NewSoapNotePage() {
       return;
     if (
       !window.confirm(
-        "Discard this unfinished SOAP draft? This cannot be undone.",
+        tx("Discard this unfinished SOAP draft? This cannot be undone."),
       )
     )
       return;
@@ -558,7 +558,7 @@ export default function NewSoapNotePage() {
       toast.error(
         error instanceof Error
           ? error.message
-          : "SOAP draft could not be discarded",
+          : tx("SOAP draft could not be discarded"),
       );
     }
   }
@@ -576,8 +576,8 @@ export default function NewSoapNotePage() {
     setPlan(next.plan);
     toast.info(
       replaceTemplateContent || !canSave
-        ? `${selectedTemplate.name} draft prompts applied`
-        : `${selectedTemplate.name} draft prompts filled blank sections`,
+        ? tx("{name} draft prompts applied", { name: selectedTemplate.name })
+        : tx("{name} draft prompts filled blank sections", { name: selectedTemplate.name }),
     );
   }
 
@@ -597,11 +597,11 @@ export default function NewSoapNotePage() {
         persistDraft,
         confirmFinalizedLocalTextLeave: () =>
           window.confirm(
-            "Your local SOAP text was not included in the finalized note and has not been copied. Leave anyway?",
+            tx("Your local SOAP text was not included in the finalized note and has not been copied. Leave anyway?"),
           ),
         confirmUnsavedLeave: () =>
           window.confirm(
-            "The latest draft changes could not be saved. Leave the editor anyway?",
+            tx("The latest draft changes could not be saved. Leave the editor anyway?"),
           ),
         navigate: () => router.push(destination),
       });
@@ -632,7 +632,7 @@ export default function NewSoapNotePage() {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Local SOAP text could not be copied",
+          : tx("Local SOAP text could not be copied"),
       );
     }
   }, []);
@@ -746,7 +746,7 @@ export default function NewSoapNotePage() {
       <EmptyState
         icon={AlertCircle}
         title={tx("Unable to load the saved draft")}
-        description={`${draftQuery.error.message} Editing is paused to prevent a duplicate clinical record.`}
+        description={tx("{message} Editing is paused to prevent a duplicate clinical record.", { message: draftQuery.error.message })}
         action={{
           label: tx("Back to visit"),
           onClick: () => router.push(returnPath),
@@ -758,10 +758,10 @@ export default function NewSoapNotePage() {
 
   if (finalizedElsewhere) {
     const localSections = [
-      ["Subjective", soapSectionText(subjective)],
-      ["Objective", soapSectionText(objective)],
-      ["Assessment", soapSectionText(assessment)],
-      ["Plan", soapSectionText(plan)],
+      [tx("Subjective"), soapSectionText(subjective)],
+      [tx("Objective"), soapSectionText(objective)],
+      [tx("Assessment"), soapSectionText(assessment)],
+      [tx("Plan"), soapSectionText(plan)],
     ].filter((entry) => Boolean(entry[1]));
     return (
       <div className="space-y-5">
@@ -848,7 +848,7 @@ export default function NewSoapNotePage() {
           {patient && (
             <p className="text-sm text-muted-foreground">{tx("Patient:")}{" "}{patient.name}
               {patient.species
-                ? ` - ${patient.species.charAt(0).toUpperCase() + patient.species.slice(1)}`
+                ? ` - ${txv(patient.species.charAt(0).toUpperCase() + patient.species.slice(1))}`
                 : ""}
               {patient.breed ? ` (${patient.breed})` : ""}
             </p>
@@ -921,7 +921,7 @@ export default function NewSoapNotePage() {
                 : saveState === "offline"
                   ? tx("Offline — autosave is paused")
                   : saveState === "saved"
-                    ? `Draft saved${lastSavedAt ? ` at ${lastSavedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}`
+                    ? tx("Draft saved{lastSavedAt}", { lastSavedAt: lastSavedAt ? tx(" at {time}", { time: lastSavedAt.toLocaleTimeString(uiLocale(), { hour: "numeric", minute: "2-digit" }) }) : "" })
                     : saveState === "error"
                       ? tx("Draft could not be saved")
                       : saveState === "conflict"
@@ -973,7 +973,7 @@ export default function NewSoapNotePage() {
           >
             <h3 className="font-medium">{tx("This draft changed in another session")}</h3>
             <p className="mt-1 text-sm text-muted-foreground">{tx("The saved draft was updated in another session at")}{" "}
-              {conflictDraft.updatedAt.toLocaleString()}{tx(". Your editor content has been kept unchanged.")}</p>
+              {conflictDraft.updatedAt.toLocaleString(uiLocale())}{tx(". Your editor content has been kept unchanged.")}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button type="button" size="sm" onClick={useServerDraft}>{tx("Use server version")}</Button>
               <Button

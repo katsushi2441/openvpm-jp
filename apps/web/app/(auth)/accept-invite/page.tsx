@@ -51,7 +51,7 @@ function AcceptInviteInner() {
               e.preventDefault();
               if (!passwordMeetsPolicy) {
                 toast.error(
-                  `Use ${AUTH_PASSWORD_MIN_LENGTH}-${AUTH_PASSWORD_MAX_LENGTH} characters.`
+                  tx("Use {AUTH_PASSWORD_MIN_LENGTH}-{AUTH_PASSWORD_MAX_LENGTH} characters.", { AUTH_PASSWORD_MIN_LENGTH: AUTH_PASSWORD_MIN_LENGTH, AUTH_PASSWORD_MAX_LENGTH: AUTH_PASSWORD_MAX_LENGTH })
                 );
                 return;
               }
@@ -74,7 +74,7 @@ function AcceptInviteInner() {
                 minLength={AUTH_PASSWORD_MIN_LENGTH}
                 maxLength={AUTH_PASSWORD_MAX_LENGTH}
                 className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                placeholder={`At least ${AUTH_PASSWORD_MIN_LENGTH} characters`}
+                placeholder={tx("At least {AUTH_PASSWORD_MIN_LENGTH} characters", { AUTH_PASSWORD_MIN_LENGTH: AUTH_PASSWORD_MIN_LENGTH })}
               />
             </div>
             <div>

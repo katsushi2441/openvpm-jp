@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { APPOINTMENT_NOTES_MAX_LENGTH } from "@/lib/scheduling/appointment-policy";
+import { tx } from "@/lib/i18n";
 
 export const PREVISIT_INTAKE_FIELD_MAX_LENGTH = 500;
 
@@ -11,44 +12,44 @@ export const PREVISIT_INTAKE_FIELD_MAX_LENGTH = 500;
 export const PREVISIT_INTAKE_FIELD_DEFINITIONS = [
   {
     key: "serviceAddress",
-    label: "Service or farm address",
-    placeholder: "Street address, farm name, gate, unit, or arrival directions",
+    label: tx("Service or farm address"),
+    placeholder: tx("Street address, farm name, gate, unit, or arrival directions"),
   },
   {
     key: "symptoms",
-    label: "Current signs or symptoms",
-    placeholder: "What are you seeing right now?",
+    label: tx("Current signs or symptoms"),
+    placeholder: tx("What are you seeing right now?"),
   },
   {
     key: "concernOnset",
-    label: "When it started or changed",
-    placeholder: "Include timing and whether it is improving or getting worse",
+    label: tx("When it started or changed"),
+    placeholder: tx("Include timing and whether it is improving or getting worse"),
   },
   {
     key: "currentMedications",
-    label: "Current medications or supplements",
-    placeholder: "Names, doses, and timing if known",
+    label: tx("Current medications or supplements"),
+    placeholder: tx("Names, doses, and timing if known"),
   },
   {
     key: "allergies",
-    label: "Known allergies or past reactions",
-    placeholder: "Include medications, vaccines, foods, or other reactions",
+    label: tx("Known allergies or past reactions"),
+    placeholder: tx("Include medications, vaccines, foods, or other reactions"),
   },
   {
     key: "medicalHistory",
-    label: "Relevant medical history",
-    placeholder: "Previous diagnoses, procedures, or similar episodes",
+    label: tx("Relevant medical history"),
+    placeholder: tx("Previous diagnoses, procedures, or similar episodes"),
   },
   {
     key: "diet",
-    label: "Diet",
-    placeholder: "Food, grazing, recent changes, or possible exposures",
+    label: tx("Diet"),
+    placeholder: tx("Food, grazing, recent changes, or possible exposures"),
   },
   {
     key: "handlingNotes",
-    label: "Handling or access notes",
+    label: tx("Handling or access notes"),
     placeholder:
-      "Temperament, restraint needs, gate directions, or arrival notes",
+      tx("Temperament, restraint needs, gate directions, or arrival notes"),
   },
 ] as const;
 
@@ -112,13 +113,13 @@ const DISPLAY_FIELDS: ReadonlyArray<{
   key: Exclude<PrevisitIntakeFieldKey, "serviceAddress">;
   label: string;
 }> = [
-  { key: "symptoms", label: "Current signs" },
-  { key: "concernOnset", label: "Started or changed" },
-  { key: "currentMedications", label: "Current medications/supplements" },
-  { key: "allergies", label: "Reported allergies/reactions" },
-  { key: "medicalHistory", label: "Relevant history" },
-  { key: "diet", label: "Diet" },
-  { key: "handlingNotes", label: "Handling/access notes" },
+  { key: "symptoms", label: tx("Current signs") },
+  { key: "concernOnset", label: tx("Started or changed") },
+  { key: "currentMedications", label: tx("Current medications/supplements") },
+  { key: "allergies", label: tx("Reported allergies/reactions") },
+  { key: "medicalHistory", label: tx("Relevant history") },
+  { key: "diet", label: tx("Diet") },
+  { key: "handlingNotes", label: tx("Handling/access notes") },
 ];
 
 function normalizeForNote(value: string): string {
@@ -136,7 +137,7 @@ export function preflightOnlineBookingAppointmentNote(input: {
 }):
   | { ok: true; note: string }
   | { ok: false; message: string; overBy: number; maxLength: number } {
-  const prefix = "[Online request] ";
+  const prefix = tx("[Online request] ");
   const reason = normalizeForNote(input.reason);
   let note = `${prefix}${reason}`;
 
@@ -144,7 +145,7 @@ export function preflightOnlineBookingAppointmentNote(input: {
     ? normalizeForNote(input.intake.serviceAddress)
     : "";
   if (serviceAddress) {
-    note += ` | Service/farm address (owner-reported): ${serviceAddress}`;
+    note += tx(" | Service/farm address (owner-reported): {serviceAddress}", { serviceAddress: serviceAddress });
   }
 
   const reportedFields = input.intake
@@ -157,14 +158,14 @@ export function preflightOnlineBookingAppointmentNote(input: {
     : [];
 
   if (reportedFields.length > 0) {
-    note += ` | Client-reported pre-visit history (unverified): ${reportedFields.join(" • ")}`;
+    note += tx(" | Client-reported pre-visit history (unverified): {reportedFields}", { reportedFields: reportedFields.join(" • ") });
   }
 
   if (note.length > APPOINTMENT_NOTES_MAX_LENGTH) {
     const overBy = note.length - APPOINTMENT_NOTES_MAX_LENGTH;
     return {
       ok: false,
-      message: `Visit details are too long to send. Shorten the visit reason or optional intake answers by at least ${overBy} character${overBy === 1 ? "" : "s"}.`,
+      message: tx("Visit details are too long to send. Shorten the visit reason or optional intake answers by at least {overBy} character{overBy2}.", { overBy: overBy, overBy2: overBy === 1 ? "" : tx("s") }),
       overBy,
       maxLength: APPOINTMENT_NOTES_MAX_LENGTH,
     };

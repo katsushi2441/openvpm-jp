@@ -234,7 +234,7 @@ export function WelcomeProvider({ children }: { children: React.ReactNode }) {
 
   const headline = isAdmin
     ? WELCOME_COPY.headlineAdmin(
-        welcomeContext.data?.practiceName ?? "your clinic",
+        welcomeContext.data?.practiceName ?? tx("your clinic"),
       )
     : session?.user?.name
       ? WELCOME_COPY.headlineStaff(session.user.name.split(" ")[0]!)

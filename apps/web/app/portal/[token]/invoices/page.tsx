@@ -55,11 +55,11 @@ function PayButton({ invoiceId }: { invoiceId: string }) {
       });
       const data = await res.json();
       if (!res.ok || !isSafePortalCheckoutRedirectUrl(data.url)) {
-        throw new Error(data.error ?? "Unable to start payment");
+        throw new Error(data.error ?? tx("Unable to start payment"));
       }
       window.location.href = data.url;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to start payment");
+      setError(err instanceof Error ? err.message : tx("Unable to start payment"));
       setLoading(false);
     }
   };

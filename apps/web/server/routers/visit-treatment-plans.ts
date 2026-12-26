@@ -52,6 +52,7 @@ import {
   TREATMENT_PLAN_PRESENTATION_TOKEN_TTL_MS,
   treatmentPlanClientDecisionsEnabled,
 } from "@/lib/treatment-plan-presentations/policy";
+import { tx as txUi } from "@/lib/i18n";
 
 const clinicalRole = requireRole("admin", "veterinarian", "technician");
 
@@ -77,7 +78,7 @@ const planItemsInput = z
   .min(1, "A treatment plan must contain at least one line.")
   .max(
     TREATMENT_PLAN_MAX_ITEMS,
-    `Treatment plans can contain at most ${TREATMENT_PLAN_MAX_ITEMS} lines.`,
+    txUi("Treatment plans can contain at most {TREATMENT_PLAN_MAX_ITEMS} lines.", { TREATMENT_PLAN_MAX_ITEMS: TREATMENT_PLAN_MAX_ITEMS }),
   );
 
 const createPlanInput = z.object({

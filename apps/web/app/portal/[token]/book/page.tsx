@@ -12,7 +12,7 @@ import {
   portalBookingTimeBounds,
 } from "@/lib/portal/booking";
 import { formatPortalDateInput } from "@/lib/portal/date";
-import { tx } from "@/lib/i18n";
+import { tx, txc } from "@/lib/i18n";
 
 export default function BookAppointmentPage() {
   const formId = useId();
@@ -190,7 +190,7 @@ export default function BookAppointmentPage() {
             <div className="flex justify-between gap-4">
               <dt>{tx("Preferred time")}</dt>
               <dd className="font-medium text-gray-900">
-                {preferredDate}{" "}{tx("at")}{" "}{preferredTime}
+                {preferredDate}{" "}{txc("at", "time")}{" "}{preferredTime}
               </dd>
             </div>
             <div className="flex justify-between gap-4">
@@ -360,9 +360,9 @@ export default function BookAppointmentPage() {
                 }`}
               >
                 {showTimeBoundsError
-                  ? `Choose a start time from ${timeBounds.minTime} to ${timeBounds.maxTime}.`
+                  ? tx("Choose a start time from {minTime} to {maxTime}.", { minTime: timeBounds.minTime, maxTime: timeBounds.maxTime })
                   : timeBounds.maxTime
-                  ? `Choose a start time from ${timeBounds.minTime} to ${timeBounds.maxTime}.`
+                  ? tx("Choose a start time from {minTime} to {maxTime}.", { minTime: timeBounds.minTime, maxTime: timeBounds.maxTime })
                   : tx("This visit type is longer than the online booking window.")}
               </p>
             </div>

@@ -61,6 +61,7 @@ import {
   assertVisitReconciliationMutable,
   syncVisitWorkItems,
 } from "../visit-billing-integrity";
+import { tx as txUi } from "@/lib/i18n";
 
 type EncounterDb = Pick<
   Database,
@@ -76,7 +77,7 @@ const optionalText = (label: string, max: number) =>
   z
     .string()
     .trim()
-    .max(max, `${label} must be at most ${max} characters.`)
+    .max(max, txUi("{label} must be at most {max} characters.", { label: txUi(label), max: max }))
     .nullable()
     .optional()
     .transform((value) => trimmedOrNull(value));

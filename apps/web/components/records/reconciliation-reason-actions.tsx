@@ -50,7 +50,7 @@ export function ReconciliationReasonActions({
               autoFocus
               value={reason}
               maxLength={500}
-              aria-label={`Reconciliation reason for ${label}`}
+              aria-label={tx("Reconciliation reason for {label}", { label: label })}
               disabled={disabled}
               onChange={(event) => setReason(event.target.value)}
             />
@@ -60,7 +60,7 @@ export function ReconciliationReasonActions({
             type="button"
             disabled={disabled || reason.trim().length < 3}
             onClick={() => onResolve({ status, reason: reason.trim() })}
-          >{tx("Confirm")}{" "}{status === "voided" ? tx("void/correction") : tx("no charge")}
+          >{status === "voided" ? tx("Confirm void/correction") : tx("Confirm no charge")}
           </Button>
         </div>
       )}

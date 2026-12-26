@@ -29,10 +29,10 @@ import {
 import { tx } from "@/lib/i18n";
 
 const SUGGESTIONS = [
-  "Which patients are overdue for vaccinations?",
-  "Summarize today's appointments.",
-  "What's the carprofen dose for a 12 kg dog?",
-  "Pull a clinical summary for the next patient checked in.",
+  tx("Which patients are overdue for vaccinations?"),
+  tx("Summarize today's appointments."),
+  tx("What's the carprofen dose for a 12 kg dog?"),
+  tx("Pull a clinical summary for the next patient checked in."),
 ];
 
 type ToolCall = { name: string; input: unknown; error?: string | null };

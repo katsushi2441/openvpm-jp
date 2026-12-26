@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { and, eq, isNull } from "drizzle-orm";
 import { migrationRuns, practices } from "@openpims/db";
 import type { Database } from "@openpims/db/client";
+import { tx } from "@/lib/i18n";
 
 export const MIGRATION_PREVIEW_TTL_MS = 24 * 60 * 60 * 1000;
 
@@ -116,7 +117,7 @@ export async function lockMigrationPractice(
     .for("update");
 
   if (!practice) {
-    throw new MigrationPreviewError("The practice is no longer available.");
+    throw new MigrationPreviewError(tx("The practice is no longer available."));
   }
 }
 
@@ -267,7 +268,7 @@ export async function claimMigrationPreview(
 
   if (!run) {
     throw new MigrationPreviewError(
-      "The import preview expired or no longer matches this file and practice.",
+      tx("The import preview expired or no longer matches this file and practice."),
     );
   }
   if (run.status === "committed") {
@@ -292,7 +293,7 @@ export async function claimMigrationPreview(
     run.errorCount === expected.errorCount;
   if (!previewMatches) {
     throw new MigrationPreviewError(
-      "The import preview expired or no longer matches this file and practice.",
+      tx("The import preview expired or no longer matches this file and practice."),
     );
   }
 
@@ -311,7 +312,7 @@ export async function claimMigrationPreview(
 
   if (!claimed) {
     throw new MigrationPreviewError(
-      "The import preview expired or no longer matches this file and practice.",
+      tx("The import preview expired or no longer matches this file and practice."),
     );
   }
   return { alreadyCommitted: false };
@@ -350,7 +351,7 @@ export async function completeMigrationRun(
 
   if (!completed) {
     throw new MigrationPreviewError(
-      "The migration run could not be completed safely.",
+      tx("The migration run could not be completed safely."),
     );
   }
 }

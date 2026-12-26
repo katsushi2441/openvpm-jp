@@ -41,6 +41,7 @@ import {
   TEMPLATE_CATALOG_RESULT_LIMIT,
   TEMPLATE_CATALOG_SEARCH_MAX_LENGTH,
 } from "@/lib/templates/catalog-search";
+import { tx as txUi } from "@/lib/i18n";
 
 type TemplatesDb = Pick<Database, "select" | "update">;
 
@@ -136,7 +137,7 @@ const createTemplateInput = z
       .array(templateItemInput)
       .max(
         TREATMENT_TEMPLATE_MAX_ITEMS,
-        `Templates can include at most ${TREATMENT_TEMPLATE_MAX_ITEMS} items.`,
+        txUi("Templates can include at most {TREATMENT_TEMPLATE_MAX_ITEMS} items.", { TREATMENT_TEMPLATE_MAX_ITEMS: TREATMENT_TEMPLATE_MAX_ITEMS }),
       ),
   })
   .superRefine((input, ctx) => {

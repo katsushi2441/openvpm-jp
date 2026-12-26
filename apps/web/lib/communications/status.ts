@@ -1,3 +1,4 @@
+import { tx } from "@/lib/i18n";
 export type CommunicationStatus =
   | "pending"
   | "sent"
@@ -13,11 +14,11 @@ export type CommunicationStatusInput = {
 };
 
 const communicationStatusLabels: Record<CommunicationStatus, string> = {
-  pending: "Pending",
-  sent: "Sent",
-  delivered: "Delivered",
-  read: "Read",
-  failed: "Failed",
+  pending: tx("Pending"),
+  sent: tx("Sent"),
+  delivered: tx("Delivered"),
+  read: tx("Read"),
+  failed: tx("Failed"),
 };
 const unreadInboundStatuses = new Set(["pending", "sent", "delivered"]);
 
@@ -28,8 +29,8 @@ export function communicationStatusLabel(
   if (!status) return "";
 
   if (input.direction === "inbound") {
-    if (input.readAt || status === "read") return "Read by clinic";
-    if (unreadInboundStatuses.has(status)) return "Unread";
+    if (input.readAt || status === "read") return tx("Read by clinic");
+    if (unreadInboundStatuses.has(status)) return tx("Unread");
   }
 
   if (
@@ -37,7 +38,7 @@ export function communicationStatusLabel(
     input.channel === "portal" &&
     status === "read"
   ) {
-    return "Read by client";
+    return tx("Read by client");
   }
 
   if (
@@ -45,7 +46,7 @@ export function communicationStatusLabel(
     input.channel === "portal" &&
     status === "delivered"
   ) {
-    return "Delivered to portal";
+    return tx("Delivered to portal");
   }
 
   return communicationStatusLabels[status as CommunicationStatus] ?? status;

@@ -102,6 +102,7 @@ import {
   assertVisitReconciliationMutable,
   markCompletedVisitCloseoutPaid,
 } from "../visit-billing-integrity";
+import { tx as txUi, txv, personName } from "@/lib/i18n";
 
 type BillingDb = Pick<
   Database,
@@ -349,7 +350,7 @@ const createInvoiceInput = z
       .array(invoiceLineInput)
       .max(
         BILLING_INVOICE_MAX_ITEMS,
-        `Invoices can include at most ${BILLING_INVOICE_MAX_ITEMS} items.`
+        txUi("Invoices can include at most {BILLING_INVOICE_MAX_ITEMS} items.", { BILLING_INVOICE_MAX_ITEMS: BILLING_INVOICE_MAX_ITEMS })
       ),
     dueDate: clinicalDateInput("Due date").optional(),
     isEstimate: z.boolean().optional().default(false),
@@ -377,7 +378,7 @@ const updateInvoiceItemsInput = z
       .min(1, "An invoice must include at least one line item.")
       .max(
         BILLING_INVOICE_MAX_ITEMS,
-        `Invoices can include at most ${BILLING_INVOICE_MAX_ITEMS} items.`
+        txUi("Invoices can include at most {BILLING_INVOICE_MAX_ITEMS} items.", { BILLING_INVOICE_MAX_ITEMS: BILLING_INVOICE_MAX_ITEMS })
       ),
   })
   .superRefine((input, ctx) => {
@@ -785,7 +786,7 @@ function assertActiveStripeConnectAccount(row: PaymentAccountRow | null) {
 }
 
 function adjustmentLabel(type: InvoiceAdjustmentType): string {
-  return type === "write_off" ? "write-off" : "credit";
+  return type === "write_off" ? txUi("write-off") : txUi("credit");
 }
 
 async function assertClientBelongsToPractice(
@@ -2594,7 +2595,7 @@ export const billingRouter = createRouter({
       if (!canTransitionInvoiceStatus(existing.status, input.status)) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: `Cannot change invoice status from ${existing.status} to ${input.status}.`,
+          message: txUi("Cannot change invoice status from {status} to {status2}.", { status: txv(existing.status), status2: txv(input.status) }),
         });
       }
       const updates: Record<string, any> = { status: input.status };
@@ -3883,9 +3884,7 @@ export const billingRouter = createRouter({
             await getStripeConnectPaymentAccount(ctx)
           )
         : null;
-      const clientName = [invoice.clientFirstName, invoice.clientLastName]
-        .filter(Boolean)
-        .join(" ");
+      const clientName = personName(invoice.clientFirstName, invoice.clientLastName);
       const description = invoice.patientName
         ? `Invoice payment for ${invoice.patientName}`
         : "Invoice payment";
@@ -4078,7 +4077,7 @@ export const billingRouter = createRouter({
         if (amountCents > balanceCents) {
           throw new TRPCError({
             code: "BAD_REQUEST",
-            message: `${adjustmentLabel(input.type)} exceeds the invoice balance.`,
+            message: txUi("{adjustmentLabel} exceeds the invoice balance.", { adjustmentLabel: adjustmentLabel(input.type) }),
           });
         }
 

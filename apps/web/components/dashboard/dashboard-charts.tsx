@@ -16,7 +16,7 @@ import {
   Line,
 } from "recharts";
 import { formatCurrency, localeForCountry } from "@/lib/locale/format";
-import { tx } from "@/lib/i18n";
+import { tx, txv } from "@/lib/i18n";
 
 const SPECIES_COLORS: Record<string, string> = {
   Canine: "#3b82f6",
@@ -139,21 +139,21 @@ export function DashboardCharts({
               <Legend wrapperStyle={{ fontSize: "0.75rem" }} />
               <Bar
                 dataKey="completed"
-                name="Completed"
+                name={tx("Completed")}
                 stackId="a"
                 fill="#22c55e"
                 radius={[0, 0, 0, 0]}
               />
               <Bar
                 dataKey="scheduled"
-                name="Scheduled"
+                name={tx("Scheduled")}
                 stackId="a"
                 fill="#3b82f6"
                 radius={[0, 0, 0, 0]}
               />
               <Bar
                 dataKey="cancelled"
-                name="Cancelled"
+                name={tx("Cancelled")}
                 stackId="a"
                 fill="#ef4444"
                 radius={[4, 4, 0, 0]}
@@ -167,7 +167,7 @@ export function DashboardCharts({
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
               <Pie
-                data={speciesDistribution}
+                data={speciesDistribution.map((entry) => ({ ...entry, name: txv(entry.name) }))}
                 cx="50%"
                 cy="50%"
                 outerRadius={100}
@@ -217,12 +217,12 @@ export function DashboardCharts({
                   borderRadius: "0.5rem",
                   fontSize: "0.875rem",
                 }}
-                formatter={(value: number) => [fmtMoney(value), "Revenue"]}
+                formatter={(value: number) => [fmtMoney(value), tx("Revenue")]}
               />
               <Line
                 type="monotone"
                 dataKey="revenue"
-                name="Revenue"
+                name={tx("Revenue")}
                 stroke="#0d9488"
                 strokeWidth={2}
                 dot={false}
@@ -261,11 +261,11 @@ export function DashboardCharts({
                   borderRadius: "0.5rem",
                   fontSize: "0.875rem",
                 }}
-                formatter={(value: number) => [fmtMoney(value), "Production"]}
+                formatter={(value: number) => [fmtMoney(value), tx("Production")]}
               />
               <Bar
                 dataKey="production"
-                name="Production"
+                name={tx("Production")}
                 fill="#14b8a6"
                 radius={[0, 4, 4, 0]}
               />

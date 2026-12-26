@@ -11,6 +11,7 @@
  * are built in.
  */
 import { GUIDE_SIGNALS } from "./guide-signals";
+import { tx } from "@/lib/i18n";
 
 export interface TourStep {
   id: string;
@@ -29,7 +30,7 @@ export interface TourStep {
   advanceOn?: string;
 }
 
-export const AGENT_TOUR_QUESTION = "Which pets are overdue for vaccines?";
+export const AGENT_TOUR_QUESTION = tx("Which pets are overdue for vaccines?");
 
 export interface TourContext {
   /** First demo patient's name, e.g. "Biscuit", when demo data is present. */
@@ -50,17 +51,17 @@ export function buildTourSteps(ctx: TourContext = {}): TourStep[] {
     {
       id: "welcome",
       route: "/",
-      title: "Welcome to OpenVPM",
-      body: "This is your practice. We added a few sample pets so it feels real while you look around.",
+      title: tx("Welcome to OpenVPM"),
+      body: tx("This is your practice. We added a few sample pets so it feels real while you look around."),
     },
     {
       id: "schedule",
       route: "/schedule",
       anchor: "schedule-calendar",
-      title: "Your day, at a glance",
+      title: tx("Your day, at a glance"),
       body: patientName
-        ? `Every visit lives here. ${patientName} is already booked, so you can see a real day. Click any open slot to book a visit.`
-        : "Book visits and check pets in from one simple calendar. Click any open slot to book a visit.",
+        ? tx("Every visit lives here. {patientName} is already booked, so you can see a real day. Click any open slot to book a visit.", { patientName: patientName })
+        : tx("Book visits and check pets in from one simple calendar. Click any open slot to book a visit."),
     },
   ];
 
@@ -68,16 +69,16 @@ export function buildTourSteps(ctx: TourContext = {}): TourStep[] {
     steps.push({
       id: "patient-chart",
       route: `/patients/${ctx.demoPatientId}`,
-      title: "Every pet's full story",
-      body: `This is ${patientName ?? "a sample pet"}'s chart. Notes, shots, meds, and labs all live on one page. The tabs go deeper when you need them.`,
+      title: tx("Every pet's full story"),
+      body: tx("This is {patientName}'s chart. Notes, shots, meds, and labs all live on one page. The tabs go deeper when you need them.", { patientName: patientName ?? tx("a sample pet") }),
     });
   } else {
     steps.push({
       id: "records",
       route: "/records",
       anchor: "nav-/records",
-      title: "Every pet's full story",
-      body: "Notes, shots, meds, and labs all live in one place.",
+      title: tx("Every pet's full story"),
+      body: tx("Notes, shots, meds, and labs all live in one place."),
     });
   }
 
@@ -86,16 +87,16 @@ export function buildTourSteps(ctx: TourContext = {}): TourStep[] {
       id: "invoice",
       route: `/billing?expand=${ctx.demoInvoiceId}`,
       anchor: "invoice-detail",
-      title: "Bill in one click",
-      body: "Here is a real bill, already itemized. A visit becomes a bill in one click, and clients can pay online.",
+      title: tx("Bill in one click"),
+      body: tx("Here is a real bill, already itemized. A visit becomes a bill in one click, and clients can pay online."),
     });
   } else {
     steps.push({
       id: "billing",
       route: "/billing",
       anchor: "nav-/billing",
-      title: "Bill in one click",
-      body: "Turn a visit into a bill and take payment online.",
+      title: tx("Bill in one click"),
+      body: tx("Turn a visit into a bill and take payment online."),
     });
   }
 
@@ -103,18 +104,18 @@ export function buildTourSteps(ctx: TourContext = {}): TourStep[] {
     id: "inbox",
     route: "/inbox",
     anchor: "inbox-list",
-    title: "Talk to clients, all in one place",
-    body: "Text clients from your own number, or send and receive email, right here. We added a few messages so you can see how it feels.",
+    title: tx("Talk to clients, all in one place"),
+    body: tx("Text clients from your own number, or send and receive email, right here. We added a few messages so you can see how it feels."),
   });
 
   steps.push({
     id: "agent",
     route: `/agent?ask=${encodeURIComponent(AGENT_TOUR_QUESTION)}`,
     anchor: "agent-input",
-    title: "Now meet your AI helper",
+    title: tx("Now meet your AI helper"),
     body: agentReady
-      ? "We typed a real question for you. Press send and watch it check every chart in seconds."
-      : "Ask about your pets and your data in plain words, right here. Your AI helper turns on once your workspace key is set.",
+      ? tx("We typed a real question for you. Press send and watch it check every chart in seconds.")
+      : tx("Ask about your pets and your data in plain words, right here. Your AI helper turns on once your workspace key is set."),
     advanceOn: agentReady ? GUIDE_SIGNALS.agentRunSucceeded : undefined,
   });
 
@@ -126,16 +127,16 @@ export function buildTourSteps(ctx: TourContext = {}): TourStep[] {
       id: "agent-reply",
       anchor: "agent-reply",
       requiresAnchor: true,
-      title: "There is your answer",
-      body: "The AI read your charts and answered in plain words. Take a moment and read it. You can ask anything like this, any time.",
+      title: tx("There is your answer"),
+      body: tx("The AI read your charts and answered in plain words. Take a moment and read it. You can ask anything like this, any time."),
     });
   }
 
   steps.push({
     id: "finish",
     route: "/",
-    title: "You're all set",
-    body: "That was your clinic: the day sheet, the charts, the bills, and your AI helper. Your data is always yours. Export it any time.",
+    title: tx("You're all set"),
+    body: tx("That was your clinic: the day sheet, the charts, the bills, and your AI helper. Your data is always yours. Export it any time."),
   });
 
   return steps;

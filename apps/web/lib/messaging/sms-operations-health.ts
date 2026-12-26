@@ -14,6 +14,7 @@ import {
   loadSmsProviderEventQueue,
   type SmsProviderEventQueueItem,
 } from "@/lib/messaging/sms-provider-event-operations";
+import { tx as txUi } from "@/lib/i18n";
 
 const MINUTE_MS = 60 * 1000;
 
@@ -229,7 +230,7 @@ export function classifySmsMessagingStates(
           severity: "p1",
           category: "carrier",
           reasonCode: `registration_${state.registrationStatus}`,
-          reason: `Carrier registration is ${state.registrationStatus.replaceAll("_", " ")}.`,
+          reason: txUi("Carrier registration is {state}.", { state: state.registrationStatus.replaceAll("_", " ") }),
           nextAction:
             "Review the carrier registration history and provider portal.",
           observedAt: registrationObservedAt,
@@ -249,7 +250,7 @@ export function classifySmsMessagingStates(
           severity: "p1",
           category: "carrier",
           reasonCode: `sender_${state.senderRegistrationStatus}`,
-          reason: `Sender registration is ${state.senderRegistrationStatus.replaceAll("_", " ")}.`,
+          reason: txUi("Sender registration is {state}.", { state: state.senderRegistrationStatus.replaceAll("_", " ") }),
           nextAction:
             "Review the number assignment and carrier reconciliation evidence.",
           observedAt: senderObservedAt,
@@ -710,7 +711,7 @@ export function classifyProviderReadinessResult(
       severity: state.enabled ? "p0" : "p1",
       category: "profile",
       reasonCode: providerReasonCode(blocker),
-      reason: `Provider drift: ${blocker}.`,
+      reason: txUi("Provider drift: {blocker}.", { blocker: blocker }),
       nextAction: state.enabled
         ? "Turn off sending and resolve the exact provider drift before reactivation."
         : "Resolve the provider drift and run a fresh inspection before activation.",

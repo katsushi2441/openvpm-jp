@@ -30,6 +30,7 @@ import {
   POSTGRES_INTEGER_MAX,
   nonnegativeIntegerColumnInput,
 } from "./storage-bounds";
+import { tx } from "@/lib/i18n";
 
 const inventoryAlertFilterSchema = z
   .enum(["all", "attention", "low_stock", "expired", "expiring_soon"])
@@ -47,14 +48,14 @@ const requiredTrimmedString = (label: string, max: number) =>
   z
     .string()
     .trim()
-    .min(1, `${label} is required.`)
-    .max(max, `${label} must be at most ${max} characters.`);
+    .min(1, tx("{label} is required.", { label: tx(label) }))
+    .max(max, tx("{label} must be at most {max} characters.", { label: tx(label), max: max }));
 
 const optionalTrimmedString = (label: string, max: number) =>
   z
     .string()
     .trim()
-    .max(max, `${label} must be at most ${max} characters.`)
+    .max(max, tx("{label} must be at most {max} characters.", { label: tx(label), max: max }))
     .optional();
 
 const optionalEmailInput = z
@@ -83,7 +84,7 @@ const nullableOptionalTrimmedString = (label: string, max: number) =>
       z
         .string()
         .trim()
-        .max(max, `${label} must be at most ${max} characters.`),
+        .max(max, tx("{label} must be at most {max} characters.", { label: tx(label), max: max })),
       z.null(),
     ])
     .optional();

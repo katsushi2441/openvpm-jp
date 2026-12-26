@@ -72,10 +72,10 @@ export function ClinicIntentBuilder({
   firstGoal,
   onClinicModelChange,
   onFirstGoalChange,
-  intro = "Start with one useful workflow. We’ll shape OpenVPM around the way your team works—and you stay in control.",
+  intro = tx("Start with one useful workflow. We’ll shape OpenVPM around the way your team works—and you stay in control."),
   showClinicModel = true,
   showFirstGoal = true,
-  goalLegend = "What would feel useful first?",
+  goalLegend = tx("What would feel useful first?"),
   beforeChoices,
   afterChoices,
 }: {
@@ -236,7 +236,7 @@ export function ClinicIntentBuilder({
               </span>
               <div>
                 <h3 className="font-heading text-lg font-semibold text-slate-950 sm:text-xl">{tx("Your first OpenVPM day")}</h3>
-                <p className="mt-0.5 text-xs text-slate-500">{tx("Shaped for")}{" "}{selectedModel.shortLabel.toLowerCase()}{" "}{tx("care")}</p>
+                <p className="mt-0.5 text-xs text-slate-500">{tx("Shaped for {model} care", { model: selectedModel.shortLabel.toLowerCase() })}</p>
               </div>
             </div>
 

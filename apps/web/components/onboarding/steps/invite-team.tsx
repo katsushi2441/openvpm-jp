@@ -43,9 +43,9 @@ function getInviteEmailError(email: string): string | null {
   const trimmed = email.trim();
   if (!trimmed) return null;
   if (trimmed.length > SETTINGS_EMAIL_MAX_LENGTH) {
-    return `Email must be at most ${SETTINGS_EMAIL_MAX_LENGTH} characters.`;
+    return tx("Email must be at most {SETTINGS_EMAIL_MAX_LENGTH} characters.", { SETTINGS_EMAIL_MAX_LENGTH: SETTINGS_EMAIL_MAX_LENGTH });
   }
-  if (!isValidEmail(trimmed)) return "Enter a valid teammate email.";
+  if (!isValidEmail(trimmed)) return tx("Enter a valid teammate email.");
   return null;
 }
 
@@ -90,13 +90,13 @@ export function InviteTeamStep({
           } catch (err) {
             toast.error(
               err instanceof Error
-                ? `Could not invite ${row.email}: ${err.message}`
-                : `Could not invite ${row.email}`
+                ? tx("Could not invite {email}: {message}", { email: row.email, message: err.message })
+                : tx("Could not invite {email}", { email: row.email })
             );
           }
         }
         if (sent > 0) {
-          toast.success(sent === 1 ? "Sent 1 invite" : `Sent ${sent} invites`);
+          toast.success(sent === 1 ? tx("Sent 1 invite") : tx("Sent {sent} invites", { sent: sent }));
         }
         return true;
       },
@@ -136,7 +136,7 @@ export function InviteTeamStep({
                   maxLength={STAFF_NAME_MAX_LENGTH}
                   onChange={(e) => update(i, { name: e.target.value })}
                   placeholder={tx("Name")}
-                  aria-label={`Teammate name ${i + 1}`}
+                  aria-label={tx("Teammate name {i}", { i: i + 1 })}
                 />
                 <Input
                   type="email"
@@ -146,13 +146,13 @@ export function InviteTeamStep({
                   aria-describedby={emailError ? emailErrorId : undefined}
                   onChange={(e) => update(i, { email: e.target.value })}
                   placeholder="teammate@clinic.com"
-                  aria-label={`Teammate email ${i + 1}`}
+                  aria-label={tx("Teammate email {i}", { i: i + 1 })}
                 />
                 <select
                   className={selectClass}
                   value={row.role}
                   onChange={(e) => update(i, { role: e.target.value as Role })}
-                  aria-label={`Teammate role ${i + 1}`}
+                  aria-label={tx("Teammate role {i}", { i: i + 1 })}
                 >
                   {ROLES.map((r) => (
                     <option key={r.value} value={r.value}>
@@ -164,7 +164,7 @@ export function InviteTeamStep({
                   type="button"
                   onClick={() => removeRow(i)}
                   disabled={rows.length <= 1}
-                  aria-label={`Remove teammate ${i + 1}`}
+                  aria-label={tx("Remove teammate {i}", { i: i + 1 })}
                   className="flex h-10 w-10 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 disabled:cursor-not-allowed disabled:opacity-30"
                 >
                   <X className="h-4 w-4" />

@@ -1,6 +1,7 @@
 import type { Database } from "@openpims/db/client";
 import { stripeEvents } from "@openpims/db";
 import { and, eq, isNull, or } from "drizzle-orm";
+import { tx } from "@/lib/i18n";
 
 export type StripeConversionEvidenceInput = {
   eventCreatedAt: Date;
@@ -80,7 +81,7 @@ export async function attachStripeEventPractice(
 
   if (rows.length !== 1) {
     throw new Error(
-      `Stripe event ${opts.eventId} is missing or already belongs to a different practice.`,
+      tx("Stripe event {eventId} is missing or already belongs to a different practice.", { eventId: opts.eventId }),
     );
   }
 }

@@ -1,10 +1,11 @@
+import { tx } from "@/lib/i18n";
 export const PATIENT_WEIGHT_MIN_KG = 0.001;
 export const PATIENT_WEIGHT_MAX_KG = 99999.999;
 export const PATIENT_WEIGHT_STEP = 0.001;
 export const PATIENT_WEIGHT_SCALE = 3;
 export const PATIENT_WEIGHT_MAX_INTEGER_DIGITS = 5;
 export const PATIENT_WEIGHT_ERROR_MESSAGE =
-  "Weight must be a positive numeric value with up to 3 decimal places.";
+  tx("Weight must be a positive numeric value with up to 3 decimal places.");
 
 export function isPatientWeightInputValid(value: string): boolean {
   const trimmed = value.trim();

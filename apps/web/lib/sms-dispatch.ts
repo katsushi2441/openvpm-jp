@@ -59,6 +59,7 @@ import {
 } from "@/lib/recovery-hold";
 import { isQuietHours } from "@/lib/messaging/reminders";
 import { hasBlockingSmsProviderEventForDispatchInTransaction } from "@/lib/messaging/sms-provider-event-operations";
+import { tx as txUi } from "@/lib/i18n";
 
 // STOP and HELP stay in Latin letters: carriers act on those exact words.
 export const SMS_COMPLIANCE_FOOTER = mt(
@@ -206,7 +207,7 @@ export function prepareCampaignSmsBody(input: {
   if (body.length > SMS_MAX_BODY_LENGTH) {
     return {
       success: false,
-      error: `Final SMS body exceeds ${SMS_MAX_BODY_LENGTH} characters after clinic identity and compliance copy are added.`,
+      error: txUi("Final SMS body exceeds {SMS_MAX_BODY_LENGTH} characters after clinic identity and compliance copy are added.", { SMS_MAX_BODY_LENGTH: SMS_MAX_BODY_LENGTH }),
     };
   }
   return { success: true, body };

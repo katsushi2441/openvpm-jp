@@ -110,7 +110,7 @@ export default function PetDetailPage() {
         patientName: certificate.patient.name,
         species: certificate.patient.species,
         breed: certificate.patient.breed ?? undefined,
-        sex: certificate.patient.sex?.replace("_", " "),
+        sex: txv(certificate.patient.sex?.replace("_", " ")) || undefined,
         dob: certificate.patient.dob
           ? formatDate(certificate.patient.dob, certificateTimeZone)
           : undefined,
@@ -138,7 +138,7 @@ export default function PetDetailPage() {
       );
     } catch {
       setCertificateError(
-        "This certificate is no longer available. Refresh to see current vaccination records."
+        tx("This certificate is no longer available. Refresh to see current vaccination records.")
       );
       await utils.portal.getPetDetail.invalidate({
         patientId: petId,
@@ -191,11 +191,11 @@ export default function PetDetailPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{data.name}</h1>
           <p className="text-gray-500">
-            {data.breed || data.species} &middot; {data.color || ""} &middot;{" "}
+            {data.breed || txv(data.species)} &middot; {data.color || ""} &middot;{" "}
             {calculatePortalAge(data.dob)}
           </p>
           <p className="text-sm text-gray-400 capitalize">
-            {data.sex?.replace("_", " ")}
+            {txv(data.sex?.replace("_", " "))}
           </p>
         </div>
       </div>
@@ -221,7 +221,7 @@ export default function PetDetailPage() {
                       : "bg-yellow-100 text-yellow-800"
                   }`}
                 >
-                  {a.severity}
+                  {txv(a.severity)}
                 </span>
               </li>
             ))}

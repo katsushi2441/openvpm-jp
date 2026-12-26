@@ -26,14 +26,14 @@ export default function PortalAccessPage() {
         error?: string;
       };
       if (!response.ok || body.redirectTo !== "/portal") {
-        throw new Error(body.error || "Unable to open the portal");
+        throw new Error(body.error || tx("Unable to open the portal"));
       }
       window.location.replace(body.redirectTo);
     } catch (cause) {
       setError(
         cause instanceof Error
           ? cause.message
-          : "Unable to open the portal. Please ask your clinic for a new link.",
+          : tx("Unable to open the portal. Please ask your clinic for a new link."),
       );
       setLoading(false);
     }

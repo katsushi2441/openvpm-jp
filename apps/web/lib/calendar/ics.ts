@@ -11,6 +11,8 @@
  * - UID is stable per appointment id so edits update events in place, and
  *   LAST-MODIFIED (from updatedAt) lets clients detect the change.
  */
+import { doctorLabel, tx } from "@/lib/i18n";
+
 
 export interface CalendarFeedAppointment {
   id: string;
@@ -111,7 +113,7 @@ export function buildPracticeCalendarIcs(input: CalendarFeedInput): string {
       ? appt.typeName
         ? `${appt.patientName} - ${appt.typeName}`
         : appt.patientName
-      : appt.typeName ?? "Appointment";
+      : appt.typeName ?? tx("Appointment");
     const clinicLocation = appt.locationName ?? input.practiceName;
     const location = appt.roomName
       ? `${clinicLocation}, ${appt.roomName}`
@@ -131,7 +133,7 @@ export function buildPracticeCalendarIcs(input: CalendarFeedInput): string {
       lines.push(`LAST-MODIFIED:${formatIcsUtc(appt.updatedAt)}`);
     }
     if (appt.doctorName) {
-      lines.push(`DESCRIPTION:${escapeIcsText(`With Dr. ${appt.doctorName}`)}`);
+      lines.push(`DESCRIPTION:${escapeIcsText(tx("With {doctor}", { doctor: doctorLabel(appt.doctorName) }))}`);
     }
     lines.push("END:VEVENT");
   }

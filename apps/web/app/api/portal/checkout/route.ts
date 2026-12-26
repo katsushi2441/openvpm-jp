@@ -45,7 +45,7 @@ import { isSameOriginRequest } from "@/lib/request-origin";
 import { readJsonRequestBody } from "@/lib/request-json";
 import { assertVisitInvoiceReadyForFinancialAction } from "@/server/visit-billing-integrity";
 
-import { personName } from "@/lib/i18n";
+import { personName, tx as txUi } from "@/lib/i18n";
 const portalCheckoutInput = z.union([
   z.object({
     invoiceId: z.string().uuid(),
@@ -105,8 +105,8 @@ export async function POST(req: NextRequest) {
       {
         error:
           body.reason === "too_large"
-            ? "Request body too large"
-            : "Invalid request body",
+            ? txUi("Request body too large")
+            : txUi("Invalid request body"),
       },
       { status: body.reason === "too_large" ? 413 : 400 },
     );
@@ -115,7 +115,7 @@ export async function POST(req: NextRequest) {
   const parsed = portalCheckoutInput.safeParse(body.data);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Invalid token or invoiceId" },
+      { error: txUi("Invalid token or invoiceId") },
       { status: 400 },
     );
   }
@@ -128,7 +128,7 @@ export async function POST(req: NextRequest) {
       : null;
     if (paymentToken && !paymentCredential) {
       return NextResponse.json(
-        { error: "This payment link is invalid or has expired" },
+        { error: txUi("This payment link is invalid or has expired") },
         { status: 404 },
       );
     }
@@ -137,7 +137,7 @@ export async function POST(req: NextRequest) {
       : portalSessionTokenFromCookie(req.headers.get("cookie"));
     if (!paymentToken && !portalSessionToken) {
       return NextResponse.json(
-        { error: "Portal session expired" },
+        { error: txUi("Portal session expired") },
         { status: 401 },
       );
     }
@@ -145,7 +145,7 @@ export async function POST(req: NextRequest) {
       !paymentToken &&
       !isSameOriginRequest(req)
     ) {
-      return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
+      return NextResponse.json({ error: txUi("Invalid request origin") }, { status: 403 });
     }
     const requestedInvoiceId =
       "invoiceId" in parsed.data
@@ -200,7 +200,7 @@ export async function POST(req: NextRequest) {
 
       if (!client) {
         return NextResponse.json(
-          { error: "Invalid or expired payment link" },
+          { error: txUi("Invalid or expired payment link") },
           { status: 404 },
         );
       }
@@ -234,38 +234,38 @@ export async function POST(req: NextRequest) {
 
       if (!invoice) {
         return NextResponse.json(
-          { error: "Invoice not found" },
+          { error: txUi("Invoice not found") },
           { status: 404 },
         );
       }
 
       if (invoice.status === "paid") {
         return NextResponse.json(
-          { error: "Invoice is already paid" },
+          { error: txUi("Invoice is already paid") },
           { status: 400 },
         );
       }
       if (invoice.status === "draft") {
         return NextResponse.json(
-          { error: "Invoice has not been sent yet" },
+          { error: txUi("Invoice has not been sent yet") },
           { status: 400 },
         );
       }
       if (invoice.status === "void") {
         return NextResponse.json(
-          { error: "Cannot pay a void invoice" },
+          { error: txUi("Cannot pay a void invoice") },
           { status: 400 },
         );
       }
       if (invoice.isEstimate) {
         return NextResponse.json(
-          { error: "Convert the estimate before accepting payment" },
+          { error: txUi("Convert the estimate before accepting payment") },
           { status: 400 },
         );
       }
       if (invoice.status !== "sent" && invoice.status !== "overdue") {
         return NextResponse.json(
-          { error: "Invoice is not ready for online payment" },
+          { error: txUi("Invoice is not ready for online payment") },
           { status: 400 },
         );
       }
@@ -284,7 +284,7 @@ export async function POST(req: NextRequest) {
           .for("update");
         if (!appointment) {
           return NextResponse.json(
-            { error: "The linked appointment is no longer available" },
+            { error: txUi("The linked appointment is no longer available") },
             { status: 409 },
           );
         }
@@ -326,7 +326,7 @@ export async function POST(req: NextRequest) {
 
       if (amountCents <= 0) {
         return NextResponse.json(
-          { error: "No balance remaining" },
+          { error: txUi("No balance remaining") },
           { status: 400 },
         );
       }
@@ -372,7 +372,7 @@ export async function POST(req: NextRequest) {
 
       if (!practice) {
         return NextResponse.json(
-          { error: "Invalid portal link" },
+          { error: txUi("Invalid portal link") },
           { status: 404 },
         );
       }
@@ -381,7 +381,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json(
           {
             error:
-              "Online payments are temporarily unavailable. Please call the clinic to pay.",
+              txUi("Online payments are temporarily unavailable. Please call the clinic to pay."),
           },
           { status: 503 },
         );
@@ -398,7 +398,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json(
           {
             error:
-              "OpenVPM Cloud is read-only until the practice trial or subscription is active.",
+              txUi("OpenVPM Cloud is read-only until the practice trial or subscription is active."),
           },
           { status: 403 },
         );
@@ -416,7 +416,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json(
           {
             error:
-              "Online payments are not set up for this clinic yet. Please call the clinic to pay.",
+              txUi("Online payments are not set up for this clinic yet. Please call the clinic to pay."),
           },
           { status: 503 },
         );
@@ -425,7 +425,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json(
           {
             error:
-              "Online payments are temporarily unavailable. Please call the clinic to pay.",
+              txUi("Online payments are temporarily unavailable. Please call the clinic to pay."),
           },
           { status: 503 },
         );
@@ -469,7 +469,7 @@ export async function POST(req: NextRequest) {
 
       if (!isSafePortalCheckoutRedirectUrl(result?.url)) {
         return NextResponse.json(
-          { error: "Payment processing is not configured" },
+          { error: txUi("Payment processing is not configured") },
           { status: 503 },
         );
       }
@@ -479,7 +479,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error("[Portal Checkout] Error:", err);
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: txUi("Internal server error") },
       { status: 500 },
     );
   }

@@ -322,7 +322,7 @@ export default function DashboardPage() {
           </div>
           {pendingFollowUps.data?.length ? (
             <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">
-              {pendingFollowUps.data.length}{" "}{tx("open")}</span>
+              {tx("{count} open", { count: pendingFollowUps.data.length })}</span>
           ) : null}
         </div>
         <div className="space-y-2 p-4">
@@ -352,10 +352,9 @@ export default function DashboardPage() {
                       <p className="font-medium">
                         {followUp.patientName}{" "}{tx("· due")}{" "}{formatDueDate(dueDate)}
                       </p>
-                      <p className="text-sm text-muted-foreground">{tx("Owner:")}{" "}{followUp.clientFirstName}{" "}
-                        {followUp.clientLastName}
+                      <p className="text-sm text-muted-foreground">{tx("Owner:")}{" "}{personName(followUp.clientFirstName, followUp.clientLastName)}
                         {followUp.assigneeName
-                          ? ` · Assigned to ${followUp.assigneeName}`
+                          ? tx(" · Assigned to {assigneeName}", { assigneeName: followUp.assigneeName })
                           : ""}
                       </p>
                       {followUp.followUpNotes ? (
@@ -426,7 +425,7 @@ export default function DashboardPage() {
                   {appt.typeName && (
                     <p className="text-xs text-muted-foreground">
                       {appt.typeName}
-                      {appt.doctorName ? ` with ${appt.doctorName}` : ""}
+                      {appt.doctorName ? tx(" with {doctor}", { doctor: appt.doctorName }) : ""}
                     </p>
                   )}
                 </div>
@@ -442,7 +441,7 @@ export default function DashboardPage() {
                           : "bg-muted text-muted-foreground",
                   )}
                 >
-                  {appt.status.replace("_", " ")}
+                  {txv(appt.status.replace("_", " "))}
                 </span>
               </div>
             ))

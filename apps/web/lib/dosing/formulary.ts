@@ -1,3 +1,4 @@
+import { tx } from "@/lib/i18n";
 /**
  * Starter veterinary formulary for the dosing calculator.
  *
@@ -37,16 +38,15 @@ export interface FormularyDrug {
 }
 
 export const DOSING_DISCLAIMER =
-  "Reference ranges only. Verify every dose against a current veterinary drug " +
-  "reference and the patient's full clinical picture before prescribing.";
+  tx("Reference ranges only. Verify every dose against a current veterinary drug reference and the patient's full clinical picture before prescribing.");
 
 export const FORMULARY_DRUG_ID_MAX_LENGTH = 64;
 
 export const FORMULARY: FormularyDrug[] = [
   {
     id: "maropitant",
-    name: "Maropitant (Cerenia)",
-    category: "Antiemetic",
+    name: tx("Maropitant (Cerenia)"),
+    category: tx("Antiemetic"),
     concentrationsMgPerMl: [10],
     tabletStrengthsMg: [16, 24, 60, 160],
     doses: [
@@ -56,51 +56,51 @@ export const FORMULARY: FormularyDrug[] = [
   },
   {
     id: "carprofen",
-    name: "Carprofen (Rimadyl)",
+    name: tx("Carprofen (Rimadyl)"),
     category: "NSAID",
     tabletStrengthsMg: [25, 75, 100],
     doses: [
-      { species: "canine", mgPerKgLow: 2.2, mgPerKgHigh: 4.4, route: "PO", frequency: "q12-24h", notes: "4.4 mg/kg/day total, split q12h or once daily" },
+      { species: "canine", mgPerKgLow: 2.2, mgPerKgHigh: 4.4, route: "PO", frequency: "q12-24h", notes: tx("4.4 mg/kg/day total, split q12h or once daily") },
     ],
-    warnings: ["Not recommended in cats. Use with caution in patients with renal, hepatic, or GI disease."],
+    warnings: [tx("Not recommended in cats. Use with caution in patients with renal, hepatic, or GI disease.")],
   },
   {
     id: "meloxicam",
-    name: "Meloxicam (Metacam)",
+    name: tx("Meloxicam (Metacam)"),
     category: "NSAID",
     concentrationsMgPerMl: [1.5, 5],
     doses: [
-      { species: "canine", mgPerKgLow: 0.1, mgPerKgHigh: 0.2, route: "PO", frequency: "q24h", notes: "0.2 mg/kg loading dose day 1, then 0.1 mg/kg" },
-      { species: "feline", mgPerKgLow: 0.05, mgPerKgHigh: 0.1, route: "PO", frequency: "q24h", maxSingleDoseMg: 0.3, notes: "Single-dose use; repeated dosing in cats is high-risk" },
+      { species: "canine", mgPerKgLow: 0.1, mgPerKgHigh: 0.2, route: "PO", frequency: "q24h", notes: tx("0.2 mg/kg loading dose day 1, then 0.1 mg/kg") },
+      { species: "feline", mgPerKgLow: 0.05, mgPerKgHigh: 0.1, route: "PO", frequency: "q24h", maxSingleDoseMg: 0.3, notes: tx("Single-dose use; repeated dosing in cats is high-risk") },
     ],
-    warnings: ["Repeated NSAID use in cats carries significant renal risk. Confirm hydration and renal values."],
+    warnings: [tx("Repeated NSAID use in cats carries significant renal risk. Confirm hydration and renal values.")],
   },
   {
     id: "gabapentin",
-    name: "Gabapentin",
-    category: "Analgesic / Anxiolytic",
+    name: tx("Gabapentin"),
+    category: tx("Analgesic / Anxiolytic"),
     concentrationsMgPerMl: [50],
     tabletStrengthsMg: [100, 300, 400],
     doses: [
       { species: "canine", mgPerKgLow: 5, mgPerKgHigh: 10, route: "PO", frequency: "q8-12h" },
-      { species: "feline", mgPerKgLow: 5, mgPerKgHigh: 10, route: "PO", frequency: "q12h", notes: "Higher single doses (e.g. 50-100 mg/cat) used situationally for transport anxiety" },
+      { species: "feline", mgPerKgLow: 5, mgPerKgHigh: 10, route: "PO", frequency: "q12h", notes: tx("Higher single doses (e.g. 50-100 mg/cat) used situationally for transport anxiety") },
     ],
   },
   {
     id: "metronidazole",
-    name: "Metronidazole",
-    category: "Antibiotic / Antiprotozoal",
+    name: tx("Metronidazole"),
+    category: tx("Antibiotic / Antiprotozoal"),
     tabletStrengthsMg: [250, 500],
     doses: [
       { species: "canine", mgPerKgLow: 10, mgPerKgHigh: 15, route: "PO", frequency: "q12h" },
       { species: "feline", mgPerKgLow: 10, mgPerKgHigh: 15, route: "PO", frequency: "q12h" },
     ],
-    warnings: ["Cumulative high doses risk neurotoxicity. Avoid prolonged high-dose courses."],
+    warnings: [tx("Cumulative high doses risk neurotoxicity. Avoid prolonged high-dose courses.")],
   },
   {
     id: "amoxicillin-clavulanate",
-    name: "Amoxicillin / Clavulanate (Clavamox)",
-    category: "Antibiotic",
+    name: tx("Amoxicillin / Clavulanate (Clavamox)"),
+    category: tx("Antibiotic"),
     tabletStrengthsMg: [62.5, 125, 250, 375],
     doses: [
       { species: "canine", mgPerKgLow: 12.5, mgPerKgHigh: 25, route: "PO", frequency: "q12h" },
@@ -109,7 +109,7 @@ export const FORMULARY: FormularyDrug[] = [
   },
   {
     id: "famotidine",
-    name: "Famotidine",
+    name: tx("Famotidine"),
     category: "H2 antagonist",
     tabletStrengthsMg: [10, 20, 40],
     doses: [
@@ -119,13 +119,13 @@ export const FORMULARY: FormularyDrug[] = [
   },
   {
     id: "oclacitinib",
-    name: "Oclacitinib (Apoquel)",
-    category: "Antipruritic",
+    name: tx("Oclacitinib (Apoquel)"),
+    category: tx("Antipruritic"),
     tabletStrengthsMg: [3.6, 5.4, 16],
     doses: [
-      { species: "canine", mgPerKgLow: 0.4, mgPerKgHigh: 0.6, route: "PO", frequency: "q12h", notes: "q12h for up to 14 days, then q24h maintenance" },
+      { species: "canine", mgPerKgLow: 0.4, mgPerKgHigh: 0.6, route: "PO", frequency: "q12h", notes: tx("q12h for up to 14 days, then q24h maintenance") },
     ],
-    warnings: ["Labeled for dogs ≥12 months. Not for cats."],
+    warnings: [tx("Labeled for dogs ≥12 months. Not for cats.")],
   },
 ];
 

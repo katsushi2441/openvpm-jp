@@ -1,3 +1,4 @@
+import { tx } from "@/lib/i18n";
 const HOUR_MS = 60 * 60 * 1000;
 
 export const SETUP_RECOVERY_VERSION = "v1";
@@ -90,27 +91,27 @@ export function setupRecoveryCopy(
   switch (stage) {
     case "basics":
       return {
-        stepTitle: "your clinic basics",
+        stepTitle: tx("your clinic basics"),
         nextAction:
-          "Confirm your clinic country, time zone, and contact details. This keeps scheduling, billing, and rollout guidance accurate.",
+          tx("Confirm your clinic country, time zone, and contact details. This keeps scheduling, billing, and rollout guidance accurate."),
       };
     case "data":
       return {
-        stepTitle: "bringing in your clinic records",
+        stepTitle: tx("bringing in your clinic records"),
         nextAction:
-          "Start with one small client or patient file, keep the sample workspace while you explore, or request a private migration review.",
+          tx("Start with one small client or patient file, keep the sample workspace while you explore, or request a private migration review."),
       };
     case "first_day":
       return {
-        stepTitle: "your first clinic day",
+        stepTitle: tx("your first clinic day"),
         nextAction:
-          "Finish the handoff, then add one real client and appointment. Branding, texting, team invites, and billing can wait.",
+          tx("Finish the handoff, then add one real client and appointment. Branding, texting, team invites, and billing can wait."),
       };
     case "start":
       return {
-        stepTitle: "choosing how to start",
+        stepTitle: tx("choosing how to start"),
         nextAction:
-          "Tell us your clinic country and whether OpenVPM will replace, run alongside, or simply be evaluated against your current PIMS.",
+          tx("Tell us your clinic country and whether OpenVPM will replace, run alongside, or simply be evaluated against your current PIMS."),
       };
   }
 }

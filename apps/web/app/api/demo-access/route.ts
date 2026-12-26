@@ -21,6 +21,7 @@ import {
 } from "@/lib/rate-limit";
 import { clientIpFromRequest } from "@/lib/request-ip";
 import { readJsonRequestBody } from "@/lib/request-json";
+import { tx as txUi } from "@/lib/i18n";
 
 const DEMO_ACCESS_BODY_MAX_BYTES = 2 * 1024;
 const DEMO_ACCESS_WINDOW_MS = 60 * 60 * 1000;
@@ -75,13 +76,13 @@ async function recordAcceptedDemoGate(
     signal: AbortSignal.timeout(750),
   });
   if (!response.ok) {
-    throw new Error(`funnel endpoint returned ${response.status}`);
+    throw new Error(txUi("funnel endpoint returned {status}", { status: response.status }));
   }
 }
 
 function tooManyRequests(result: RateLimitResult, limit: number) {
   return NextResponse.json(
-    { ok: false, error: "Please wait a little before trying again." },
+    { ok: false, error: txUi("Please wait a little before trying again.") },
     {
       status: 429,
       headers: rateLimitResponseHeaders(limit, result),
@@ -97,7 +98,7 @@ export async function POST(request: Request) {
   const body = await readJsonRequestBody(request, DEMO_ACCESS_BODY_MAX_BYTES);
   if (!body.ok) {
     return NextResponse.json(
-      { ok: false, error: "Add a valid work email." },
+      { ok: false, error: txUi("Add a valid work email.") },
       { status: body.reason === "too_large" ? 413 : 400 },
     );
   }
@@ -105,7 +106,7 @@ export async function POST(request: Request) {
   const parsed = demoAccessInput.safeParse(body.data);
   if (!parsed.success) {
     return NextResponse.json(
-      { ok: false, error: "Add a valid work email." },
+      { ok: false, error: txUi("Add a valid work email.") },
       { status: 400 },
     );
   }
@@ -132,7 +133,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("[demo-access] rate limit failed:", error);
     return NextResponse.json(
-      { ok: false, error: "The demo is temporarily unavailable." },
+      { ok: false, error: txUi("The demo is temporarily unavailable.") },
       { status: 503 },
     );
   }
@@ -166,7 +167,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("[demo-access] capture failed:", error);
     return NextResponse.json(
-      { ok: false, error: "The demo is temporarily unavailable." },
+      { ok: false, error: txUi("The demo is temporarily unavailable.") },
       { status: 503 },
     );
   }
@@ -174,7 +175,7 @@ export async function POST(request: Request) {
   const token = createDemoAccessToken(email, { now });
   if (!token) {
     return NextResponse.json(
-      { ok: false, error: "The demo is temporarily unavailable." },
+      { ok: false, error: txUi("The demo is temporarily unavailable.") },
       { status: 503 },
     );
   }

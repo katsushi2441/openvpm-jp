@@ -2,6 +2,7 @@ import {
   dateInputDayUtcRange,
   formatDateInputForTimeZone,
 } from "@/lib/date-input";
+import { tx } from "@/lib/i18n";
 
 const DATE_INPUT_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -89,13 +90,13 @@ function assertDateInput(value: string, label: string) {
     Number.isNaN(parsed.getTime()) ||
     formatReportDateInput(parsed) !== value
   ) {
-    throw new Error(`${label} must be a valid YYYY-MM-DD date`);
+    throw new Error(tx("{label} must be a valid YYYY-MM-DD date", { label: tx(label) }));
   }
 }
 
 export function validateReportDateRangeInput(input: ReportDateRangeInput) {
-  if (input?.startDate) assertDateInput(input.startDate, "Start date");
-  if (input?.endDate) assertDateInput(input.endDate, "End date");
+  if (input?.startDate) assertDateInput(input.startDate, tx("Start date"));
+  if (input?.endDate) assertDateInput(input.endDate, tx("End date"));
 
   if (!input?.startDate || !input?.endDate) return;
 
@@ -103,13 +104,13 @@ export function validateReportDateRangeInput(input: ReportDateRangeInput) {
   const end = dateOnlyUtc(input.endDate);
 
   if (start.getTime() > end.getTime()) {
-    throw new Error("Start date must be on or before end date");
+    throw new Error(tx("Start date must be on or before end date"));
   }
 
   const days = Math.round((end.getTime() - start.getTime()) / MS_PER_DAY) + 1;
   if (days > MAX_REPORT_RANGE_DAYS) {
     throw new Error(
-      `Report date range cannot exceed ${MAX_REPORT_RANGE_DAYS} days`
+      tx("Report date range cannot exceed {MAX_REPORT_RANGE_DAYS} days", { MAX_REPORT_RANGE_DAYS: MAX_REPORT_RANGE_DAYS })
     );
   }
 }
@@ -117,14 +118,14 @@ export function validateReportDateRangeInput(input: ReportDateRangeInput) {
 export function reportDateRangeInputError(
   input: ReportDateRangeInput
 ): string | null {
-  if (!input?.startDate) return "Start date is required";
-  if (!input?.endDate) return "End date is required";
+  if (!input?.startDate) return tx("Start date is required");
+  if (!input?.endDate) return tx("End date is required");
 
   try {
     validateReportDateRangeInput(input);
     return null;
   } catch (error) {
-    return error instanceof Error ? error.message : "Invalid report date range";
+    return error instanceof Error ? error.message : tx("Invalid report date range");
   }
 }
 
@@ -212,20 +213,20 @@ export function resolveReportDateRange(
   const startDate = input?.startDate ?? defaults.startDate;
   const endDate = input?.endDate ?? defaults.endDate;
 
-  assertDateInput(startDate, "Start date");
-  assertDateInput(endDate, "End date");
+  assertDateInput(startDate, tx("Start date"));
+  assertDateInput(endDate, tx("End date"));
 
   const start = dateOnlyUtc(startDate);
   const endDay = dateOnlyUtc(endDate);
 
   if (start.getTime() > endDay.getTime()) {
-    throw new Error("Start date must be on or before end date");
+    throw new Error(tx("Start date must be on or before end date"));
   }
 
   const days = Math.round((endDay.getTime() - start.getTime()) / MS_PER_DAY) + 1;
   if (days > MAX_REPORT_RANGE_DAYS) {
     throw new Error(
-      `Report date range cannot exceed ${MAX_REPORT_RANGE_DAYS} days`
+      tx("Report date range cannot exceed {MAX_REPORT_RANGE_DAYS} days", { MAX_REPORT_RANGE_DAYS: MAX_REPORT_RANGE_DAYS })
     );
   }
 

@@ -19,7 +19,7 @@ import {
   prescriptionLifecycleHistoryLabel,
   type PrescriptionStatus,
 } from "@/lib/records/prescription-lifecycle";
-import { tx, uiLocale } from "@/lib/i18n";
+import { tx, uiLocale, txv } from "@/lib/i18n";
 
 type ActionMode = "refill" | "complete" | "cancel";
 
@@ -81,17 +81,17 @@ export function PrescriptionLifecycleControl({
     onSuccess: (result) =>
       finishAction(
         result.event.eventType === "refill_dispensed"
-          ? "Clinic-stock refill dispensed; billing work created"
-          : "External refill authorized",
+          ? tx("Clinic-stock refill dispensed; billing work created")
+          : tx("External refill authorized"),
       ),
     onError: (error) => toast.error(error.message),
   });
   const complete = trpc.records.completePrescription.useMutation({
-    onSuccess: () => finishAction("Prescription completed"),
+    onSuccess: () => finishAction(tx("Prescription completed")),
     onError: (error) => toast.error(error.message),
   });
   const cancel = trpc.records.cancelPrescription.useMutation({
-    onSuccess: () => finishAction("Prescription cancelled"),
+    onSuccess: () => finishAction(tx("Prescription cancelled")),
     onError: (error) => toast.error(error.message),
   });
   const isPending = refill.isPending || complete.isPending || cancel.isPending;
@@ -191,7 +191,7 @@ export function PrescriptionLifecycleControl({
             {mode === "refill"
               ? isExternalPrescription
                 ? tx("Authorize external-pharmacy refill")
-                : `Dispense ${prescription.quantity ?? "--"} from inventory`
+                : tx("Dispense {prescription} from inventory", { prescription: prescription.quantity ?? "--" })
               : mode === "complete"
                 ? tx("Complete prescription")
                 : tx("Cancel prescription")}
@@ -290,13 +290,13 @@ export function PrescriptionLifecycleControl({
                     {event.actorName}
                   </p>
                   {event.eventType === "refill_dispensed" ? (
-                    <p className="text-muted-foreground">{tx("Dispensed")}{" "}{event.quantity}; {event.refillsAfter}{" "}{tx("refill")}{event.refillsAfter === 1 ? "" : tx("s")}{" "}{tx("remaining")}</p>
+                    <p className="text-muted-foreground">{tx("Dispensed {quantity}; {count} refill{s} remaining", { quantity: event.quantity, count: event.refillsAfter, s: event.refillsAfter === 1 ? "" : tx("s") })}</p>
                   ) : event.eventType === "refill_authorized" ? (
                     <p className="text-muted-foreground">
-                      External refill authorized; {event.refillsAfter}{" "}{tx("refill")}{event.refillsAfter === 1 ? "" : tx("s")}{" "}{tx("remaining")}</p>
+                      {tx("External refill authorized; {count} refill{s} remaining", { count: event.refillsAfter, s: event.refillsAfter === 1 ? "" : tx("s") })}</p>
                   ) : null}
                   {event.dispenseChargeStatus ? (
-                    <p className="mt-1 font-medium">{tx("Billing:")}{" "}{event.dispenseChargeStatus}
+                    <p className="mt-1 font-medium">{tx("Billing:")}{" "}{txv(event.dispenseChargeStatus)}
                       {event.dispenseChargeInvoiceId ? tx(" on invoice") : ""}
                     </p>
                   ) : null}

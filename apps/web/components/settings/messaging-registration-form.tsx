@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { tx } from "@/lib/i18n";
+import { tx, uiLocale } from "@/lib/i18n";
 
 type FormState = {
   entityType: "PRIVATE_PROFIT" | "NON_PROFIT";
@@ -167,7 +167,7 @@ export function MessagingRegistrationForm() {
           ) : null}
           {data.statusDetail}
           {data.lastSyncedAt
-            ? ` Last checked ${new Date(data.lastSyncedAt).toLocaleString()}.`
+            ? tx(" Last checked {new}.", { new: new Date(data.lastSyncedAt).toLocaleString(uiLocale()) })
             : ""}
         </div>
       ) : null}
@@ -232,7 +232,7 @@ export function MessagingRegistrationForm() {
           disabled={submitted}
         />
         <Field
-          label={`Federal tax ID${data?.hasTaxId ? ` (saved ••••${data.taxIdLast4})` : ""}`}
+          label={tx("Federal tax ID{data}", { data: data?.hasTaxId ? tx(" (saved ••••{taxIdLast4})", { taxIdLast4: data.taxIdLast4 }) : "" })}
         >
           <Input
             type="password"

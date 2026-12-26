@@ -77,9 +77,9 @@ function formatEvidenceTime(
   value: Date | string | null | undefined,
   timeZone?: string | null,
 ): string {
-  if (!value) return "Not recorded";
+  if (!value) return tx("Not recorded");
   const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return "Not recorded";
+  if (Number.isNaN(date.getTime())) return tx("Not recorded");
   try {
     return date.toLocaleString(uiLocale(), {
       month: "short",
@@ -147,7 +147,7 @@ function LabResultHistory({
                 <li key={event.id} className="rounded-md bg-muted/50 px-3 py-2 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-medium capitalize">
-                      {event.eventType.replaceAll("_", " ")}
+                      {txv(event.eventType.replaceAll("_", " "))}
                     </span>
                     <span className="text-xs text-muted-foreground">
                       {formatEvidenceTime(event.createdAt, timeZone)} · {event.actorName}
@@ -155,11 +155,9 @@ function LabResultHistory({
                   </div>
                   <p className="mt-1 text-muted-foreground">
                     {event.resultValue
-                      ? `Snapshot: ${event.resultValue}${event.unit ? ` ${event.unit}` : ""}${
-                          event.referenceRangeLow != null && event.referenceRangeHigh != null
-                            ? ` · reference ${event.referenceRangeLow}–${event.referenceRangeHigh}`
-                            : ""
-                        } · ${event.resultFlag}`
+                      ? tx("Snapshot: {resultValue}{event}{event2} · {resultFlag}", { resultValue: event.resultValue, event: event.unit ? ` ${event.unit}` : "", event2: event.referenceRangeLow != null && event.referenceRangeHigh != null
+                            ? tx(" · reference {referenceRangeLow}–{referenceRangeHigh}", { referenceRangeLow: event.referenceRangeLow, referenceRangeHigh: event.referenceRangeHigh })
+                            : "", resultFlag: txv(event.resultFlag) })
                       : tx("Values pending at this event")}
                   </p>
                   {event.note ? <p className="mt-1">{event.note}</p> : null}
@@ -401,7 +399,7 @@ function LabResultsInboxContent() {
                           <>
                             {row.resultValue ?? tx("Values pending")}{row.unit ? ` ${row.unit}` : ""}
                             {row.referenceRangeLow != null && row.referenceRangeHigh != null
-                              ? ` · Reference ${row.referenceRangeLow}–${row.referenceRangeHigh}`
+                              ? tx(" · Reference {referenceRangeLow}–{referenceRangeHigh}", { referenceRangeLow: row.referenceRangeLow, referenceRangeHigh: row.referenceRangeHigh })
                               : ""}
                           </>
                         )}
@@ -431,8 +429,8 @@ function LabResultsInboxContent() {
                       <dd className="mt-1 flex items-start gap-1.5">
                         <Clock3 className="mt-0.5 h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
                         {row.completedAt
-                          ? `${formatEvidenceTime(row.completedAt, timeZone)}${row.completionActorName ? ` · ${row.completionActorName}` : " · actor unavailable (legacy)"}`
-                          : `Pending since ${formatEvidenceTime(row.createdAt, timeZone)}`}
+                          ? `${formatEvidenceTime(row.completedAt, timeZone)}${row.completionActorName ? ` · ${row.completionActorName}` : tx(" · actor unavailable (legacy)")}`
+                          : tx("Pending since {formatEvidenceTime}", { formatEvidenceTime: formatEvidenceTime(row.createdAt, timeZone) })}
                       </dd>
                     </div> : null}
                     {!isFrontDesk ? <div>
@@ -449,9 +447,9 @@ function LabResultsInboxContent() {
                       <dd className="mt-1 flex items-start gap-1.5">
                         <UserRoundCheck className="mt-0.5 h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
                         {row.followUpStatus === "open"
-                          ? `${row.followUpAssigneeName ?? "Assigned"}${row.followUpDueAt ? ` · due ${formatEvidenceTime(row.followUpDueAt, timeZone)}` : ""}`
+                          ? `${row.followUpAssigneeName ?? tx("Assigned")}${row.followUpDueAt ? tx(" · due {formatEvidenceTime}", { formatEvidenceTime: formatEvidenceTime(row.followUpDueAt, timeZone) }) : ""}`
                           : row.followUpStatus === "completed"
-                            ? `Completed ${formatEvidenceTime(row.followUpCompletedAt, timeZone)}${row.followUpOutcome ? ` · ${row.followUpOutcome}` : ""}`
+                            ? tx("Completed {formatEvidenceTime}{row}", { formatEvidenceTime: formatEvidenceTime(row.followUpCompletedAt, timeZone), row: row.followUpOutcome ? ` · ${row.followUpOutcome}` : "" })
                             : tx("Not required")}
                       </dd>
                     </div>

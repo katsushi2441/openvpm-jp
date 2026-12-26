@@ -1,11 +1,12 @@
 import { and, eq, isNull } from "drizzle-orm";
 import type { Database } from "@openpims/db/client";
 import { practices } from "@openpims/db";
+import { tx } from "@/lib/i18n";
 
 type RecoveryHoldDb = Pick<Database, "select">;
 
 export const RECOVERY_HOLD_BLOCK_MESSAGE =
-  "This clinic is in protected recovery mode. External delivery and automated changes remain paused until OpenVPM completes recovery reconciliation.";
+  tx("This clinic is in protected recovery mode. External delivery and automated changes remain paused until OpenVPM completes recovery reconciliation.");
 
 export async function practiceAllowsExternalSideEffects(
   database: RecoveryHoldDb,

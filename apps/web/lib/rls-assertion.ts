@@ -3,6 +3,7 @@ import { db } from "@openpims/db/client";
 import type { Database } from "@openpims/db/client";
 import { billingEnforced } from "@/lib/billing/plans";
 import { envFlagEnabled } from "@/lib/env-bool";
+import { tx } from "@/lib/i18n";
 
 export interface HostedRlsRoleStatus {
   currentUser: string;
@@ -84,7 +85,7 @@ export async function assertHostedRlsRole(database: Database = db): Promise<void
   const violations = hostedRlsRoleViolations(status);
   if (violations.length > 0) {
     throw new Error(
-      `Unsafe hosted DATABASE_URL role "${status.currentUser}": ${violations.join(", ")}. Use a non-owner app role without BYPASSRLS.`
+      tx("Unsafe hosted DATABASE_URL role \"{currentUser}\": {violations}. Use a non-owner app role without BYPASSRLS.", { currentUser: status.currentUser, violations: violations.join(", ") })
     );
   }
 }

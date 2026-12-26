@@ -102,7 +102,7 @@ export function TrialBadge() {
         <Clock className="h-3.5 w-3.5" />
         {days === 0
           ? tx("Trial ends today")
-          : `${days} day${days === 1 ? "" : tx("s")} left in trial`}
+          : tx("{days} day{days2} left in trial", { days: days, days2: days === 1 ? "" : tx("s") })}
         <span className="font-semibold">{tx("· Activate account")}</span>
       </Link>
     );

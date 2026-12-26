@@ -6,6 +6,7 @@ import { httpBatchLink, splitLink } from "@trpc/client";
 import { SessionProvider } from "next-auth/react";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
+import { tx } from "@/lib/i18n";
 import superjson from "superjson";
 import { Analytics } from "@vercel/analytics/next";
 import { filterVercelAnalyticsEvent } from "./analytics-privacy";
@@ -54,7 +55,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
             enableSystem={false}
           >
             {children}
-            <Toaster richColors position="bottom-right" />
+            <Toaster
+              richColors
+              position="bottom-right"
+              containerAriaLabel={tx("Notifications")}
+            />
             <Analytics beforeSend={filterVercelAnalyticsEvent} />
           </ThemeProvider>
         </SessionProvider>

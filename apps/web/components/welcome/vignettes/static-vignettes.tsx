@@ -64,7 +64,7 @@ export function PortalVignette() {
         />
       </div>
       <div className="flex gap-1.5">
-        {["Visits", "Vaccines", "Bills"].map((tab, i) => (
+        {[tx("Visits"), tx("Vaccines"), tx("Bills")].map((tab, i) => (
           <span
             key={tab}
             className={

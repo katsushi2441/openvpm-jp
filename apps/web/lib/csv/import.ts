@@ -7,6 +7,7 @@ import {
   normalizeSpeciesValue,
 } from "@/lib/import/normalize";
 import { SOAP_SECTION_MAX_LENGTH } from "@/lib/records/soap-content";
+import { tx, txv, UI_LANGUAGE } from "@/lib/i18n";
 
 /**
  * Map parsed CSV rows into the record shapes the data router's import
@@ -450,6 +451,11 @@ function hasHeader(headers: string[], aliases: string[]): boolean {
   return aliases.some((alias) => normalized.has(alias));
 }
 
+/** The column names themselves stay as they appear in the file; only the list wording follows the language. */
+function columnExamples(examples: string): string {
+  return UI_LANGUAGE === "ja" ? examples.replace(/,? or /g, "、").replace(/, /g, "、") : examples;
+}
+
 function preflightCsvHeaders(
   headers: string[],
   rows: Record<string, string>[],
@@ -459,11 +465,11 @@ function preflightCsvHeaders(
   },
 ): string[] {
   if (headers.length === 0) {
-    return ["CSV is empty or is missing a header row."];
+    return [tx("CSV is empty or is missing a header row.")];
   }
 
   if (rows.length === 0) {
-    return ["CSV has a header row but no data rows."];
+    return [tx("CSV has a header row but no data rows.")];
   }
 
   const errors: string[] = [];
@@ -471,7 +477,7 @@ function preflightCsvHeaders(
     if (hasHeader(headers, column.aliases)) continue;
 
     errors.push(
-      `CSV is missing a recognized ${column.label} column. Add one of: ${column.examples}.`,
+      tx("CSV is missing a recognized {label} column. Add one of: {examples}.", { label: column.label, examples: columnExamples(column.examples) }),
     );
   }
 
@@ -480,7 +486,7 @@ function preflightCsvHeaders(
     !hasHeader(headers, options.contentColumns.aliases)
   ) {
     errors.push(
-      `CSV is missing a recognized ${options.contentColumns.label} column. Add one of: ${options.contentColumns.examples}.`,
+      tx("CSV is missing a recognized {label} column. Add one of: {examples}.", { label: options.contentColumns.label, examples: columnExamples(options.contentColumns.examples) }),
     );
   }
 
@@ -496,7 +502,7 @@ function ownerReferencePreflight(headers: string[]): string[] {
   }
 
   return [
-    "CSV is missing a recognized owner reference column. Add Owner Email, Client Email, Client ID, Owner ID, or Account ID.",
+    tx("CSV is missing a recognized owner reference column. Add Owner Email, Client Email, Client ID, Owner ID, or Account ID."),
   ];
 }
 
@@ -506,7 +512,7 @@ function patientReferencePreflight(headers: string[]): string[] {
   const errors = ownerReferencePreflight(headers);
   if (!hasHeader(headers, PATIENT_ALIASES.name)) {
     errors.push(
-      "CSV is missing a recognized patient reference column. Add Patient ID, Patient Name, Pet Name, or Animal Name.",
+      tx("CSV is missing a recognized patient reference column. Add Patient ID, Patient Name, Pet Name, or Animal Name."),
     );
   }
   return errors;
@@ -560,12 +566,12 @@ export function csvToClientRecords(
 
   const preflightErrors = preflightCsvHeaders(headers, rows, [
     {
-      label: "client first-name",
+      label: tx("client first-name"),
       aliases: CLIENT_ALIASES.firstName,
       examples: "First Name, Client First Name, or Given Name",
     },
     {
-      label: "client last-name",
+      label: tx("client last-name"),
       aliases: CLIENT_ALIASES.lastName,
       examples: "Last Name, Client Last Name, or Surname",
     },
@@ -581,21 +587,21 @@ export function csvToClientRecords(
     const lastName = fromAliases(r, CLIENT_ALIASES.lastName);
     const email = fromAliases(r, CLIENT_ALIASES.email);
     if (!firstName || !lastName) {
-      errors.push(`Row ${i + 1}: firstName and lastName are required.`);
+      errors.push(tx("Row {i}: firstName and lastName are required.", { i: i + 1 }));
       return;
     }
     if (!email && !externalClientId) {
       errors.push(
-        `Row ${i + 1}: an email or external client ID is required for safe repeat imports.`,
+        tx("Row {i}: an email or external client ID is required for safe repeat imports.", { i: i + 1 }),
       );
       return;
     }
     if (email && !importEmailCheck.safeParse(email).success) {
-      errors.push(`Row ${i + 1}: email is not a valid email address.`);
+      errors.push(tx("Row {i}: email is not a valid email address.", { i: i + 1 }));
       return;
     }
     if ((externalClientId?.length ?? 0) > EXTERNAL_ID_MAX) {
-      errors.push(`Row ${i + 1}: external client ID is too long.`);
+      errors.push(tx("Row {i}: external client ID is too long.", { i: i + 1 }));
       return;
     }
     records.push({
@@ -629,7 +635,7 @@ export function csvToPatientRecords(
     ...ownerReferencePreflight(headers),
     ...preflightCsvHeaders(headers, rows, [
       {
-        label: "patient name",
+        label: tx("patient name"),
         aliases: PATIENT_ALIASES.name,
         examples: "Patient Name, Pet Name, or Animal Name",
       },
@@ -654,27 +660,27 @@ export function csvToPatientRecords(
     const species = normalizeSpeciesValue(speciesRaw);
 
     if (!clientEmail && !externalClientId) {
-      errors.push(`Row ${i + 1}: an owner email or owner ID is required.`);
+      errors.push(tx("Row {i}: an owner email or owner ID is required.", { i: i + 1 }));
       return;
     }
     if (clientEmail && !importEmailCheck.safeParse(clientEmail).success) {
-      errors.push(`Row ${i + 1}: owner email is not a valid email address.`);
+      errors.push(tx("Row {i}: owner email is not a valid email address.", { i: i + 1 }));
       return;
     }
     if (
       (externalClientId?.length ?? 0) > EXTERNAL_ID_MAX ||
       (externalPatientId?.length ?? 0) > EXTERNAL_ID_MAX
     ) {
-      errors.push(`Row ${i + 1}: an external ID is too long.`);
+      errors.push(tx("Row {i}: an external ID is too long.", { i: i + 1 }));
       return;
     }
     if (!name) {
-      errors.push(`Row ${i + 1}: name is required.`);
+      errors.push(tx("Row {i}: name is required.", { i: i + 1 }));
       return;
     }
     if (!species) {
       errors.push(
-        `Row ${i + 1}: species must be one of ${SPECIES.join(", ")} (got "${speciesRaw?.toLowerCase() ?? ""}").`,
+        tx("Row {i}: species must be one of {SPECIES} (got \"{speciesRaw}\").", { i: i + 1, SPECIES: SPECIES.join(", "), speciesRaw: speciesRaw?.toLowerCase() ?? "" }),
       );
       return;
     }
@@ -687,7 +693,7 @@ export function csvToPatientRecords(
     const status = normalizePatientStatusValue(statusRaw);
     if (statusRaw && !status) {
       errors.push(
-        `Row ${i + 1}: patient status must be active, inactive, or deceased.`,
+        tx("Row {i}: patient status must be active, inactive, or deceased.", { i: i + 1 }),
       );
       return;
     }
@@ -725,12 +731,12 @@ export function csvToVaccinationRecords(
     ...patientReferencePreflight(headers),
     ...preflightCsvHeaders(headers, rows, [
       {
-        label: "vaccine name",
+        label: tx("vaccine name"),
         aliases: VACCINATION_ALIASES.vaccineName,
         examples: "Vaccine Name, Vaccine, or Vaccination",
       },
       {
-        label: "administered date",
+        label: tx("administered date"),
         aliases: VACCINATION_ALIASES.administeredAt,
         examples: "Date Given, Vaccination Date, or Date Administered",
       },
@@ -757,33 +763,33 @@ export function csvToVaccinationRecords(
 
     if (!externalPatientId && !clientEmail && !externalClientId) {
       errors.push(
-        `Row ${i + 1}: a patient ID or owner reference is required to link the vaccine.`,
+        tx("Row {i}: a patient ID or owner reference is required to link the vaccine.", { i: i + 1 }),
       );
       return;
     }
     if (!externalPatientId && !patientName) {
-      errors.push(`Row ${i + 1}: patientName is required.`);
+      errors.push(tx("Row {i}: patientName is required.", { i: i + 1 }));
       return;
     }
     if (clientEmail && !importEmailCheck.safeParse(clientEmail).success) {
-      errors.push(`Row ${i + 1}: owner email is not a valid email address.`);
+      errors.push(tx("Row {i}: owner email is not a valid email address.", { i: i + 1 }));
       return;
     }
     if (
       (externalClientId?.length ?? 0) > EXTERNAL_ID_MAX ||
       (externalPatientId?.length ?? 0) > EXTERNAL_ID_MAX
     ) {
-      errors.push(`Row ${i + 1}: an external ID is too long.`);
+      errors.push(tx("Row {i}: an external ID is too long.", { i: i + 1 }));
       return;
     }
     if (!vaccineName) {
-      errors.push(`Row ${i + 1}: vaccineName is required.`);
+      errors.push(tx("Row {i}: vaccineName is required.", { i: i + 1 }));
       return;
     }
     const administeredAt = normalizeDateValue(administeredRaw);
     if (!administeredAt) {
       errors.push(
-        `Row ${i + 1}: dateGiven must be a date (like 2025-10-04 or 10/4/2025), got "${administeredRaw ?? ""}".`,
+        tx("Row {i}: dateGiven must be a date (like 2025-10-04 or 10/4/2025), got \"{administeredRaw}\".", { i: i + 1, administeredRaw: administeredRaw ?? "" }),
       );
       return;
     }
@@ -794,7 +800,7 @@ export function csvToVaccinationRecords(
       : undefined;
     if (dueRaw && !nextDueDate) {
       errors.push(
-        `Row ${i + 1}: nextDueDate could not be read as a date (got "${dueRaw}"); the row imports without it.`,
+        tx("Row {i}: nextDueDate could not be read as a date (got \"{dueRaw}\"); the row imports without it.", { i: i + 1, dueRaw: dueRaw }),
       );
     }
 
@@ -845,14 +851,14 @@ export function csvToSoapNoteRecords(
       rows,
       [
         {
-          label: "visit date",
+          label: tx("visit date"),
           aliases: SOAP_NOTE_ALIASES.date,
           examples: "Visit Date, Date of Service, or Encounter Date",
         },
       ],
       {
         contentColumns: {
-          label: "medical-note content",
+          label: tx("medical-note content"),
           aliases: noteAliases,
           examples: "Notes, Subjective, Objective, Assessment, or Plan",
         },
@@ -876,38 +882,38 @@ export function csvToSoapNoteRecords(
 
     if (!externalPatientId && !clientEmail && !externalClientId) {
       errors.push(
-        `Row ${i + 1}: a patient ID or owner reference is required to link the note.`,
+        tx("Row {i}: a patient ID or owner reference is required to link the note.", { i: i + 1 }),
       );
       return;
     }
     if (!externalPatientId && !patientName) {
-      errors.push(`Row ${i + 1}: patientName is required.`);
+      errors.push(tx("Row {i}: patientName is required.", { i: i + 1 }));
       return;
     }
     // Validate the email + lengths here (not only "is it present") so one
     // malformed cell reports a per-row issue and is skipped, instead of the
     // stricter server layer rejecting the whole file and blocking the dry run.
     if (clientEmail && !importEmailCheck.safeParse(clientEmail).success) {
-      errors.push(`Row ${i + 1}: clientEmail is not a valid email address.`);
+      errors.push(tx("Row {i}: clientEmail is not a valid email address.", { i: i + 1 }));
       return;
     }
     if (
       (externalClientId?.length ?? 0) > EXTERNAL_ID_MAX ||
       (externalPatientId?.length ?? 0) > EXTERNAL_ID_MAX
     ) {
-      errors.push(`Row ${i + 1}: an external ID is too long.`);
+      errors.push(tx("Row {i}: an external ID is too long.", { i: i + 1 }));
       return;
     }
     if (patientName && patientName.length > SOAP_PATIENT_NAME_MAX) {
       errors.push(
-        `Row ${i + 1}: patientName is too long (max ${SOAP_PATIENT_NAME_MAX} characters).`,
+        tx("Row {i}: patientName is too long (max {SOAP_PATIENT_NAME_MAX} characters).", { i: i + 1, SOAP_PATIENT_NAME_MAX: SOAP_PATIENT_NAME_MAX }),
       );
       return;
     }
     const date = normalizeDateValue(dateRaw);
     if (!date) {
       errors.push(
-        `Row ${i + 1}: date must be a date (like 2025-10-04 or 10/4/2025), got "${dateRaw ?? ""}".`,
+        tx("Row {i}: date must be a date (like 2025-10-04 or 10/4/2025), got \"{dateRaw}\".", { i: i + 1, dateRaw: dateRaw ?? "" }),
       );
       return;
     }
@@ -941,7 +947,7 @@ export function csvToSoapNoteRecords(
       !sections.plan
     ) {
       errors.push(
-        `Row ${i + 1}: needs at least one note (Subjective, Objective, Assessment, Plan, or a Notes column).`,
+        tx("Row {i}: needs at least one note (Subjective, Objective, Assessment, Plan, or a Notes column).", { i: i + 1 }),
       );
       return;
     }
@@ -951,7 +957,7 @@ export function csvToSoapNoteRecords(
     );
     if (tooLong) {
       errors.push(
-        `Row ${i + 1}: ${tooLong} note is too long (max ${SOAP_SECTION_MAX_LENGTH} characters); split it into a shorter note.`,
+        tx("Row {i}: {tooLong} note is too long (max {SOAP_SECTION_MAX_LENGTH} characters); split it into a shorter note.", { i: i + 1, tooLong: txv(tooLong), SOAP_SECTION_MAX_LENGTH: SOAP_SECTION_MAX_LENGTH }),
       );
       return;
     }
@@ -994,12 +1000,12 @@ export function csvToCareReminderRecords(
         examples: "Reminder ID, Task ID, Follow-up ID, or ID",
       },
       {
-        label: "reminder title",
+        label: tx("reminder title"),
         aliases: CARE_REMINDER_ALIASES.title,
         examples: "Title, Reminder, Task, or Description",
       },
       {
-        label: "reminder due date",
+        label: tx("reminder due date"),
         aliases: CARE_REMINDER_ALIASES.dueDate,
         examples: "Due Date, Date Due, or Follow-up Date",
       },
@@ -1031,26 +1037,26 @@ export function csvToCareReminderRecords(
     const notes = fromAliases(row, CARE_REMINDER_ALIASES.notes);
 
     if (!externalReminderId) {
-      errors.push(`Row ${index + 1}: an external reminder ID is required.`);
+      errors.push(tx("Row {index}: an external reminder ID is required.", { index: index + 1 }));
       return;
     }
     if (externalReminderId.length > EXTERNAL_ID_MAX) {
-      errors.push(`Row ${index + 1}: external reminder ID is too long.`);
+      errors.push(tx("Row {index}: external reminder ID is too long.", { index: index + 1 }));
       return;
     }
     if (!externalPatientId && !clientEmail && !externalClientId) {
       errors.push(
-        `Row ${index + 1}: a patient ID or owner reference is required to link the reminder.`,
+        tx("Row {index}: a patient ID or owner reference is required to link the reminder.", { index: index + 1 }),
       );
       return;
     }
     if (!externalPatientId && !patientName) {
-      errors.push(`Row ${index + 1}: patientName is required.`);
+      errors.push(tx("Row {index}: patientName is required.", { index: index + 1 }));
       return;
     }
     if (clientEmail && !importEmailCheck.safeParse(clientEmail).success) {
       errors.push(
-        `Row ${index + 1}: owner email is not a valid email address.`,
+        tx("Row {index}: owner email is not a valid email address.", { index: index + 1 }),
       );
       return;
     }
@@ -1058,23 +1064,23 @@ export function csvToCareReminderRecords(
       (externalClientId?.length ?? 0) > EXTERNAL_ID_MAX ||
       (externalPatientId?.length ?? 0) > EXTERNAL_ID_MAX
     ) {
-      errors.push(`Row ${index + 1}: an external ID is too long.`);
+      errors.push(tx("Row {index}: an external ID is too long.", { index: index + 1 }));
       return;
     }
     if (!title) {
-      errors.push(`Row ${index + 1}: reminder title is required.`);
+      errors.push(tx("Row {index}: reminder title is required.", { index: index + 1 }));
       return;
     }
     if (title.length > 255) {
-      errors.push(`Row ${index + 1}: reminder title is too long.`);
+      errors.push(tx("Row {index}: reminder title is too long.", { index: index + 1 }));
       return;
     }
     if (!dueDate) {
-      errors.push(`Row ${index + 1}: due date could not be read as a date.`);
+      errors.push(tx("Row {index}: due date could not be read as a date.", { index: index + 1 }));
       return;
     }
     if ((notes?.length ?? 0) > 4000) {
-      errors.push(`Row ${index + 1}: reminder notes are too long.`);
+      errors.push(tx("Row {index}: reminder notes are too long.", { index: index + 1 }));
       return;
     }
 
@@ -1110,17 +1116,17 @@ export function csvToServiceRecords(
       examples: "Service ID, Product ID, Item ID, or ID",
     },
     {
-      label: "service name",
+      label: tx("service name"),
       aliases: SERVICE_ALIASES.name,
       examples: "Name, Service Name, Item Name, or Description",
     },
     {
-      label: "default price",
+      label: tx("default price"),
       aliases: SERVICE_ALIASES.defaultPrice,
       examples: "Default Price, Price, Unit Price, or Service Price",
     },
     {
-      label: "taxable status",
+      label: tx("taxable status"),
       aliases: SERVICE_ALIASES.taxable,
       examples: "Taxable, Is Taxable, or Apply Tax",
     },
@@ -1146,29 +1152,29 @@ export function csvToServiceRecords(
     );
 
     if (!externalServiceId || externalServiceId.length > EXTERNAL_ID_MAX) {
-      errors.push(`Row ${index + 1}: a valid external service ID is required.`);
+      errors.push(tx("Row {index}: a valid external service ID is required.", { index: index + 1 }));
       return;
     }
     if (!name || name.length > 255) {
-      errors.push(`Row ${index + 1}: a valid service name is required.`);
+      errors.push(tx("Row {index}: a valid service name is required.", { index: index + 1 }));
       return;
     }
     if ((code?.length ?? 0) > 32) {
-      errors.push(`Row ${index + 1}: service code is too long.`);
+      errors.push(tx("Row {index}: service code is too long.", { index: index + 1 }));
       return;
     }
     if ((category?.length ?? 0) > 128) {
-      errors.push(`Row ${index + 1}: service category is too long.`);
+      errors.push(tx("Row {index}: service category is too long.", { index: index + 1 }));
       return;
     }
     if (!defaultPrice) {
       errors.push(
-        `Row ${index + 1}: default price must be a non-negative currency amount.`,
+        tx("Row {index}: default price must be a non-negative currency amount.", { index: index + 1 }),
       );
       return;
     }
     if (taxable === undefined) {
-      errors.push(`Row ${index + 1}: taxable status must be true or false.`);
+      errors.push(tx("Row {index}: taxable status must be true or false.", { index: index + 1 }));
       return;
     }
 

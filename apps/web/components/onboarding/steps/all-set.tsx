@@ -21,8 +21,8 @@ export function AllSetStep({
   useEffect(() => {
     register({
       continueLabel: hasImportedData
-        ? "Book the first appointment"
-        : "Add the first real client",
+        ? tx("Book the first appointment")
+        : tx("Add the first real client"),
       onContinue: async () => true,
     });
   }, [hasImportedData, register]);

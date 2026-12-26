@@ -10,7 +10,7 @@ type State = "ready" | "saving" | "saved" | "error";
 export function EmailPreferenceForm({ token }: { token: string }) {
   const [state, setState] = useState<State>(token ? "ready" : "error");
   const [error, setError] = useState(
-    token ? "" : "This email preference link is invalid or incomplete.",
+    token ? "" : tx("This email preference link is invalid or incomplete."),
   );
 
   async function unsubscribe() {
@@ -27,14 +27,14 @@ export function EmailPreferenceForm({ token }: { token: string }) {
       );
       const result = (await response.json()) as { error?: string };
       if (!response.ok) {
-        throw new Error(result.error ?? "We could not save that preference.");
+        throw new Error(result.error ?? tx("We could not save that preference."));
       }
       setState("saved");
     } catch (cause) {
       setError(
         cause instanceof Error
           ? cause.message
-          : "We could not save that preference. Try again.",
+          : tx("We could not save that preference. Try again."),
       );
       setState("error");
     }

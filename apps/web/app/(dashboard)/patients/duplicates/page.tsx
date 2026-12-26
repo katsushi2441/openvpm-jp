@@ -42,15 +42,15 @@ type MergeSelection = {
 };
 
 function readableCountLabel(value: string) {
-  return value
+  return txv(value
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .replace(/_/g, " ")
-    .replace(/^./, (letter) => letter.toUpperCase());
+    .replace(/^./, (letter) => letter.toUpperCase()));
 }
 
 function formatPatientIdentity(patient: DuplicatePatient) {
   return [
-    patient.species,
+    txv(patient.species),
     patient.breed,
     patient.dob ? `DOB ${patient.dob}` : null,
   ]
@@ -442,7 +442,7 @@ export default function PatientDuplicatesPage() {
                       {reason.length}/{MERGE_REASON_MAX_LENGTH}
                     </span>
                   </label>
-                  <label className="block text-sm font-medium">{tx("Type")}{" "}{MERGE_CONFIRMATION}{" "}{tx("to confirm")}<Input
+                  <label className="block text-sm font-medium">{tx("Type {word} to confirm", { word: MERGE_CONFIRMATION })}<Input
                       className="mt-1 max-w-sm font-mono"
                       value={confirmation}
                       autoComplete="off"
@@ -452,7 +452,7 @@ export default function PatientDuplicatesPage() {
                   </label>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-xs text-muted-foreground">
-                      {selection.mergeName}{" "}{tx("will redirect permanently to the canonical")}{" "}{selection.keepName} chart.
+                      {tx("{merge} will redirect permanently to the canonical {keep} chart.", { merge: selection.mergeName, keep: selection.keepName })}
                     </p>
                     <Button
                       variant="destructive"

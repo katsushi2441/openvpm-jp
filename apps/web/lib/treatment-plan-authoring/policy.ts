@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 
 import { BILLING_MAX_MONEY_CENTS } from "@/lib/billing/policy";
 import { taxRateToBasisPoints } from "@/lib/billing/invoice-tax";
+import { tx } from "@/lib/i18n";
 
 export const TREATMENT_PLAN_AUTHORING_ENABLED_ENV =
   "TREATMENT_PLAN_AUTHORING_ENABLED";
@@ -42,12 +43,12 @@ export function treatmentPlanAuthoringEnabled(): boolean {
 export function quantityToThousandths(value: string): bigint {
   const normalized = value.trim();
   if (!TREATMENT_PLAN_QUANTITY_PATTERN.test(normalized)) {
-    throw new Error("Invalid treatment-plan quantity.");
+    throw new Error(tx("Invalid treatment-plan quantity."));
   }
   const [whole, fraction = ""] = normalized.split(".");
   const thousandths = BigInt(whole) * 1000n + BigInt(fraction.padEnd(3, "0"));
   if (thousandths <= 0n) {
-    throw new Error("Treatment-plan quantity must be greater than zero.");
+    throw new Error(tx("Treatment-plan quantity must be greater than zero."));
   }
   return thousandths;
 }
@@ -61,17 +62,17 @@ export function canonicalQuantity(value: string): string {
 
 function checkedCents(value: bigint, label: string): number {
   if (value < 0n || value > BigInt(BILLING_MAX_MONEY_CENTS)) {
-    throw new Error(`${label} exceeds the supported currency range.`);
+    throw new Error(tx("{label} exceeds the supported currency range.", { label: tx(label) }));
   }
   return Number(value);
 }
 
 function lineSubtotalCents(unitPriceCents: number, quantity: string): number {
   if (!Number.isSafeInteger(unitPriceCents) || unitPriceCents < 0) {
-    throw new Error("Unit price must be a supported nonnegative amount.");
+    throw new Error(tx("Unit price must be a supported nonnegative amount."));
   }
   const numerator = BigInt(unitPriceCents) * quantityToThousandths(quantity);
-  return checkedCents((numerator + 500n) / 1000n, "Line subtotal");
+  return checkedCents((numerator + 500n) / 1000n, tx("Line subtotal"));
 }
 
 /**
@@ -135,9 +136,9 @@ export function priceTreatmentPlanLines(
       .map((line) => line.index),
   );
 
-  const subtotalCents = checkedCents(subtotalBig, "Treatment-plan subtotal");
-  const taxCents = checkedCents(taxBig, "Treatment-plan tax");
-  const totalCents = checkedCents(subtotalBig + taxBig, "Treatment-plan total");
+  const subtotalCents = checkedCents(subtotalBig, tx("Treatment-plan subtotal"));
+  const taxCents = checkedCents(taxBig, tx("Treatment-plan tax"));
+  const totalCents = checkedCents(subtotalBig + taxBig, tx("Treatment-plan total"));
 
   return {
     lines: calculated.map((calculatedLine, index) => {

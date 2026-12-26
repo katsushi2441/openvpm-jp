@@ -99,10 +99,10 @@ const channelIcons: Record<Channel, React.ElementType> = {
 };
 
 const channelLabels: Record<Channel, string> = {
-  phone: "Phone",
+  phone: tx("Phone"),
   sms: "SMS",
-  email: "Email",
-  portal: "Portal",
+  email: tx("Email"),
+  portal: tx("Portal"),
 };
 
 function dateInputDayNumber(value: string): number | null {
@@ -139,10 +139,10 @@ function relativeTime(
   if (Number.isNaN(d.getTime())) return "";
   const diffMs = now.getTime() - d.getTime();
   const diffMin = Math.floor(diffMs / 60000);
-  if (diffMin < 1) return "Just now";
-  if (diffMin < 60) return `${diffMin}m ago`;
+  if (diffMin < 1) return tx("Just now");
+  if (diffMin < 60) return tx("{diffMin}m ago", { diffMin: diffMin });
   const diffHr = Math.floor(diffMin / 60);
-  if (diffHr < 24) return `${diffHr}h ago`;
+  if (diffHr < 24) return tx("{diffHr}h ago", { diffHr: diffHr });
   const todayDay = dateInputDayNumber(
     formatDateInputForTimeZone(now, timeZone),
   );
@@ -153,8 +153,8 @@ function relativeTime(
     todayDay !== null && messageDay !== null
       ? todayDay - messageDay
       : Math.floor(diffHr / 24);
-  if (diffDay === 1) return "Yesterday";
-  if (diffDay < 7) return `${diffDay}d ago`;
+  if (diffDay === 1) return tx("Yesterday");
+  if (diffDay < 7) return tx("{diffDay}d ago", { diffDay: diffDay });
   return formatInboxDate(d, timeZone);
 }
 
@@ -411,7 +411,7 @@ export default function InboxPage() {
           kind: "unmatched",
           id: `unmatched:${item.id}`,
           communicationId: item.id,
-          clientName: `Unmatched ${channelLabels[item.channel as Channel] ?? "Message"}`,
+          clientName: tx("Unmatched {channelLabels}", { channelLabels: channelLabels[item.channel as Channel] ?? tx("Message") }),
           latest: item,
           unreadCount,
         };
@@ -424,7 +424,7 @@ export default function InboxPage() {
         clientName:
           item.clientFirstName && item.clientLastName
             ? `${personName(item.clientFirstName, item.clientLastName)}`
-            : "Unknown Client",
+            : tx("Unknown Client"),
         latest: item,
         unreadCount,
       };
@@ -445,15 +445,15 @@ export default function InboxPage() {
   const assignedToMe = Boolean(assignedTo && assignedTo === currentUserId);
   const assignmentLabel = assignedTo
     ? assignedToMe
-      ? "Assigned to you"
-      : `Assigned to ${assignedToName ?? "staff"}`
-    : "Unassigned";
+      ? tx("Assigned to you")
+      : tx("Assigned to {assignedToName}", { assignedToName: assignedToName ?? tx("staff") })
+    : tx("Unassigned");
   const SelectedUnmatchedIcon = selectedUnmatched
     ? (channelIcons[selectedUnmatched.channel as Channel] ?? MessageSquare)
     : MessageSquare;
   const selectedUnmatchedChannel = selectedUnmatched
-    ? (channelLabels[selectedUnmatched.channel as Channel] ?? "Message")
-    : "Message";
+    ? (channelLabels[selectedUnmatched.channel as Channel] ?? tx("Message"))
+    : tx("Message");
 
   function handleSelectClient(
     clientId: string,
@@ -487,8 +487,8 @@ export default function InboxPage() {
     if (smsComposeBlocked) {
       toast.error(
         smsStatusUnavailable
-          ? "Unable to check texting setup"
-          : (smsSummary?.title ?? "Checking texting setup"),
+          ? tx("Unable to check texting setup")
+          : (smsSummary?.title ?? tx("Checking texting setup")),
       );
       return;
     }
@@ -710,7 +710,7 @@ export default function InboxPage() {
                 const preview =
                   group.latest.subject ||
                   group.latest.content?.slice(0, 60) ||
-                  "No content";
+                  tx("No content");
 
                 return (
                   <button
@@ -770,9 +770,7 @@ export default function InboxPage() {
                           <p className="mt-1 text-[11px] font-medium text-muted-foreground">
                             {group.latest.assignedTo === currentUserId
                               ? tx("Assigned to you")
-                              : `Assigned to ${
-                                  group.latest.assignedToName ?? "staff"
-                                }`}
+                              : tx("Assigned to {group}", { group: group.latest.assignedToName ?? tx("staff") })}
                           </p>
                         ) : null}
                       </div>

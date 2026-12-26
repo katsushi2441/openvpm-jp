@@ -32,6 +32,7 @@ import {
 } from "./sms-delivery-ledger";
 import { acquireSmsRecipientLockInTransaction } from "./suppression";
 import { smsProviderEventQuarantineIsRemediatedSql } from "./sms-provider-event-resolution-status";
+import { tx as txUi } from "@/lib/i18n";
 
 const MAX_IDENTIFIER_LENGTH = 255;
 const MAX_EVENT_TYPE_LENGTH = 80;
@@ -125,7 +126,7 @@ function boundedIdentifier(value: string | null | undefined): string | null {
 
 function requiredIdentifier(value: string, label: string): string {
   const bounded = boundedIdentifier(value);
-  if (!bounded) throw new Error(`${label} is missing or exceeds its limit`);
+  if (!bounded) throw new Error(txUi("{label} is missing or exceeds its limit", { label: txUi(label) }));
   return bounded;
 }
 
@@ -136,7 +137,7 @@ function boundedProfileIdentifier(
   const trimmed = value?.trim();
   if (!trimmed) return null;
   if (trimmed.length > MAX_PROFILE_IDENTIFIER_LENGTH) {
-    throw new Error(`${label} exceeds its limit`);
+    throw new Error(txUi("{label} exceeds its limit", { label: txUi(label) }));
   }
   return trimmed;
 }
@@ -154,7 +155,7 @@ function safeToken(
   const trimmed = value?.trim();
   if (!trimmed) return null;
   if (trimmed.length > maxLength || !SAFE_TOKEN.test(trimmed)) {
-    throw new Error(`${label} is not a bounded provider token`);
+    throw new Error(txUi("{label} is not a bounded provider token", { label: txUi(label) }));
   }
   return trimmed;
 }

@@ -26,6 +26,7 @@ import {
   resolveAppointmentLocation,
   takeAppointmentSchedulingLock,
 } from "@/lib/scheduling/location";
+import { tx as txUi, txv } from "@/lib/i18n";
 
 type WhiteboardContext = {
   db: Database;
@@ -253,7 +254,7 @@ export const whiteboardRouter = createRouter({
         if (!canTransitionAppointmentStatus(current.status, input.status)) {
           throw new TRPCError({
             code: "BAD_REQUEST",
-            message: `Cannot change appointment status from ${current.status} to ${input.status}.`,
+            message: txUi("Cannot change appointment status from {status} to {status2}.", { status: txv(current.status), status2: txv(input.status) }),
           });
         }
         if (

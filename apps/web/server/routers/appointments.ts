@@ -78,6 +78,7 @@ import {
 } from "@/lib/scheduling/location";
 import { ambulatoryWorkspaceSettings } from "@/lib/ambulatory-workspace";
 import { ambulatoryWorkspaceRolloutEnabled } from "@/server/ambulatory-rollout";
+import { tx as txUi, txv } from "@/lib/i18n";
 
 type AppointmentsContext = {
   db: Database;
@@ -90,7 +91,7 @@ const appointmentNotesInput = z
   .trim()
   .max(
     APPOINTMENT_NOTES_MAX_LENGTH,
-    `Appointment notes must be at most ${APPOINTMENT_NOTES_MAX_LENGTH} characters.`,
+    txUi("Appointment notes must be at most {APPOINTMENT_NOTES_MAX_LENGTH} characters.", { APPOINTMENT_NOTES_MAX_LENGTH: APPOINTMENT_NOTES_MAX_LENGTH }),
   )
   .optional()
   .transform((value) => value || undefined);
@@ -142,7 +143,7 @@ const createAppointmentInput = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["endTime"],
-        message: `Appointment duration must be between ${APPOINTMENT_DURATION_MIN_MINUTES} and ${APPOINTMENT_DURATION_MAX_MINUTES} minutes.`,
+        message: txUi("Appointment duration must be between {APPOINTMENT_DURATION_MIN_MINUTES} and {APPOINTMENT_DURATION_MAX_MINUTES} minutes.", { APPOINTMENT_DURATION_MIN_MINUTES: APPOINTMENT_DURATION_MIN_MINUTES, APPOINTMENT_DURATION_MAX_MINUTES: APPOINTMENT_DURATION_MAX_MINUTES }),
       });
     }
   });
@@ -161,7 +162,7 @@ const rescheduleAppointmentInput = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["endTime"],
-        message: `Appointment duration must be between ${APPOINTMENT_DURATION_MIN_MINUTES} and ${APPOINTMENT_DURATION_MAX_MINUTES} minutes.`,
+        message: txUi("Appointment duration must be between {APPOINTMENT_DURATION_MIN_MINUTES} and {APPOINTMENT_DURATION_MAX_MINUTES} minutes.", { APPOINTMENT_DURATION_MIN_MINUTES: APPOINTMENT_DURATION_MIN_MINUTES, APPOINTMENT_DURATION_MAX_MINUTES: APPOINTMENT_DURATION_MAX_MINUTES }),
       });
     }
   });
@@ -220,7 +221,7 @@ const createRecurringInput = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["endTime"],
-        message: `Appointment duration must be between ${APPOINTMENT_DURATION_MIN_MINUTES} and ${APPOINTMENT_DURATION_MAX_MINUTES} minutes.`,
+        message: txUi("Appointment duration must be between {APPOINTMENT_DURATION_MIN_MINUTES} and {APPOINTMENT_DURATION_MAX_MINUTES} minutes.", { APPOINTMENT_DURATION_MIN_MINUTES: APPOINTMENT_DURATION_MIN_MINUTES, APPOINTMENT_DURATION_MAX_MINUTES: APPOINTMENT_DURATION_MAX_MINUTES }),
       });
     }
   });
@@ -1118,7 +1119,7 @@ export const appointmentsRouter = createRouter({
         if (!canTransitionAppointmentStatus(current.status, input.status)) {
           throw new TRPCError({
             code: "BAD_REQUEST",
-            message: `Cannot change appointment status from ${current.status} to ${input.status}.`,
+            message: txUi("Cannot change appointment status from {status} to {status2}.", { status: txv(current.status), status2: txv(input.status) }),
           });
         }
         if (

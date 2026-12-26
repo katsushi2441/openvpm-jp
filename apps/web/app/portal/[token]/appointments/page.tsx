@@ -14,7 +14,7 @@ import { EmptyState } from "@/components/common/empty-state";
 import { splitPortalAppointments } from "@/lib/portal/appointments";
 import { formatPortalDateTime } from "@/lib/portal/date";
 import { PATIENT_SPECIES_EMOJI } from "@/lib/patients/species";
-import { tx } from "@/lib/i18n";
+import { tx, txv } from "@/lib/i18n";
 
 const statusStyles: Record<string, string> = {
   scheduled: "bg-blue-100 text-blue-700",
@@ -37,11 +37,11 @@ function formatStatusLabel(status: string, isClientRequest: boolean): string {
   // not yet confirmed with the owner only when the server identified its
   // request origin. A staff-created scheduled visit is already scheduled.
   if (status === "scheduled" && isClientRequest) {
-    return "Requested — awaiting confirmation";
+    return tx("Requested — awaiting confirmation");
   }
   // Pet-owner wording: "checked out" is clinic jargon.
-  if (status === "checked_out") return "Completed";
-  return status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  if (status === "checked_out") return tx("Completed");
+  return txv(status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()));
 }
 
 export default function AppointmentsPage() {

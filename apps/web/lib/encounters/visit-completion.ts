@@ -1,3 +1,4 @@
+import { tx } from "@/lib/i18n";
 export type VisitCompletionTarget =
   | "patient"
   | "soap"
@@ -41,36 +42,36 @@ export function getVisitCompletionAction(input: {
   ) {
     return {
       target: "complete",
-      title: "Visit complete",
+      title: tx("Visit complete"),
       description:
-        "Clinical handoff, billing disposition, and checkout are recorded.",
+        tx("Clinical handoff, billing disposition, and checkout are recorded."),
     };
   }
 
   if (!input.hasPatient) {
     return {
       target: "patient",
-      title: "Attach the patient",
+      title: tx("Attach the patient"),
       description:
-        "Confirm the patient and client before documenting clinical care.",
+        tx("Confirm the patient and client before documenting clinical care."),
     };
   }
 
   if (input.appointmentStatus !== "in_exam") {
     return {
       target: "blocked",
-      title: "Start the exam",
+      title: tx("Start the exam"),
       description:
-        "Use the visit status action above before documenting or billing this visit.",
+        tx("Use the visit status action above before documenting or billing this visit."),
     };
   }
 
   if (!input.stateReady) {
     return {
       target: "loading",
-      title: "Confirming visit state",
+      title: tx("Confirming visit state"),
       description:
-        "OpenVPM is verifying documentation, invoices, and performed work before suggesting the next action.",
+        tx("OpenVPM is verifying documentation, invoices, and performed work before suggesting the next action."),
     };
   }
 
@@ -82,15 +83,15 @@ export function getVisitCompletionAction(input: {
     return input.canCreateSoap
       ? {
           target: "soap",
-          title: "Document the clinical visit",
+          title: tx("Document the clinical visit"),
           description:
-            "Write and finalize the SOAP note, or record a bounded documentation exception for an exempt visit.",
+            tx("Write and finalize the SOAP note, or record a bounded documentation exception for an exempt visit."),
         }
       : {
           target: "blocked",
-          title: "Clinical documentation needs a veterinarian",
+          title: tx("Clinical documentation needs a veterinarian"),
           description:
-            "A veterinarian or administrator must complete the SOAP note or documented exception.",
+            tx("A veterinarian or administrator must complete the SOAP note or documented exception."),
         };
   }
 
@@ -98,15 +99,15 @@ export function getVisitCompletionAction(input: {
     return input.canManageBilling
       ? {
           target: "charge_capture",
-          title: "Capture the visit charges",
+          title: tx("Capture the visit charges"),
           description:
-            "Add performed services and dispensed products, then save the visit-linked draft invoice.",
+            tx("Add performed services and dispensed products, then save the visit-linked draft invoice."),
         }
       : {
           target: "blocked",
-          title: "Billing needs the front desk",
+          title: tx("Billing needs the front desk"),
           description:
-            "An administrator or front desk teammate must capture charges or document the no-charge disposition.",
+            tx("An administrator or front desk teammate must capture charges or document the no-charge disposition."),
         };
   }
 
@@ -114,15 +115,15 @@ export function getVisitCompletionAction(input: {
     return input.canManageVisit
       ? {
           target: "reconciliation",
-          title: "Reconcile performed work",
+          title: tx("Reconcile performed work"),
           description:
-            "Link each performed item to its saved invoice line or record an attributable exception.",
+            tx("Link each performed item to its saved invoice line or record an attributable exception."),
         }
       : {
           target: "blocked",
-          title: "Performed work needs reconciliation",
+          title: tx("Performed work needs reconciliation"),
           description:
-            "A visit teammate must link each performed item to billing or record an attributable exception.",
+            tx("A visit teammate must link each performed item to billing or record an attributable exception."),
         };
   }
 
@@ -130,29 +131,29 @@ export function getVisitCompletionAction(input: {
     return input.canManageVisit
       ? {
           target: "closeout",
-          title: "Finalize the owner handoff",
+          title: tx("Finalize the owner handoff"),
           description:
-            "Confirm instructions, prescriptions, and follow-up before signing the durable discharge record.",
+            tx("Confirm instructions, prescriptions, and follow-up before signing the durable discharge record."),
         }
       : {
           target: "blocked",
-          title: "Owner handoff needs a clinical teammate",
+          title: tx("Owner handoff needs a clinical teammate"),
           description:
-            "A permitted teammate must finish and finalize the discharge instructions.",
+            tx("A permitted teammate must finish and finalize the discharge instructions."),
         };
   }
 
   return input.canManageVisit
     ? {
         target: "closeout",
-        title: "Complete checkout",
+        title: tx("Complete checkout"),
         description:
-          "Confirm payment or pay-later disposition and record how the owner received the handoff.",
+          tx("Confirm payment or pay-later disposition and record how the owner received the handoff."),
       }
     : {
         target: "blocked",
-        title: "Checkout needs an authorized teammate",
+        title: tx("Checkout needs an authorized teammate"),
         description:
-          "A permitted teammate must record the billing disposition and owner handoff.",
+          tx("A permitted teammate must record the billing disposition and owner handoff."),
       };
 }

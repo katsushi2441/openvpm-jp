@@ -14,6 +14,7 @@ import {
   previsitIntakeFieldKeyInput,
   type PrevisitIntakeFieldKey,
 } from "@/lib/booking/previsit-intake";
+import { tx } from "@/lib/i18n";
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -81,7 +82,7 @@ const dayHoursSchema = z
     close: z.string().regex(TIME_RE),
   })
   .refine((d) => d.open < d.close, {
-    message: "Opening time must be before closing time.",
+    message: tx("Opening time must be before closing time."),
   });
 
 export type BookingDayHours = z.infer<typeof dayHoursSchema>;
@@ -282,7 +283,7 @@ export function bookingWindowForDate(
   timeZone?: string | null,
 ): BookingDayWindow | null {
   if (!isValidDateInput(date)) {
-    throw new Error("date must be a valid YYYY-MM-DD date.");
+    throw new Error(tx("date must be a valid YYYY-MM-DD date."));
   }
   const hours = config.hours[weekdayOfDateInput(date)];
   if (!hours) return null;

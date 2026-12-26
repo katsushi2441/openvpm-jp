@@ -350,7 +350,7 @@ function JourneyShell({
       }
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Something went wrong. Try again.",
+        err instanceof Error ? err.message : tx("Something went wrong. Try again."),
       );
     } finally {
       setBusy(false);
@@ -382,7 +382,7 @@ function JourneyShell({
       setIndex(prev);
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Progress could not be saved.",
+        err instanceof Error ? err.message : tx("Progress could not be saved."),
       );
     } finally {
       setBusy(false);
@@ -413,7 +413,7 @@ function JourneyShell({
       }
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Progress could not be saved.",
+        err instanceof Error ? err.message : tx("Progress could not be saved."),
       );
     } finally {
       setBusy(false);
@@ -462,7 +462,7 @@ function JourneyShell({
                   <span className="font-heading text-lg font-semibold tracking-tight">{tx("OpenVPM")}</span>
                 </div>
                 <div className="flex min-w-[132px] items-center gap-3 sm:min-w-[230px]">
-                  <span className="shrink-0 text-xs font-medium text-slate-500">{tx("Step")}{" "}{index + 1}{" "}{tx("of")}{" "}{total}
+                  <span className="shrink-0 text-xs font-medium text-slate-500">{tx("Step {n} of {total}", { n: index + 1, total })}
                   </span>
                   <div className="flex flex-1 gap-1.5" aria-hidden="true">
                     {steps.map((s, i) => (

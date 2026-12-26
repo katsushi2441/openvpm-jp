@@ -36,33 +36,33 @@ const FIRST_GOAL_RECOMMENDATIONS: Record<
 > = {
   run_visit: {
     title: tx("Run one real visit"),
-    body: "Add one owner and pet, then work from check-in through the client handoff.",
-    pictureLabel: "Your clinic day",
-    rowLabel: "New patient",
+    body: tx("Add one owner and pet, then work from check-in through the client handoff."),
+    pictureLabel: tx("Your clinic day"),
+    rowLabel: tx("New patient"),
   },
   import_records: {
     title: tx("Plan a safe first import"),
-    body: "Inventory an export and review one representative chart before anything goes live.",
-    pictureLabel: "Migration preview",
-    rowLabel: "Review one chart",
+    body: tx("Inventory an export and review one representative chart before anything goes live."),
+    pictureLabel: tx("Migration preview"),
+    rowLabel: tx("Review one chart"),
   },
   start_fresh: {
     title: tx("Build your first real visit"),
-    body: "Set your clinic basics, add one owner and pet, then book the first appointment.",
-    pictureLabel: "Your clinic day",
-    rowLabel: "First appointment",
+    body: tx("Set your clinic basics, add one owner and pet, then book the first appointment."),
+    pictureLabel: tx("Your clinic day"),
+    rowLabel: tx("First appointment"),
   },
   explore_sample: {
     title: tx("Explore a ready-made clinic"),
-    body: "Open a sample schedule and patient timeline without using real clinic data.",
-    pictureLabel: "Sample clinic",
-    rowLabel: "Guided visit",
+    body: tx("Open a sample schedule and patient timeline without using real clinic data."),
+    pictureLabel: tx("Sample clinic"),
+    rowLabel: tx("Guided visit"),
   },
   self_host: {
     title: tx("Review the self-hosted path"),
-    body: "Confirm deployment and data-ownership controls before moving any live work.",
-    pictureLabel: "Self-hosted setup",
-    rowLabel: "Deployment plan",
+    body: tx("Confirm deployment and data-ownership controls before moving any live work."),
+    pictureLabel: tx("Self-hosted setup"),
+    rowLabel: tx("Deployment plan"),
   },
 };
 
@@ -125,9 +125,9 @@ export function FirstDayRecommendations({
   const primaryRecommendation = hasImportedData
     ? {
         title: tx("Book one real appointment"),
-        body: "Choose a patient from your reviewed records and put one visit on the schedule.",
-        pictureLabel: "Your clinic day",
-        rowLabel: "First visit",
+        body: tx("Choose a patient from your reviewed records and put one visit on the schedule."),
+        pictureLabel: tx("Your clinic day"),
+        rowLabel: tx("First visit"),
       }
     : FIRST_GOAL_RECOMMENDATIONS[primaryGoal];
 
@@ -137,7 +137,7 @@ export function FirstDayRecommendations({
         <RecommendationCard
           title={primaryRecommendation.title}
           body={primaryRecommendation.body}
-          tag="Best next step"
+          tag={tx("Best next step")}
           tone="primary"
           tilt="sm:-rotate-1"
         >
@@ -158,8 +158,8 @@ export function FirstDayRecommendations({
 
         <RecommendationCard
           title={tx("Make getting paid easy")}
-          body="Send an online invoice and let clients pay by card from their private link."
-          tag="Get paid faster"
+          body={tx("Send an online invoice and let clients pay by card from their private link.")}
+          tag={tx("Get paid faster")}
           tone="violet"
           tilt="sm:rotate-1"
         >
@@ -177,8 +177,8 @@ export function FirstDayRecommendations({
 
         <RecommendationCard
           title={tx("Give clients one simple place")}
-          body="Share visits, vaccine history, and bills through a private client portal."
-          tag="Fewer status calls"
+          body={tx("Share visits, vaccine history, and bills through a private client portal.")}
+          tag={tx("Fewer status calls")}
           tone="coral"
           tilt="sm:-rotate-1"
         >

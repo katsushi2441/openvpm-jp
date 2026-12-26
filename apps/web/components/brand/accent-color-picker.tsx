@@ -68,7 +68,7 @@ export function AccentColorPicker({
           <button
             key={c}
             type="button"
-            aria-label={`Use accent color ${c}`}
+            aria-label={tx("Use accent color {c}", { c: c })}
             disabled={disabled}
             onClick={() => onChange(c)}
             className={cn(

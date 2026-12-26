@@ -4,6 +4,7 @@ import {
 } from "@/lib/date-input";
 import { localeForCountry } from "@/lib/locale/format";
 import { isValidClinicalDateInput } from "@/lib/records/date-input";
+import { tx } from "@/lib/i18n";
 
 const DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -155,7 +156,7 @@ export function calculatePortalAge(
   now = new Date()
 ): string {
   const birth = parsePortalDate(dob);
-  if (!birth) return "Unknown age";
+  if (!birth) return tx("Unknown age");
 
   let totalMonths =
     (now.getFullYear() - birth.getFullYear()) * 12 +
@@ -166,8 +167,8 @@ export function calculatePortalAge(
   totalMonths = Math.max(0, totalMonths);
 
   if (totalMonths < 12) {
-    return `${totalMonths} month${totalMonths !== 1 ? "s" : ""} old`;
+    return tx("{totalMonths} month{totalMonths2} old", { totalMonths: totalMonths, totalMonths2: totalMonths !== 1 ? tx("s") : "" });
   }
   const years = Math.floor(totalMonths / 12);
-  return `${years} year${years !== 1 ? "s" : ""} old`;
+  return tx("{years} year{years2} old", { years: years, years2: years !== 1 ? tx("s") : "" });
 }

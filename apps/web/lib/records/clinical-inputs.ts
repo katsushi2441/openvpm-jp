@@ -1,16 +1,17 @@
 import { z } from "zod";
 import { isLabReferenceInputValid } from "./lab-policy";
 import { isValidClinicalDateInput } from "./date-input";
+import { tx } from "@/lib/i18n";
 
 export { isValidClinicalDateInput } from "./date-input";
 
 function pluralizeDecimal(scale: number) {
-  return scale === 1 ? "decimal place" : "decimal places";
+  return scale === 1 ? tx("decimal place") : tx("decimal places");
 }
 
 export function clinicalDateInput(label: string) {
   return z.string().refine(isValidClinicalDateInput, {
-    message: `${label} must be a valid YYYY-MM-DD date.`,
+    message: tx("{label} must be a valid YYYY-MM-DD date.", { label: tx(label) }),
   });
 }
 
@@ -18,15 +19,15 @@ export function clinicalTextInput(label: string, max: number) {
   return z
     .string()
     .trim()
-    .min(1, `${label} is required.`)
-    .max(max, `${label} must be at most ${max} characters.`);
+    .min(1, tx("{label} is required.", { label: tx(label) }))
+    .max(max, tx("{label} must be at most {max} characters.", { label: tx(label), max: max }));
 }
 
 export function optionalClinicalTextInput(label: string, max: number) {
   return z
     .string()
     .trim()
-    .max(max, `${label} must be at most ${max} characters.`)
+    .max(max, tx("{label} must be at most {max} characters.", { label: tx(label), max: max }))
     .optional();
 }
 
@@ -60,7 +61,7 @@ export function clinicalDecimalInput(
     schema = schema.max(options.max);
   }
   return schema.refine((value) => hasMaxDecimalPlaces(value, options.scale), {
-    message: `${label} must have at most ${options.scale} ${pluralizeDecimal(options.scale)}.`,
+    message: tx("{label} must have at most {scale} {pluralizeDecimal}.", { label: tx(label), scale: options.scale, pluralizeDecimal: pluralizeDecimal(options.scale) }),
   });
 }
 
@@ -71,7 +72,7 @@ export function isValidLabReferenceInput(value: string): boolean {
 export function labReferenceInput(label: string) {
   return z.string().trim().refine(isValidLabReferenceInput, {
     message:
-      `${label} must be numeric with up to 7 digits and 3 decimal places.`,
+      tx("{label} must be numeric with up to 7 digits and 3 decimal places.", { label: tx(label) }),
   });
 }
 

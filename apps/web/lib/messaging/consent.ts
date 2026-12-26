@@ -1,3 +1,4 @@
+import { UI_LANGUAGE } from "@/lib/i18n";
 import { normalizeE164 } from "./phone";
 
 /**
@@ -9,12 +10,26 @@ import { normalizeE164 } from "./phone";
  * disclosure-version column. `snapshot` is stored verbatim and rendered by the
  * staff-facing client forms so the persisted evidence matches what was shown.
  */
-export const SMS_CONSENT_DISCLOSURE = Object.freeze({
+const SMS_CONSENT_DISCLOSURE_EN = Object.freeze({
   version: "v1",
   source: "staff_attested_form:v1",
   snapshot:
     "The client agrees that this veterinary practice may send appointment reminders, vaccination and care updates, and two-way service messages by text, including automated messages, to the mobile number provided. Message frequency varies. Message and data rates may apply. Consent is not a condition of purchase. Reply STOP to opt out or HELP for help.",
 });
+
+/**
+ * The same statement in Japanese. It has its own version, so a consent record
+ * always tells which wording the person was shown.
+ */
+const SMS_CONSENT_DISCLOSURE_JA = Object.freeze({
+  version: "v1-ja",
+  source: "staff_attested_form:v1-ja",
+  snapshot:
+    "飼い主は、この動物病院が、登録した携帯電話の番号に、予約のお知らせ、ワクチンやケアのご案内、診療に関する双方向の連絡を、自動送信を含むSMSで送ることに同意します。送信の回数は一定ではありません。通信料やSMSの受信料がかかることがあります。この同意は、診療や購入の条件ではありません。配信を止めるときは STOP、使い方を知りたいときは HELP と返信してください。",
+});
+
+export const SMS_CONSENT_DISCLOSURE =
+  UI_LANGUAGE === "ja" ? SMS_CONSENT_DISCLOSURE_JA : SMS_CONSENT_DISCLOSURE_EN;
 
 /**
  * Evidence recorded when a client re-subscribes from their own phone with an

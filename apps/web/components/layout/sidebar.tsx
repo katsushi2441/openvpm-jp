@@ -212,7 +212,7 @@ export function Sidebar({
                     item.href === "/inbox" &&
                     unreadInboxCount > 0 ? (
                       <span
-                        aria-label={`${unreadInboxCount} unread inbox conversations`}
+                        aria-label={tx("{unreadInboxCount} unread inbox conversations", { unreadInboxCount: unreadInboxCount })}
                         className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-surface"
                       />
                     ) : null}
@@ -224,7 +224,7 @@ export function Sidebar({
                   item.href === "/inbox" &&
                   unreadInboxCount > 0 ? (
                     <span
-                      aria-label={`${unreadInboxCount} unread inbox conversations`}
+                      aria-label={tx("{unreadInboxCount} unread inbox conversations", { unreadInboxCount: unreadInboxCount })}
                       className="ml-auto rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold leading-none text-primary-foreground"
                     >
                       {unreadInboxLabel}
@@ -253,7 +253,7 @@ export function Sidebar({
                 {session.user.name}
               </p>
               <p className="truncate text-xs text-muted-foreground capitalize">
-                {session.user.role?.replace("_", " ")}
+                {txv(session.user.role?.replace("_", " "))}
               </p>
             </div>
             <button

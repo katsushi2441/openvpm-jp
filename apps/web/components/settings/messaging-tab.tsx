@@ -50,10 +50,10 @@ function confirmReminderCatchUp(
 ) {
   const actionLabel =
     action === "enable"
-      ? "Enabling automatic reminders"
-      : `Increasing the reminder window to ${leadHours} hours`;
+      ? tx("Enabling automatic reminders")
+      : tx("Increasing the reminder window to {leadHours} hours", { leadHours: leadHours });
   return window.confirm(
-    `${actionLabel} may send reminders for existing eligible confirmed appointments on the next hourly run. Continue?`,
+    tx("{actionLabel} may send reminders for existing eligible confirmed appointments on the next hourly run. Continue?", { actionLabel: actionLabel }),
   );
 }
 
@@ -76,8 +76,8 @@ export function MessagingTab() {
         await utils.messaging.getStatus.invalidate();
         toast.success(
           variables.enabled
-            ? "Appointment reminders enabled"
-            : "Appointment reminders turned off",
+            ? tx("Appointment reminders enabled")
+            : tx("Appointment reminders turned off"),
         );
       },
       onError: (mutationError) => toast.error(mutationError.message),
@@ -121,7 +121,7 @@ export function MessagingTab() {
   if (!data) {
     return (
       <MessagingLoadError
-        message="Messaging status is unavailable. Retry before changing texting setup."
+        message={tx("Messaging status is unavailable. Retry before changing texting setup.")}
         onRetry={() => void refetch()}
       />
     );
@@ -226,7 +226,7 @@ export function MessagingTab() {
                 : String(usage.smsUsed)
               : "—"
           }
-          hint={usage?.includedSms != null ? "included" : undefined}
+          hint={usage?.includedSms != null ? tx("included") : undefined}
         />
         <SummaryStat
           label={tx("Clients opted in")}

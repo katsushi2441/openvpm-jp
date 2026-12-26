@@ -9,6 +9,7 @@ import {
   calculateDose,
   isFormularyDrugId,
 } from "@/lib/dosing";
+import { tx } from "@/lib/i18n";
 
 const formularyDrugIdInput = z
   .string()
@@ -16,7 +17,7 @@ const formularyDrugIdInput = z
   .min(1, "Drug is required.")
   .max(
     FORMULARY_DRUG_ID_MAX_LENGTH,
-    `Drug ID must be at most ${FORMULARY_DRUG_ID_MAX_LENGTH} characters.`
+    tx("Drug ID must be at most {FORMULARY_DRUG_ID_MAX_LENGTH} characters.", { FORMULARY_DRUG_ID_MAX_LENGTH: FORMULARY_DRUG_ID_MAX_LENGTH })
   )
   .refine(isFormularyDrugId, "Drug must be in the formulary.");
 
