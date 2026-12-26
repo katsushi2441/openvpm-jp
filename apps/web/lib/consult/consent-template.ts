@@ -26,7 +26,7 @@ export const CONSENT_SIGNER_AUTHORITY_ATTESTATION_JA =
   "私はこのペットの飼い主、または飼い主から診療の判断と署名を任された代理人です。";
 
 export const CONSENT_ELECTRONIC_SIGNATURE_INTENT_JA =
-  "「同意して署名する」を押すことで、この書面に電子的に署名します。";
+  "「同意して署名」を押すことで、この書面に電子的に署名します。";
 
 /** The statements shown to the signer, in the UI language. */
 export const SIGNER_AUTHORITY_ATTESTATION_TEXT =
